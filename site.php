@@ -510,6 +510,25 @@ a[href="/meus-pedidos"].btn-warning { background:#a85b24 !important; border-colo
 </style>
 
 
+<?php if ($url_site === 'atacadaodascarnes') { ?>
+<style id="bc-atacadao-theme">
+body,body.cardapio-unificado{background:#f5f5f5!important;color:#0b0b0b}
+.main-container > .navbar{background:#0b0b0b!important;color:#fff!important;border-bottom:3px solid #e30613}
+.main-container > .navbar .navbar-brand{display:flex;align-items:center;gap:8px;color:#fff!important}
+.bc-atacadao-brand{font-weight:800;font-size:15px;line-height:1.15;color:#fff}
+.main-container > .navbar .header__info-cart button,.main-container > .navbar .btn{background:#e30613!important;color:#fff!important;border-color:#e30613!important}
+body .section-title span,body .tpsection__sub-title,body .titulo_icones{color:#9b111e!important}
+body .nav-pills .nav-link.active,body .btn-primary,body .btn-warning,body .scroll-top,body .tpcart__checkout a,body .tpcart__checkout button{background:#e30613!important;border-color:#e30613!important;color:#fff!important}
+body .btn-primary:hover,body .btn-warning:hover{background:#9b111e!important;border-color:#9b111e!important}
+body .nav-pills .nav-item > a,body .category__item,body .tpbrandproduct__item,body .tpblog__item{background:#fff!important;border-color:#e5e5e5!important;border-radius:14px}
+body #buscar{background:#fff!important;border:1px solid #ddd!important;border-radius:12px!important;color:#0b0b0b!important}
+body #buscar:focus{border-color:#e30613!important}
+body .rodape{background:#0b0b0b!important;color:#fff!important}
+body .rodape a{color:#fff!important}
+@media(max-width:575px){.bc-atacadao-brand{font-size:11px;max-width:95px;white-space:normal}.main-container > .navbar .navbar-brand{gap:4px}}
+</style>
+<?php } ?>
+
 <div class="main-container">
 
   <nav class="navbar bg-light fixed-top <?php echo $url_site === 'rainhadastapiocas' && $id_mesa == "" ? 'bora-rainha-header' : '' ?>" style="box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.20);">
@@ -519,6 +538,7 @@ a[href="/meus-pedidos"].btn-warning { background:#a85b24 !important; border-colo
       <a class="navbar-brand" href="site/<?php echo $url_site ?>">
         <img src="/media-delivery.php?tipo=logos&amp;arquivo=<?php echo rawurlencode($logo_sistema) ?>" alt="" width="80" class="d-inline-block align-text-top logo-loja-topo">
         <?php if ($url_site === 'rainhadastapiocas' && $id_mesa == "") { ?><span class="bora-header-brand"><strong>Rainha das Tapiocas</strong><small>Sabor e tradição em cada mordida!</small></span><?php } ?>
+        <?php if ($url_site === 'atacadaodascarnes' && $id_mesa == "") { ?><span class="bc-atacadao-brand">ATACADÃO<br>DAS CARNES</span><?php } ?>
         <small>
           <?php
           if ($id_mesa == "") {
@@ -669,7 +689,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
 
 
         <div class="text-center wow fadeInUp ocultar-mobile" data-wow-delay="0.1s" style="margin-bottom: 15px">
-          <h5 class="section-title ff-secondary text-center text-primary fw-normal"><span style="color:#FEA116">Nosso Cardápio</span></h5>
+          <h5 class="section-title ff-secondary text-center text-primary fw-normal"><span style="color:#FEA116"><?php echo $url_site === 'atacadaodascarnes' ? 'Nosso Catálogo' : 'Nosso Cardápio'; ?></span></h5>
 
         </div>
 
