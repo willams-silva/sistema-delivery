@@ -533,6 +533,19 @@ body.bc-atacadao.cardapio-unificado .container-xxl .nav-pills .nav-item > a,body
 body.bc-atacadao.cardapio-unificado a[href="/meus-pedidos"].btn,body.bc-atacadao.cardapio-unificado .btn-success{background:#e30613!important;border-color:#e30613!important;color:white!important}
 body.bc-atacadao.cardapio-unificado .container-xxl .nav-pills .subtitulo_icones{color:#555!important}
 body.bc-atacadao.cardapio-unificado .category-area .tpbrandproduct__item h6{color:#0b0b0b!important}
+
+body.bc-atacadao .section-title,body.bc-atacadao .section-title span,body.bc-atacadao .tpsection__sub-title{font-family:Arial,sans-serif!important;font-weight:800!important}
+body.bc-atacadao .section-title:before,body.bc-atacadao .section-title:after{background:#e30613!important}
+body.bc-atacadao .bora-category-card{background:#fff!important;border:1px solid #ddd!important;box-shadow:0 6px 18px #0001!important}
+body.bc-atacadao .bora-category-photo{border-right-color:#e30613!important}
+body.bc-atacadao .bora-category-body h3{color:#0b0b0b!important}
+body.bc-atacadao .bora-category-body p,body.bc-atacadao .bora-category-subtitle{color:#555!important}
+body.bc-atacadao .bora-category-action{background:#e30613!important;color:#fff!important}
+body.bc-atacadao .bora-category-action:hover{background:#9b111e!important}
+body.bc-atacadao footer.rodape .bora-footer-links a{background:#fff!important;color:#0b0b0b!important;border-color:#ddd!important}
+body.bc-atacadao footer.rodape .bora-footer-links a span{color:#0b0b0b!important}
+body.bc-atacadao .bc-meat-icon{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;flex-shrink:0;background:#e30613;color:#fff;border-radius:12px;font-size:25px;margin-right:8px}
+body.bc-atacadao .container-xxl .nav-pills{border-color:#ddd!important}
 </style>
 <?php } ?>
 
@@ -709,7 +722,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
         <ul class="nav nav-pills d-inline-flex justify-content-center border-bottom mb-5" style="width:100%;">
           <li class="nav-item" style="width:34%;">
             <a class="d-flex align-items-center text-start mx-3 ms-0 pb-3 " href="site/<?php echo $url_site ?>#categoria" onclick="return verificarDisponibilidade(event, 'Categorias', <?php echo $qtd_categorias_disponiveis ?>)">
-              <?php if ($url_site == 'rainhadastapiocas') { ?><span class="icone_mobile icone-tapioca-personalizado" aria-label="Tapioca">🫓</span><?php } else { ?><img class="icone_mobile" src="img/acai.png" width="50px" height="50px"><?php } ?>
+              <?php if ($url_site == 'rainhadastapiocas') { ?><span class="icone_mobile icone-tapioca-personalizado" aria-label="Tapioca">🫓</span><?php } elseif ($bc_atacadao) { ?><span class="bc-meat-icon"><i class="bi bi-grid"></i></span><?php } else { ?><img class="icone_mobile" src="img/acai.png" width="50px" height="50px"><?php } ?>
               <div class="ps-1">
                 <small class="text-body titulo_icones">Categorias</small>
                 <h6 class="mt-n1 mb-0 subtitulo_icones" style="font-size: 12px">Produtos</h6>
@@ -718,7 +731,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
           </li>
           <li class="nav-item" style="width:34%;">
             <a class="d-flex align-items-center text-start mx-3 pb-3" href="site/<?php echo $url_site ?>#combo" onclick="return verificarDisponibilidade(event, 'Combos', <?php echo $qtd_combos_disponiveis ?>)">
-              <?php if ($url_site == 'rainhadastapiocas') { ?><span class="icone_mobile icone-combo-personalizado"><i class="bi bi-basket2-fill"></i></span><?php } else { ?><img class="icone_mobile" src="img/acai2.png" width="50px" height="50px"><?php } ?>
+              <?php if ($url_site == 'rainhadastapiocas') { ?><span class="icone_mobile icone-combo-personalizado"><i class="bi bi-basket2-fill"></i></span><?php } elseif ($bc_atacadao) { ?><span class="bc-meat-icon"><i class="bi bi-basket2"></i></span><?php } else { ?><img class="icone_mobile" src="img/acai2.png" width="50px" height="50px"><?php } ?>
               <div class="ps-1">
                 <small class="text-body titulo_icones">Combos</small>
                 <h6 class="mt-n1 mb-0 subtitulo_icones" style="font-size: 12px">Diversos</h6>
@@ -727,7 +740,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
           </li>
           <li class="nav-item" style="width:32%;">
             <a class="d-flex align-items-center text-start mx-3 me-0 pb-3" href="site/<?php echo $url_site ?>#promocao" onclick="return verificarDisponibilidade(event, 'Promoções', <?php echo $qtd_promocoes_disponiveis ?>)">
-              <?php if ($url_site == 'rainhadastapiocas') { ?><span class="icone_mobile icone-promocao-personalizado"><i class="bi bi-tag-fill"></i></span><?php } else { ?><img class="icone_mobile" src="img/icone3.png" width="50px" height="50px"><?php } ?>
+              <?php if ($url_site == 'rainhadastapiocas') { ?><span class="icone_mobile icone-promocao-personalizado"><i class="bi bi-tag-fill"></i></span><?php } elseif ($bc_atacadao) { ?><span class="bc-meat-icon"><i class="bi bi-tag"></i></span><?php } else { ?><img class="icone_mobile" src="img/icone3.png" width="50px" height="50px"><?php } ?>
               <div class="ps-1">
                 <small class="text-body titulo_icones">Promoções</small>
                 <h6 class="mt-n1 mb-0 subtitulo_icones" style="font-size: 12px">Ofertas</h6>
@@ -1005,7 +1018,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
           <div class="row">
             <div class="col-lg-12 text-center mb-20">
               <div class="tpsection">
-                <h4 class="tpsection__sub-title">Categorias do Cardápio</h4><p class="bora-category-subtitle">Escolha a categoria e confira nossas delícias!</p>
+                <h4 class="tpsection__sub-title"><?php echo $bc_atacadao ? 'Categorias do Catálogo' : 'Categorias do Cardápio'; ?></h4><p class="bora-category-subtitle"><?php echo $bc_atacadao ? 'Escolha a categoria e confira nossos produtos!' : 'Escolha a categoria e confira nossas delícias!'; ?></p>
               </div>
             </div>
           </div>
