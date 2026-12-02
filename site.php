@@ -546,6 +546,15 @@ body.bc-atacadao footer.rodape .bora-footer-links a{background:#fff!important;co
 body.bc-atacadao footer.rodape .bora-footer-links a span{color:#0b0b0b!important}
 body.bc-atacadao .bc-meat-icon{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;flex-shrink:0;background:#e30613;color:#fff;border-radius:12px;font-size:25px;margin-right:8px}
 body.bc-atacadao .container-xxl .nav-pills{border-color:#ddd!important}
+
+/* Atacadao: ofertas da semana */
+body.bc-atacadao #promocao .bora-offer-card{background:#fff!important;border:1px solid #ddd!important;box-shadow:0 6px 18px #0001!important}
+body.bc-atacadao #promocao .bora-offer-tag{background:#e30613!important;color:#fff!important}
+body.bc-atacadao #promocao .bora-offer-body h3{color:#0b0b0b!important}
+body.bc-atacadao #promocao .bora-offer-body p,body.bc-atacadao #promocao .bora-offer-subtitle,body.bc-atacadao #promocao .bora-offer-prices del{color:#555!important}
+body.bc-atacadao #promocao .bora-offer-prices strong{color:#e30613!important}
+body.bc-atacadao #promocao .bora-offer-action{background:#e30613!important;color:#fff!important}
+body.bc-atacadao #promocao .bora-offer-action:hover,body.bc-atacadao #promocao .bora-offer-action:focus{background:#9b111e!important;color:#fff!important}
 </style>
 <?php } ?>
 
