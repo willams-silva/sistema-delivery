@@ -23,6 +23,33 @@ foreach ($produtos as $produto) {
 }
 $moeda = static function ($valor) { return 'R$ ' . number_format((float)$valor, 2, ',', '.'); };
 $logo_url = rtrim((string)$url_sistema, '/') . '/sistema/img/' . rawurlencode((string)$logo_sistema);
+ // Compor a logo sobre branco antes de enviar ao Dompdf, evitando artefatos de transparência.
+ $logo_path = __DIR__ . '/../../img/' . basename((string)$logo_sistema);
+ if (is_file($logo_path) && is_readable($logo_path) && function_exists('imagecreatefromstring') && function_exists('imagecreatetruecolor')) {
+     $bytes = @file_get_contents($logo_path);
+     $info = $bytes !== false ? @getimagesizefromstring($bytes) : false;
+     if ($info && $info[0] > 0 && $info[1] > 0 && $info[0] * $info[1] <= 16000000) {
+         $source = @imagecreatefromstring($bytes);
+         if ($source !== false) {
+             $scale = min(1, 1000 / max($info[0], $info[1]));
+             $w = max(1, (int) round($info[0] * $scale));
+             $h = max(1, (int) round($info[1] * $scale));
+             $canvas = imagecreatetruecolor($w, $h);
+             if ($canvas !== false) {
+                 imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+                 imagealphablending($canvas, true);
+                 imagecopyresampled($canvas, $source, 0, 0, 0, 0, $w, $h, $info[0], $info[1]);
+                 ob_start();
+                 $ok = imagepng($canvas);
+                 $png = ob_get_clean();
+                 if ($ok && $png !== '') { $logo_url = 'data:image/png;base64,' . base64_encode($png); }
+                 imagedestroy($canvas);
+             }
+             imagedestroy($source);
+         }
+     }
+ }
+
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -31,35 +58,35 @@ $logo_url = rtrim((string)$url_sistema, '/') . '/sistema/img/' . rawurlencode((s
 <style>
 @page { size: A4 portrait; margin: 18mm 12mm 17mm 12mm; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: DejaVu Sans, sans-serif; font-size: 8px; color: #263238; }
-.header { border-bottom: 2px solid #334155; padding-bottom: 10px; margin-bottom: 14px; }
+body { margin: 0; font-family: DejaVu Sans, sans-serif; font-size: 9px; color: #392820; }
+.header { border-bottom: 2px solid #4e2d20; padding-bottom: 10px; margin-bottom: 14px; }
 .header-table { width: 100%; border-collapse: collapse; }
 .header-table td { vertical-align: middle; }
-.logo-cell { width: 19%; text-align: center; }
-.logo { max-width: 95px; max-height: 62px; width: auto; height: auto; }
+.logo-cell { width: 19%; text-align: center; background: #fff; }
+.logo { max-width: 105px; max-height: 68px; background-color: #fff; width: auto; height: auto; }
 .company-cell { width: 46%; padding: 0 10px; line-height: 1.6; overflow-wrap: break-word; }
-.company-name { font-size: 11px; font-weight: bold; color: #172b4d; }
+.company-name { font-size: 11px; font-weight: bold; color: #4e2d20; }
 .report-cell { width: 35%; text-align: right; line-height: 1.7; }
-.report-title { font-size: 13px; font-weight: bold; color: #172b4d; }
-.report-date { font-size: 9px; color: #64748b; }
+.report-title { font-size: 13px; font-weight: bold; color: #4e2d20; }
+.report-date { font-size: 9px; color: #795e50; }
 .report-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .report-table thead { display: table-header-group; }
-.report-table th { background: #e9eef5; border-bottom: 1px solid #94a3b8; padding: 8px 4px; font-size: 7px; text-align: left; }
-.report-table td { border-bottom: 1px solid #e2e8f0; padding: 7px 4px; vertical-align: top; overflow-wrap: break-word; word-wrap: break-word; }
+.report-table th { background: #eee0d4; border-bottom: 1px solid #a78b79; padding: 8px 4px; font-size: 8px; color: #4e2d20; text-align: left; }
+.report-table td { border-bottom: 1px solid #dfd2c8; padding: 7px 4px; vertical-align: top; overflow-wrap: break-word; word-wrap: break-word; }
 .report-table tr { page-break-inside: avoid; }
-.report-table tbody tr:nth-child(even) { background: #f8fafc; }
+.report-table tbody tr:nth-child(even) { background: #faf5ef; }
 .barcode-code { font-size: 8px; word-wrap: break-word; }
-.numeric { text-align: right !important; white-space: nowrap; }
+.numeric { text-align: right !important; white-space: normal; }
 .center { text-align: center !important; }
-.inactive { color: #94a3b8; }
+.inactive { color: #a78b79; }
 .low { color: #b91c1c; font-weight: bold; }
 .summary { margin-top: 16px; page-break-inside: avoid; }
-.summary-title { font-size: 10px; font-weight: bold; margin-bottom: 7px; }
+.summary-title { font-size: 10px; font-weight: bold; margin-bottom: 7px; color: #4e2d20; }
 .summary-table { width: 100%; border-collapse: collapse; }
-.summary-table td { width: 25%; padding: 8px 6px; border: 1px solid #e2e8f0; }
-.summary-label { font-size: 7px; color: #64748b; }
+.summary-table td { width: 25%; background: #faf5ef; padding: 8px 6px; border: 1px solid #dfd2c8; }
+.summary-label { font-size: 7px; color: #795e50; }
 .summary-value { font-size: 11px; font-weight: bold; padding-top: 4px; }
-.footer { position: fixed; bottom: -11mm; left: 0; right: 0; border-top: 1px solid #cbd5e1; padding-top: 5px; color: #64748b; font-size: 7px; }
+.footer { position: fixed; bottom: -11mm; left: 0; right: 0; border-top: 1px solid #cbb5a5; padding-top: 5px; color: #795e50; font-size: 7px; }
 .watermark { position: fixed; top: 36%; left: 18%; width: 64%; opacity: 0.07; z-index: -1; }
 </style>
 </head>
