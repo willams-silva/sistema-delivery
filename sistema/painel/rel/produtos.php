@@ -22,9 +22,14 @@ foreach ($produtos as $produto) {
     $total_venda += (float)($produto['valor_venda'] ?? 0) * $estoque;
 }
 $moeda = static function ($valor) { return 'R$ ' . number_format((float)$valor, 2, ',', '.'); };
-$logo_url = rtrim((string)$url_sistema, '/') . '/sistema/img/' . rawurlencode((string)$logo_sistema);
+$logo_file = basename((string)$logo_sistema);
+$report_logo = basename((string)($logo_rel ?? ''));
+if ($report_logo !== '' && $report_logo !== 'sem-foto.png' && is_file(__DIR__ . '/../../img/' . $report_logo)) {
+    $logo_file = $report_logo;
+}
+$logo_url = rtrim((string)$url_sistema, '/') . '/sistema/img/' . rawurlencode($logo_file);
  // Compor a logo sobre branco antes de enviar ao Dompdf, evitando artefatos de transparência.
- $logo_path = __DIR__ . '/../../img/' . basename((string)$logo_sistema);
+ $logo_path = __DIR__ . '/../../img/' . $logo_file;
  if (is_file($logo_path) && is_readable($logo_path) && function_exists('imagecreatefromstring') && function_exists('imagecreatetruecolor')) {
      $bytes = @file_get_contents($logo_path);
      $info = $bytes !== false ? @getimagesizefromstring($bytes) : false;
@@ -49,7 +54,7 @@ $logo_url = rtrim((string)$url_sistema, '/') . '/sistema/img/' . rawurlencode((s
                      $red = ($rgb >> 16) & 255;
                      $green = ($rgb >> 8) & 255;
                      $blue = $rgb & 255;
-                     if (max($red, $green, $blue) > 48 || max($red, $green, $blue) - min($red, $green, $blue) > 22) { return; }
+                     if (max($red, $green, $blue) > 75 || max($red, $green, $blue) - min($red, $green, $blue) > 32) { return; }
                      imagesetpixel($canvas, $x, $y, $white);
                      $queue->enqueue($y * $w + $x);
                  };
