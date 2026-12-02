@@ -68,6 +68,19 @@ $logo_url = rtrim((string)$url_sistema, '/') . '/sistema/img/' . rawurlencode($l
                      $visit($x, $y - 1); $visit($x, $y + 1);
                  }
 
+                 // A marca circular da Rainha das Tapiocas deve sair sem os cantos quadrados.
+                 if (stripos((string)$nome_sistema, 'Rainha das Tapiocas') !== false && abs($w - $h) <= max($w, $h) * 0.12) {
+                     $cx = ($w - 1) / 2;
+                     $cy = ($h - 1) / 2;
+                     $radius = min($w, $h) * 0.495;
+                     for ($yy = 0; $yy < $h; $yy++) {
+                         for ($xx = 0; $xx < $w; $xx++) {
+                             if (($xx - $cx) ** 2 + ($yy - $cy) ** 2 > $radius ** 2) {
+                                 imagesetpixel($canvas, $xx, $yy, $white);
+                             }
+                         }
+                     }
+                 }
                  ob_start();
                  $ok = imagepng($canvas);
                  $png = ob_get_clean();
@@ -93,6 +106,7 @@ body { margin: 0; font-family: DejaVu Sans, sans-serif; font-size: 9px; color: #
 .header-table td { vertical-align: middle; }
 .logo-cell { width: 19%; text-align: center; background: #fff; }
 .logo { max-width: 105px; max-height: 68px; background-color: #fff; width: auto; height: auto; }
+.logo-circular { border-radius: 50%; overflow: hidden; }
 .company-cell { width: 46%; padding: 0 10px; line-height: 1.6; overflow-wrap: break-word; }
 .company-name { font-size: 11px; font-weight: bold; color: #4e2d20; }
 .report-cell { width: 35%; text-align: right; line-height: 1.7; }
@@ -125,7 +139,7 @@ body { margin: 0; font-family: DejaVu Sans, sans-serif; font-size: 9px; color: #
 <?php endif; ?>
 <div class="header">
 <table class="header-table"><tr>
-<td class="logo-cell"><img class="logo" src="<?php echo $esc($logo_url); ?>" alt="Logo"></td>
+<td class="logo-cell"><img class="logo<?php echo stripos((string)$nome_sistema, 'Rainha das Tapiocas') !== false ? ' logo-circular' : ''; ?>" src="<?php echo $esc($logo_url); ?>" alt="Logo"></td>
 <td class="company-cell">
 <div class="company-name"><?php echo $esc(mb_strtoupper((string)$nome_sistema)); ?></div>
 <?php if (!empty($cnpj_sistema)): ?><div><strong>CNPJ:</strong> <?php echo $esc($cnpj_sistema); ?></div><?php endif; ?>
