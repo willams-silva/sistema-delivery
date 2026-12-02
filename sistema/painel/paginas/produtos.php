@@ -54,11 +54,11 @@ $pag = 'produtos';
 
 
 <!-- Modal Inserir-->
-<div class="modal fade" id="modalForm" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+<div class="modal fade" id="modalForm" tabindex="-1" role="dialog" aria-labelledby="titulo_inserir"
 	aria-hidden="true">
 	<div class="modal-dialog modal-lg" role="document">
 		<div class="modal-content">
-			<div class="modal-header bg-primary text-white">
+			<div class="modal-header bc-product-header">
 				<h4 class="modal-title"><span id="titulo_inserir"></span></h4>
 				<button id="btn-fechar" aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"><span
 						class="text-white" aria-hidden="true">&times;</span></button>
@@ -69,7 +69,7 @@ $pag = 'produtos';
 					<div class="row">
 						<div class="col-md-4 mb-2">							
 								<label>Código</label>
-								<input type="text" class="form-control" id="codigo" name="codigo" placeholder="Código de Barras" onkeyup="gerarCodigo()">							
+								<div class="bc-product-field"><i class="fa-solid fa-barcode" aria-hidden="true"></i><input type="text" class="form-control" id="codigo" name="codigo" placeholder="Código de Barras" onkeyup="gerarCodigo()"></div>							
 							</div>
 						<div class="col-md-5 needs-validation was-validated">
 							<div class="form-group">
@@ -111,8 +111,8 @@ $pag = 'produtos';
 					<div class="row">
 						<div class="col-md-12 mb-2">
 							<label>Descrição <small>(Até 1000 Caracteres)</small></label>
-							<textarea type="text" class="form-control" id="descricao" name="descricao"
-								placeholder="Descrição do Produto">	</textarea>
+							<div class="bc-product-field"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><textarea type="text" class="form-control" id="descricao" name="descricao"
+								placeholder="Descrição do Produto">	</textarea></div>
 						</div>
 					</div>
 
@@ -123,7 +123,7 @@ $pag = 'produtos';
 						<div class="col-md-2">
 							<div class="form-group">
 								<label for="exampleInputEmail1">Valor Custo</label>
-								<input type="text" class="form-control" id="valor_compra" name="valor_compra" placeholder="R$ 0,00">
+								<div class="bc-product-field"><i class="fa-solid fa-coins" aria-hidden="true"></i><input type="text" class="form-control" id="valor_compra" name="valor_compra" placeholder="R$ 0,00"></div>
 							</div>
 						</div>
 
@@ -131,14 +131,14 @@ $pag = 'produtos';
 						<div class="col-md-2">
 							<div class="form-group">
 								<label for="exampleInputEmail1">Valor Venda</label>
-								<input type="text" class="form-control" id="valor_venda" name="valor_venda" placeholder="R$ 0,00">
+								<div class="bc-product-field"><i class="fa-solid fa-coins" aria-hidden="true"></i><input type="text" class="form-control" id="valor_venda" name="valor_venda" placeholder="R$ 0,00"></div>
 							</div>
 						</div>
 
 						<div class="col-md-2">
 							<div class="form-group">
 								<label for="val_promocional">Valor Promoção</label>
-								<input type="text" class="form-control" id="val_promocional" name="val_promocional" placeholder="R$ 0,00">
+								<div class="bc-product-field"><i class="fa-solid fa-tag" aria-hidden="true"></i><input type="text" class="form-control" id="val_promocional" name="val_promocional" placeholder="R$ 0,00"></div>
 							</div>
 						</div>
 
@@ -146,10 +146,10 @@ $pag = 'produtos';
 						<div class="col-md-3">
 							<div class="form-group">
 								<label for="exampleInputEmail1">Promoção?</label>
-								<select class="form-select" id="promocao" name="promocao" style="width:100%;">
+								<div class="bc-product-field"><i class="fa-solid fa-percent" aria-hidden="true"></i><select class="form-select" id="promocao" name="promocao" style="width:100%;">
 									<option value="Não">Não</option>
 									<option value="Sim">Sim</option>
-								</select>
+								</select></div>
 							</div>
 						</div>
 
@@ -157,8 +157,8 @@ $pag = 'produtos';
 						<div class="col-md-3">
 							<div class="form-group">
 								<label for="exampleInputEmail1">Alerta Estoque</label>
-								<input type="number" class="form-control" id="nivel_estoque" name="nivel_estoque"
-									placeholder="Nível Min.">
+								<div class="bc-product-field"><i class="fa-solid fa-bell" aria-hidden="true"></i><input type="number" class="form-control" id="nivel_estoque" name="nivel_estoque"
+									placeholder="Nível Min."></div>
 							</div>
 						</div>
 
@@ -175,46 +175,46 @@ $pag = 'produtos';
 						<div class="col-md-3">
 							<div class="form-group">
 								<label for="exampleInputEmail1">Combo?</label>
-								<select class="form-select" id="combo" name="combo" style="width:100%;">
+								<div class="bc-product-field"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><select class="form-select" id="combo" name="combo" style="width:100%;">
 
 									<option value="Não">Não</option>
 									<option value="Sim">Sim</option>
 
-								</select>
+								</select></div>
 							</div>
 						</div>
 
 						<div class="col-md-3">
 							<div class="form-group">
 								<label for="exampleInputEmail1">Delivery?</label>
-								<select class="form-select" id="delivery" name="delivery" style="width:100%;">
+								<div class="bc-product-field"><i class="fa-solid fa-motorcycle" aria-hidden="true"></i><select class="form-select" id="delivery" name="delivery" style="width:100%;">
 									<option value="Sim">Sim</option>
 									<option value="Não">Não</option>
-								</select>
+								</select></div>
 							</div>
 						</div>
 
 						<div class="col-md-3">
 							<div class="form-group">
 								<label for="exampleInputEmail1">Preparado Cozinha?</label>
-								<select class="form-select" id="preparado" name="preparado" style="width:100%;">
+								<div class="bc-product-field"><i class="fa-solid fa-utensils" aria-hidden="true"></i><select class="form-select" id="preparado" name="preparado" style="width:100%;">
 									<option value="Cozinha">Cozinha</option>
 									<option value="Bar">Bar</option>
 									<option value="Outro">Outro Local (Local 3)</option>
 									<option value="Não">Não</option>
-								</select>
+								</select></div>
 							</div>
 						</div>
 
 						<div class="col-md-3">
 							<div class="form-group">
 								<label for="tem_estoque">Tem Estoque?</label>
-								<select class="form-select" id="tem_estoque" name="tem_estoque" style="width:100%;">
+								<div class="bc-product-field"><i class="fa-solid fa-box" aria-hidden="true"></i><select class="form-select" id="tem_estoque" name="tem_estoque" style="width:100%;">
 
 									<option value="Sim">Sim</option>
 									<option value="Não">Não</option>
 
-								</select>
+								</select></div>
 							</div>
 						</div>
 
@@ -229,7 +229,7 @@ $pag = 'produtos';
 
 						<div class="col-md-3 mb-2 col-6">							
 							<label>Unidade de Medida</label>
-							<select class="form-select" name="unidade" id="unidade">
+							<div class="bc-product-field"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i><select class="form-select" name="unidade" id="unidade">
 								<option value="0">Escolher Unidade</option>
 								<?php 
 								$query3 = $pdo->query("SELECT * from unidade_medida where empresa = '$id_empresa' order by id asc");
@@ -239,7 +239,7 @@ $pag = 'produtos';
 									for($i=0; $i<$linhas; $i++){ ?>
 										<option value="<?php echo $res3[$i]['id'] ?>"><?php echo $res3[$i]['nome'] ?></option>
 									<?php } } ?>
-								</select>			
+								</select></div>			
 							</div>
 
 						<div class="col-md-7">
@@ -276,7 +276,7 @@ $pag = 'produtos';
 				</div>
 
 				<div class="modal-footer">
-					<button type="submit" class="btn btn-primary" id="btn_salvar">Salvar<i class="fa fa-check ms-2"></i></button>
+					<button type="submit" class="btn btn-primary" id="btn_salvar"><i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Salvar<i class="fa fa-check ms-2"></i></button>
 					<button class="btn btn-primary" type="button" id="btn_carregando" style="display: none">
 						<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Carregando...
 					</button>
@@ -1721,3 +1721,35 @@ html body #listar .ux-product-card-actions .btn.ocultar,html body #listar .ux-pr
   $(function(){applyView();});
 })();
 </script>
+
+<style>
+/* Cadastro e edição de produtos: tema Bora Comanda, isolado neste modal. */
+html body #modalForm {--bc-ink:#4e2d20;--bc-accent:#795038;--bc-paper:#faf5ef;--bc-line:#a88772;}
+html body #modalForm .modal-dialog {max-width:1040px;width:calc(100% - 32px);margin:20px auto;}
+html body #modalForm .modal-content {background:var(--bc-paper)!important;border:1px solid var(--bc-line)!important;border-radius:18px!important;overflow:hidden;box-shadow:0 16px 48px #32180e40;}
+html body #modalForm .bc-product-header {background:#4e2d20!important;color:#fff!important;padding:18px 24px;border:0!important;border-radius:17px 17px 0 0!important;}
+html body #modalForm .modal-title,html body #modalForm .modal-title span {color:#fff!important;font-size:1.35rem;font-weight:700;}
+html body #modalForm #btn-fechar {background:none!important;opacity:1;color:#fff!important;width:32px;height:32px;padding:0!important;font-size:26px;line-height:1;}
+html body #modalForm .modal-body {background:var(--bc-paper)!important;padding:24px;color:var(--bc-ink);}
+html body #modalForm .modal-body .row {row-gap:12px;margin-bottom:16px;}
+html body #modalForm .modal-body .row > div {min-width:0;}
+html body #modalForm label {display:block;font-weight:700;color:var(--bc-ink)!important;margin-bottom:7px;}
+html body #modalForm .form-control,html body #modalForm .form-select,html body #modalForm .select2-selection--single {background-color:#fffdf9!important;border:1px solid var(--bc-line)!important;border-radius:10px!important;color:var(--bc-ink)!important;min-height:46px;box-shadow:none;}
+html body #modalForm .form-control::placeholder {color:#82766e!important;opacity:1;}
+html body #modalForm textarea.form-control {min-height:88px;resize:vertical;}
+html body #modalForm .form-control:focus,html body #modalForm .form-select:focus,html body #modalForm .select2-container--focus .select2-selection {border-color:#795038!important;box-shadow:0 0 0 3px #79503825!important;}
+html body #modalForm .bc-product-field {position:relative;}
+html body #modalForm .bc-product-field > i {position:absolute;left:13px;top:15px;color:#795038;z-index:2;pointer-events:none;}
+html body #modalForm .bc-product-field > .form-control,html body #modalForm .bc-product-field > .form-select {padding-left:39px!important;}
+html body #modalForm .select2-selection__rendered {color:var(--bc-ink)!important;line-height:44px!important;}
+html body #modalForm .select2-selection__arrow {height:44px!important;}
+html body #modalForm .select2-dropdown {background:#fffdf9!important;border-color:var(--bc-line)!important;}
+html body #modalForm .select2-results__option--highlighted {background:#795038!important;color:#fff!important;}
+html body #modalForm input[type=file]::file-selector-button {background:#4e2d20!important;color:white!important;border:0;padding:12px;margin-right:10px;}
+html body #modalForm #target {border:1px solid var(--bc-line);border-radius:10px;object-fit:contain;max-width:100%;}
+html body #modalForm .modal-footer {background:var(--bc-paper)!important;border-top:1px solid #d7c5b7!important;padding:18px 24px;}
+html body #modalForm .modal-footer .btn-primary {background:#4e2d20!important;border:1px solid #4e2d20!important;color:white!important;border-radius:10px!important;padding:12px 22px;font-weight:700;}
+html body #modalForm .modal-footer .btn-primary:hover {background:#795038!important;}
+@media(min-width:768px){html body #modalForm #form_produtos .modal-body > .row:nth-of-type(3) label {min-height:42px;display:flex;align-items:flex-end;}}
+@media(max-width:767px){html body #modalForm .modal-dialog {width:calc(100% - 16px);margin:8px auto;}html body #modalForm .modal-body {padding:16px;}html body #modalForm .bc-product-header,html body #modalForm .modal-footer {padding:14px 16px;}html body #modalForm .modal-body .row {margin-bottom:12px;}}
+</style>
