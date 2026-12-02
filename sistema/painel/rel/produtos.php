@@ -39,6 +39,30 @@ $logo_url = rtrim((string)$url_sistema, '/') . '/sistema/img/' . rawurlencode((s
                  imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
                  imagealphablending($canvas, true);
                  imagecopyresampled($canvas, $source, 0, 0, 0, 0, $w, $h, $info[0], $info[1]);
+                 // Remover apenas pixels quase pretos conectados às bordas externas.
+                 // Preserva letras, traços escuros e detalhes internos da marca.
+                 $white = imagecolorallocate($canvas, 255, 255, 255);
+                 $queue = new SplQueue();
+                 $visit = static function ($x, $y) use ($canvas, $w, $h, $white, $queue) {
+                     if ($x < 0 || $y < 0 || $x >= $w || $y >= $h) { return; }
+                     $rgb = imagecolorat($canvas, $x, $y);
+                     $red = ($rgb >> 16) & 255;
+                     $green = ($rgb >> 8) & 255;
+                     $blue = $rgb & 255;
+                     if (max($red, $green, $blue) > 48 || max($red, $green, $blue) - min($red, $green, $blue) > 22) { return; }
+                     imagesetpixel($canvas, $x, $y, $white);
+                     $queue->enqueue($y * $w + $x);
+                 };
+                 for ($x = 0; $x < $w; $x++) { $visit($x, 0); $visit($x, $h - 1); }
+                 for ($y = 0; $y < $h; $y++) { $visit(0, $y); $visit($w - 1, $y); }
+                 while (!$queue->isEmpty()) {
+                     $p = $queue->dequeue();
+                     $x = $p % $w;
+                     $y = intdiv($p, $w);
+                     $visit($x - 1, $y); $visit($x + 1, $y);
+                     $visit($x, $y - 1); $visit($x, $y + 1);
+                 }
+
                  ob_start();
                  $ok = imagepng($canvas);
                  $png = ob_get_clean();
