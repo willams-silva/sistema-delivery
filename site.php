@@ -1,6 +1,7 @@
 <?php
 @session_start();
-$url_site = $_GET['url'];
+$url_site = trim((string)($_GET['url'] ?? ''), '/');
+$bc_atacadao = strtolower($url_site) === 'atacadaodascarnes';
 $_SESSION['url_site'] = $url_site;
 // Identifica que esta requisição é a página pública de uma loja específica.
 $configurar_config_site = true;
@@ -230,7 +231,7 @@ body.cardapio-unificado { background:#fffaf5 !important; color:#503827; }
  .cardapio-unificado .nav-pills .nav-link { padding:9px 7px; }
 }
 </style>
-<script>document.body.classList.add('cardapio-unificado');</script>
+<script>document.body.classList.add('cardapio-unificado');<?php if ($bc_atacadao) { ?>document.body.classList.add('bc-atacadao');<?php } ?></script>
 
 
 <style>
@@ -510,22 +511,28 @@ a[href="/meus-pedidos"].btn-warning { background:#a85b24 !important; border-colo
 </style>
 
 
-<?php if ($url_site === 'atacadaodascarnes') { ?>
+<?php if ($bc_atacadao) { ?>
 <style id="bc-atacadao-theme">
-body,body.cardapio-unificado{background:#f5f5f5!important;color:#0b0b0b}
+body.bc-atacadao,body.bc-atacadao.cardapio-unificado{background:#f5f5f5!important;color:#0b0b0b}
 .main-container > .navbar{background:#0b0b0b!important;color:#fff!important;border-bottom:3px solid #e30613}
 .main-container > .navbar .navbar-brand{display:flex;align-items:center;gap:8px;color:#fff!important}
 .bc-atacadao-brand{font-weight:800;font-size:15px;line-height:1.15;color:#fff}
 .main-container > .navbar .header__info-cart button,.main-container > .navbar .btn{background:#e30613!important;color:#fff!important;border-color:#e30613!important}
-body .section-title span,body .tpsection__sub-title,body .titulo_icones{color:#9b111e!important}
-body .nav-pills .nav-link.active,body .btn-primary,body .btn-warning,body .scroll-top,body .tpcart__checkout a,body .tpcart__checkout button{background:#e30613!important;border-color:#e30613!important;color:#fff!important}
-body .btn-primary:hover,body .btn-warning:hover{background:#9b111e!important;border-color:#9b111e!important}
-body .nav-pills .nav-item > a,body .category__item,body .tpbrandproduct__item,body .tpblog__item{background:#fff!important;border-color:#e5e5e5!important;border-radius:14px}
-body #buscar{background:#fff!important;border:1px solid #ddd!important;border-radius:12px!important;color:#0b0b0b!important}
-body #buscar:focus{border-color:#e30613!important}
-body .rodape{background:#0b0b0b!important;color:#fff!important}
-body .rodape a{color:#fff!important}
+body.bc-atacadao .section-title span,body.bc-atacadao .tpsection__sub-title,body.bc-atacadao .titulo_icones{color:#9b111e!important}
+body.bc-atacadao .nav-pills .nav-link.active,body.bc-atacadao .btn-primary,body.bc-atacadao .btn-warning,body.bc-atacadao .scroll-top,body.bc-atacadao .tpcart__checkout a,body.bc-atacadao .tpcart__checkout button{background:#e30613!important;border-color:#e30613!important;color:#fff!important}
+body.bc-atacadao .btn-primary:hover,body.bc-atacadao .btn-warning:hover{background:#9b111e!important;border-color:#9b111e!important}
+body.bc-atacadao .nav-pills .nav-item > a,body.bc-atacadao .category__item,body.bc-atacadao .tpbrandproduct__item,body.bc-atacadao .tpblog__item{background:#fff!important;border-color:#e5e5e5!important;border-radius:14px}
+body.bc-atacadao #buscar{background:#fff!important;border:1px solid #ddd!important;border-radius:12px!important;color:#0b0b0b!important}
+body.bc-atacadao #buscar:focus{border-color:#e30613!important}
+body.bc-atacadao .rodape{background:#0b0b0b!important;color:#fff!important}
+body.bc-atacadao .rodape a{color:#fff!important}
 @media(max-width:575px){.bc-atacadao-brand{font-size:11px;max-width:95px;white-space:normal}.main-container > .navbar .navbar-brand{gap:4px}}
+
+body.bc-atacadao.cardapio-unificado .container-xxl .section-title span,body.bc-atacadao.cardapio-unificado .container-xxl .nav-pills .titulo_icones,body.bc-atacadao.cardapio-unificado .category-area .tpsection__sub-title{color:#9b111e!important}
+body.bc-atacadao.cardapio-unificado .container-xxl .nav-pills .nav-item > a,body.bc-atacadao.cardapio-unificado .category-area .tpbrandproduct__item,body.bc-atacadao.cardapio-unificado .blog-area .tpbrandproduct__item{background:#fff!important;border-color:#ddd!important;box-shadow:0 4px 12px #0001!important}
+body.bc-atacadao.cardapio-unificado a[href="/meus-pedidos"].btn,body.bc-atacadao.cardapio-unificado .btn-success{background:#e30613!important;border-color:#e30613!important;color:white!important}
+body.bc-atacadao.cardapio-unificado .container-xxl .nav-pills .subtitulo_icones{color:#555!important}
+body.bc-atacadao.cardapio-unificado .category-area .tpbrandproduct__item h6{color:#0b0b0b!important}
 </style>
 <?php } ?>
 
@@ -538,7 +545,7 @@ body .rodape a{color:#fff!important}
       <a class="navbar-brand" href="site/<?php echo $url_site ?>">
         <img src="/media-delivery.php?tipo=logos&amp;arquivo=<?php echo rawurlencode($logo_sistema) ?>" alt="" width="80" class="d-inline-block align-text-top logo-loja-topo">
         <?php if ($url_site === 'rainhadastapiocas' && $id_mesa == "") { ?><span class="bora-header-brand"><strong>Rainha das Tapiocas</strong><small>Sabor e tradição em cada mordida!</small></span><?php } ?>
-        <?php if ($url_site === 'atacadaodascarnes' && $id_mesa == "") { ?><span class="bc-atacadao-brand">ATACADÃO<br>DAS CARNES</span><?php } ?>
+        <?php if ($bc_atacadao && $id_mesa == "") { ?><span class="bc-atacadao-brand">ATACADÃO<br>DAS CARNES</span><?php } ?>
         <small>
           <?php
           if ($id_mesa == "") {
@@ -689,7 +696,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
 
 
         <div class="text-center wow fadeInUp ocultar-mobile" data-wow-delay="0.1s" style="margin-bottom: 15px">
-          <h5 class="section-title ff-secondary text-center text-primary fw-normal"><span style="color:#FEA116"><?php echo $url_site === 'atacadaodascarnes' ? 'Nosso Catálogo' : 'Nosso Cardápio'; ?></span></h5>
+          <h5 class="section-title ff-secondary text-center text-primary fw-normal"><span style="color:#FEA116"><?php echo $bc_atacadao ? 'Nosso Catálogo' : 'Nosso Cardápio'; ?></span></h5>
 
         </div>
 
