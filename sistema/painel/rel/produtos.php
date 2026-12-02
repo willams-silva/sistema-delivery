@@ -131,11 +131,12 @@ body { margin: 0; font-family: DejaVu Sans, sans-serif; font-size: 9px; color: #
 .summary-value { font-size: 11px; font-weight: bold; padding-top: 4px; }
 .footer { position: fixed; bottom: -11mm; left: 0; right: 0; border-top: 1px solid #cbb5a5; padding-top: 5px; color: #795e50; font-size: 7px; }
 .watermark { position: fixed; top: 36%; left: 18%; width: 64%; opacity: 0.07; z-index: -1; }
+.watermark-circular { border-radius: 50%; overflow: hidden; height: auto; }
 </style>
 </head>
 <body>
 <?php if (($marca_dagua ?? '') === 'Sim' && ($tipo_rel ?? '') !== 'HTML'): ?>
-<img class="watermark" src="<?php echo $esc($logo_url); ?>" alt="">
+<img class="watermark<?php echo stripos((string)$nome_sistema, 'Rainha das Tapiocas') !== false ? ' logo-circular watermark-circular' : ''; ?>" src="<?php echo $esc($logo_url); ?>" alt="">
 <?php endif; ?>
 <div class="header">
 <table class="header-table"><tr>
