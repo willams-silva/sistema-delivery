@@ -7,33 +7,30 @@ if(@$categorias == 'ocultar'){
     exit();
 }
 
-$bc_unit_company = $pdo->prepare("SELECT 1 FROM config WHERE empresa = ? AND LOWER(TRIM(url_site)) IN ('atacadaodascarnes','atacadao-das-carnes') LIMIT 1");
-$bc_unit_company->execute([(int)($id_empresa ?? $_SESSION['empresa'] ?? 0)]);
-$bc_unit_meat = (bool)$bc_unit_company->fetchColumn() || in_array(strtolower(trim((string)($url_site ?? $config['url_site'] ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true);
  ?>
-<?php if ($bc_unit_meat): ?>
 <style>
-html body #bc-unit-meat .card,html body #bc-unit-meat .card-body{background:#fff!important;color:#171717!important;border-color:#e4dada!important}
-html body #bc-unit-meat h2,html body #bc-unit-meat h2+span,html body #bc-unit-meat #listar label,html body #bc-unit-meat #listar .dataTables_info,html body #bc-unit-meat #bc-unit-list-view{color:#171717!important}
-html body #bc-unit-meat h2 i{color:#b50909!important}
-html body #bc-unit-meat .btn-primary,html body #bc-unit-meat #bc-unit-list-view button[aria-pressed=true],html body #bc-unit-meat #listar #tabela_wrapper .dataTables_paginate .page-item.active .page-link,html body #bc-unit-meat #listar #tabela_wrapper .dataTables_paginate a.paginate_button.current{background:#b50909!important;border-color:#b50909!important;color:#fff!important}
-html body #bc-unit-meat #listar #bc-unit-list-view button:not([aria-pressed=true]),html body #bc-unit-meat #listar #tabela_wrapper .dataTables_paginate .page-link{color:#8b0909!important;border-color:#e4dada!important}
-html body #bc-unit-meat #listar #tabela_wrapper .dataTables_paginate .page-item.active .page-link{color:#fff!important}
-html body #bc-unit-meat #listar #tabela tbody tr,html body #bc-unit-meat #listar #tabela tbody td{--bs-table-color:#171717!important;--bs-table-bg:#fff!important;color:#171717!important;background:#fff!important;border-color:#e4dada!important}
-html body #bc-unit-meat #listar #tabela thead th{background:#171717!important;color:#fff!important}
-html body #bc-unit-meat #listar input,html body #bc-unit-meat #listar select,html body #bc-unit-meat #modalForm input{background:#fff!important;color:#171717!important;border-color:#d8caca!important}
-html body #bc-unit-meat #modalForm .modal-content,html body #bc-unit-meat #modalForm .modal-body{background:#fff!important;color:#171717!important}
-html body #bc-unit-meat #modalForm label{color:#171717!important}
-html body #bc-unit-meat #modalForm .modal-header{background:#171717!important;color:#fff!important}
-html body #bc-unit-meat #listar .dropdown-menu,html body #bc-unit-meat #listar .dropdown-item-text{background:#fff!important;color:#171717!important}
-html body #bc-unit-meat #listar #bc-unit-list-view button[aria-pressed=true]{background:#b50909!important;color:#fff!important;border-color:#b50909!important}
-html body #bc-unit-meat #listar #tabela tbody tr:not(.child)>td:not(:last-child){color:#171717!important;-webkit-text-fill-color:#171717!important;opacity:1!important}
-html body #bc-unit-meat #listar #tabela tbody tr:not(.child){background:#fff!important;color:#171717!important}
-html body #bc-unit-meat #listar #tabela_wrapper,html body #bc-unit-meat #listar #tabela_wrapper label{color:#171717!important;background:transparent!important}
-html body #bc-unit-meat .left-content>a.btn-primary{background:#b50909!important;background-image:none!important;color:#fff!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page .card,html:has(#tema-atacadao-carnes) body #bc-unit-page .card-body{background:#fff!important;color:#171717!important;border-color:#e4dada!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page h2,html:has(#tema-atacadao-carnes) body #bc-unit-page h2+span,html:has(#tema-atacadao-carnes) body #bc-unit-page #listar label,html:has(#tema-atacadao-carnes) body #bc-unit-page #listar .dataTables_info,html:has(#tema-atacadao-carnes) body #bc-unit-page #bc-unit-list-view{color:#171717!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page h2 i{color:#b50909!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page .btn-primary,html:has(#tema-atacadao-carnes) body #bc-unit-page #bc-unit-list-view button[aria-pressed=true],html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela_wrapper .dataTables_paginate .page-item.active .page-link,html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela_wrapper .dataTables_paginate a.paginate_button.current{background:#b50909!important;border-color:#b50909!important;color:#fff!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #bc-unit-list-view button:not([aria-pressed=true]),html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela_wrapper .dataTables_paginate .page-link{color:#8b0909!important;border-color:#e4dada!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela_wrapper .dataTables_paginate .page-item.active .page-link{color:#fff!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela tbody tr,html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela tbody td{--bs-table-color:#171717!important;--bs-table-bg:#fff!important;color:#171717!important;background:#fff!important;border-color:#e4dada!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela thead th{background:#171717!important;color:#fff!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #listar input,html:has(#tema-atacadao-carnes) body #bc-unit-page #listar select,html:has(#tema-atacadao-carnes) body #bc-unit-page #modalForm input{background:#fff!important;color:#171717!important;border-color:#d8caca!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #modalForm .modal-content,html:has(#tema-atacadao-carnes) body #bc-unit-page #modalForm .modal-body{background:#fff!important;color:#171717!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #modalForm label{color:#171717!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #modalForm .modal-header{background:#171717!important;color:#fff!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #listar .dropdown-menu,html:has(#tema-atacadao-carnes) body #bc-unit-page #listar .dropdown-item-text{background:#fff!important;color:#171717!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #bc-unit-list-view button[aria-pressed=true]{background:#b50909!important;color:#fff!important;border-color:#b50909!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela tbody tr:not(.child)>td:not(:last-child){color:#171717!important;-webkit-text-fill-color:#171717!important;opacity:1!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela tbody tr:not(.child){background:#fff!important;color:#171717!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela_wrapper,html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela_wrapper label{color:#171717!important;background:transparent!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page .left-content>a.btn-primary{background:#b50909!important;background-image:none!important;color:#fff!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela tbody td{--bs-table-color-state:#171717!important;--bs-table-color-type:#171717!important;box-shadow:none!important;text-shadow:none!important}
+html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela tbody td:nth-child(2),html:has(#tema-atacadao-carnes) body #bc-unit-page #listar #tabela tbody td:nth-child(3){color:#171717!important;-webkit-text-fill-color:#171717!important}
 </style>
-<?php endif; ?>
-<div id="<?= $bc_unit_meat ? 'bc-unit-meat' : 'bc-unit-default' ?>">
+<div id="bc-unit-page">
 
 <div class="card mb-3" style="margin-top:16px;border:1px solid #e2e8f0;border-radius:14px"><div class="card-body d-flex align-items-center flex-wrap gap-3"><h2 class="mb-0" style="font-size:21px;font-weight:600;color:#4e2d20"><i class="fa-solid fa-ruler me-2"></i>Gestão de Unidades de Medida</h2><span style="font-size:12px;color:#795038">Cadastre e gerencie as unidades utilizadas nos produtos.</span></div></div>
 <div class="justify-content-between">
