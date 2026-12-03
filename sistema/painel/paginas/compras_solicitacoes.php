@@ -70,8 +70,26 @@ try {
  $q = $pdo->prepare("SELECT status, COUNT(*) total FROM compras_solicitacoes WHERE empresa=? GROUP BY status");
  $q->execute([$empresaCompras]);
  foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $totais[$r['status']] = (int)$r['total'];
- $q = $pdo->prepare("SELECT id, prioridade, status, criado_em, observacao, decidido_por, decidido_em, motivo_decisao FROM compras_solicitacoes WHERE empresa=? ORDER BY id DESC LIMIT 100");
- $q->execute([$empresaCompras]);
+ $fStatus = (string)($_GET['status_solic'] ?? '');
+ $fPrioridade = (string)($_GET['prioridade_solic'] ?? '');
+ $fNumero = (string)($_GET['numero_solic'] ?? '');
+ $fInicio = (string)($_GET['inicio_solic'] ?? '');
+ $fFim = (string)($_GET['fim_solic'] ?? '');
+ $where = ['empresa=?']; $params = [$empresaCompras];
+ if (in_array($fStatus,$estados,true)) { $where[]='status=?'; $params[]=$fStatus; }
+ if (in_array($fPrioridade,$prioridades,true)) { $where[]='prioridade=?'; $params[]=$fPrioridade; }
+ if (ctype_digit($fNumero) && (int)$fNumero>0) { $where[]='id=?'; $params[]=$fNumero; }
+ $dataValida = static function($d) { $v=DateTimeImmutable::createFromFormat('!Y-m-d',$d); return $v && $v->format('Y-m-d')===$d; };
+ if ($dataValida($fInicio)) { $where[]='criado_em>=?'; $params[]=$fInicio.' 00:00:00'; }
+ if ($dataValida($fFim)) { $where[]='criado_em<=?'; $params[]=$fFim.' 23:59:59'; }
+ $cond = implode(' AND ',$where);
+ $q=$pdo->prepare("SELECT COUNT(*) FROM compras_solicitacoes WHERE ".$cond);
+ $q->execute($params); $totalFiltrado=(int)$q->fetchColumn();
+ $totalPaginas=max(1,(int)ceil($totalFiltrado/20));
+ $pagSolic=max(1,min($totalPaginas,(int)($_GET['pag_solic'] ?? 1)));
+ $offset=($pagSolic-1)*20;
+ $q = $pdo->prepare("SELECT id, prioridade, status, criado_em, observacao, decidido_por, decidido_em, motivo_decisao FROM compras_solicitacoes WHERE ".$cond." ORDER BY id DESC LIMIT 20 OFFSET ".$offset);
+ $q->execute($params);
  $solicitacoes = $q->fetchAll(PDO::FETCH_ASSOC);
  $itensPorSolic = [];
  if ($solicitacoes) {
@@ -111,6 +129,16 @@ $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UT
 <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div><?= $esc($estado) ?></div><strong class="fs-3"><?= $total ?></strong></div></div></div>
 <?php } ?>
 </div>
+<div class="card mb-3"><div class="card-body">
+<form method="get" action="index.php" class="row g-2 align-items-end">
+<input type="hidden" name="pagina" value="compras_solicitacoes">
+<div class="col-6 col-lg"><label>Número</label><input class="form-control" type="number" min="1" name="numero_solic" value="<?= $esc($fNumero) ?>"></div>
+<div class="col-6 col-lg"><label>Status</label><select class="form-select" name="status_solic"><option value="">Todos</option><?php foreach ($estados as $e) { ?><option <?= $fStatus===$e?'selected':'' ?>><?= $esc($e) ?></option><?php } ?></select></div>
+<div class="col-6 col-lg"><label>Prioridade</label><select class="form-select" name="prioridade_solic"><option value="">Todas</option><?php foreach ($prioridades as $p) { ?><option <?= $fPrioridade===$p?'selected':'' ?>><?= $esc($p) ?></option><?php } ?></select></div>
+<div class="col-6 col-lg"><label>De</label><input type="date" class="form-control" name="inicio_solic" value="<?= $esc($fInicio) ?>"></div>
+<div class="col-6 col-lg"><label>Até</label><input type="date" class="form-control" name="fim_solic" value="<?= $esc($fFim) ?>"></div>
+<div class="col-auto"><button class="btn btn-primary"><i class="fa-solid fa-filter me-1"></i>Filtrar</button> <a class="btn btn-outline-secondary" href="index.php?pagina=compras_solicitacoes">Limpar</a></div>
+</form></div></div>
 <div class="card"><div class="card-body"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Número</th><th>Data</th><th>Prioridade</th><th>Status</th><th>Observação</th><th>Ações</th></tr></thead><tbody>
 <?php foreach ($solicitacoes as $s) { ?>
 <tr><td><?= $esc($s['id']) ?></td><td><?= $esc($s['criado_em']) ?></td><td><?= $esc($s['prioridade']) ?></td><td><?= $esc($s['status']) ?></td><td><?= $esc($s['observacao']) ?></td><td><button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#detSolic<?= (int)$s['id'] ?>" aria-expanded="false"><i class="fa-solid fa-eye me-1"></i>Detalhes</button></td></tr>
@@ -128,3 +156,14 @@ $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UT
 </div></div></td></tr>
 <?php } if (!$solicitacoes) { ?><tr><td colspan="6" class="text-center">Nenhuma solicitação cadastrada.</td></tr><?php } ?>
 </tbody></table></div></div></div>
+
+<?php
+$linkSolic = static function($p) use ($fStatus,$fPrioridade,$fNumero,$fInicio,$fFim) { return 'index.php?'.http_build_query(['pagina'=>'compras_solicitacoes','status_solic'=>$fStatus,'prioridade_solic'=>$fPrioridade,'numero_solic'=>$fNumero,'inicio_solic'=>$fInicio,'fim_solic'=>$fFim,'pag_solic'=>$p]); };
+?>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+<span><?= $totalFiltrado ?> solicitação(ões) | Página <?= $pagSolic ?> de <?= $totalPaginas ?></span>
+<nav aria-label="Paginação de solicitações"><ul class="pagination mb-0">
+<?php if ($pagSolic>1) { ?><li class="page-item"><a class="page-link" href="<?= $esc($linkSolic($pagSolic-1)) ?>" aria-label="Anterior"><i class="fa-solid fa-chevron-left"></i></a></li><?php } ?>
+<?php for ($p=max(1,$pagSolic-2);$p<=min($totalPaginas,$pagSolic+2);$p++) { ?><li class="page-item <?= $p===$pagSolic?'active':'' ?>"><a class="page-link" href="<?= $esc($linkSolic($p)) ?>"><?= $p ?></a></li><?php } ?>
+<?php if ($pagSolic<$totalPaginas) { ?><li class="page-item"><a class="page-link" href="<?= $esc($linkSolic($pagSolic+1)) ?>" aria-label="Próxima"><i class="fa-solid fa-chevron-right"></i></a></li><?php } ?>
+</ul></nav></div>
