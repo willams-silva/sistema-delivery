@@ -9,7 +9,8 @@ if($id_empresa == ""){
 }
 require_once("../../sistema/painel/buscar_config.php");
 
-$produto = $_POST['produto'];
+$produto = (int)($_POST['produto'] ?? 0);
+$id_empresa = (int)$id_empresa;
 //$telefone = $_POST['telefone'];
 //$nome = $_POST['nome'];
 $quantidade = filter_var(@$_POST['quantidade'], @FILTER_SANITIZE_STRING);
@@ -17,10 +18,12 @@ $total_item = filter_var(@$_POST['total_item'], @FILTER_SANITIZE_STRING);
 $obs = filter_var(@$_POST['obs'], @FILTER_SANITIZE_STRING);
 $sessao = @$_SESSION['sessao_usuario'];
 $valor_produto = @$_POST['valor_produto'];
-$mesa = $_POST['mesa'];
+$mesa = (int)($_POST['mesa'] ?? 0);
+if (!$produto || !is_numeric($quantidade) || $quantidade <= 0 || !is_numeric($total_item) || $total_item < 0 || ($valor_produto !== '' && $valor_produto !== null && !is_numeric($valor_produto))) exit('Dados inválidos');
 
-$query = $pdo->query("SELECT * FROM produtos where id = '$produto'");
+$query = $pdo->query("SELECT * FROM produtos where id = '$produto' and empresa = '$id_empresa'");
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
+if (!$res) { http_response_code(403); exit('Produto indisponível nesta loja.'); }
 $id_categoria = $res[0]['categoria'];
 $estoque = $res[0]['estoque'];
 $tem_estoque = $res[0]['tem_estoque'];
@@ -45,11 +48,12 @@ if($quantidade > $estoque and $tem_estoque == 'Sim'){
 
 $id_edicao = 0;
 if (@$_SESSION['id_edicao'] != "") {
-	$id_edicao = $_SESSION['id_edicao'];
+	$id_edicao = (int)$_SESSION['id_edicao'];
 
 	//adicionar o total item na tabela de vendas
-	$query = $pdo->query("SELECT * FROM vendas where id = '$id_edicao'");
+	$query = $pdo->query("SELECT * FROM vendas where id = '$id_edicao' and empresa = '$id_empresa'");
 	$res = $query->fetchAll(PDO::FETCH_ASSOC);
+	if (!$res) { http_response_code(403); exit('Venda inválida nesta loja.'); }
 	$valor_venda = @$res[0]['valor'];
 	$total_pago = @$res[0]['total_pago'];
 
@@ -63,7 +67,7 @@ if (@$_SESSION['id_edicao'] != "") {
 	}
 
 	
-	$pdo->query("UPDATE vendas SET valor = '$total_venda', total_pago = '$total_pago', troco = '$troco' where id = '$id_edicao'");
+	$pdo->query("UPDATE vendas SET valor = '$total_venda', total_pago = '$total_pago', troco = '$troco' where id = '$id_edicao' and empresa = '$id_empresa'");
 }
 
 if($mesa > 0){
@@ -78,5 +82,5 @@ echo 'Inserido com Sucesso';
 
 
 //limpar os ingredientes e adicionais
-$pdo->query("UPDATE temp SET carrinho = '$id_carrinho' where sessao = '$sessao' and carrinho = '0'"); 
+$pdo->query("UPDATE temp SET carrinho = '$id_carrinho' where sessao = '$sessao' and carrinho = '0' and empresa = '$id_empresa'"); 
 
