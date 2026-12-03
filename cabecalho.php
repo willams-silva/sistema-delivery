@@ -2,13 +2,19 @@
 @session_start();
 require_once("sistema/conexao.php");
 
-$url_site = $_SESSION['url_site'];
-
-
-$query2 = $pdo->query("SELECT * FROM config where url_site = '$url_site'");
+// Explicit storefront context takes precedence over the legacy session.
+$bc_requested_store = !empty($configurar_config_site) ? ($url_site ?? '') : ($_GET['loja'] ?? ($_SESSION['url_site'] ?? ''));
+$url_site = trim((string)$bc_requested_store, '/');
+if (!preg_match('/^[a-zA-Z0-9_-]+$/D', $url_site)) { http_response_code(400); exit('Loja inválida.'); }
+$query2 = $pdo->prepare("SELECT * FROM config WHERE url_site = ? LIMIT 1");
+$query2->execute([$url_site]);
 $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
-$id_empresa = @$res2[0]['empresa'];
+$id_empresa = (int)($res2[0]['empresa'] ?? 0);
+if (!$id_empresa) { http_response_code(404); exit('Loja não encontrada.'); }
+$_SESSION['url_site'] = $url_site;
 $_SESSION['empresa'] = $id_empresa;
+$configurar_config_site = true;
+header('Cache-Control: private, no-store, max-age=0');
 require_once("sistema/painel/buscar_config.php");
 
 // Garante que os contatos exibidos na vitrine sejam sempre os da loja acessada,
