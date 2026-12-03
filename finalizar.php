@@ -22,7 +22,7 @@ $total_reg = @count($res);
 
 if ($total_reg == 0) {
   // Sem itens, devolve o cliente ao resumo com a mensagem de carrinho vazio.
-  header('Location: carrinho');
+  header('Location: carrinho?loja=' . rawurlencode($url_site));
   exit();
 } else {
   for ($i = 0; $i < $total_reg; $i++) {
@@ -364,7 +364,7 @@ html body .bc-unified-header a.bc-unified-back:hover{background:#fff0dc!importan
         FINALIZAR PEDIDO
       </a>
 
-      <a href="carrinho" class="bc-voltar-carrinho bc-unified-back" aria-label="Voltar ao resumo do carrinho"><i class="bi bi-arrow-left" aria-hidden="true"></i> <span>Voltar ao carrinho</span></a>
+      <a href="carrinho?loja=<?php echo rawurlencode($url_site); ?>" class="bc-voltar-carrinho bc-unified-back" aria-label="Voltar ao resumo do carrinho"><i class="bi bi-arrow-left" aria-hidden="true"></i> <span>Voltar ao carrinho</span></a>
 
       <?php require_once("icone-carrinho.php") ?>
 
