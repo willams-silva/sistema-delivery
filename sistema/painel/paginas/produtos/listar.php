@@ -5,10 +5,14 @@ require_once("../../../conexao.php");
 require_once("../../buscar_config.php");
 $tabela = 'produtos';
 $bc_weight_map = [];
+$bc_options_map = [];
 if (in_array(strtolower(trim((string)($url_site ?? $config['url_site'] ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true)) {
     $st = $pdo->prepare("SELECT produto,peso_minimo,incremento,tolerancia_percentual FROM frigorifico_produtos_config WHERE empresa = ? AND ativo = 1");
     $st->execute([$id_empresa]);
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) $bc_weight_map[(int)$row['produto']] = $row;
+    $st = $pdo->prepare("SELECT produto,tipo,nome FROM frigorifico_produtos_opcoes WHERE empresa=? AND ativo=1 ORDER BY ordem,id");
+    $st->execute([$id_empresa]);
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) $bc_options_map[(int)$row['produto']][$row['tipo']][] = $row['nome'];
 }
 $bc_weight_json = json_encode((object)$bc_weight_map, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
 
@@ -219,6 +223,7 @@ HTML;
 
 <script type="text/javascript">
 	window.bcWeightMap = <?= $bc_weight_json ?>;
+window.bcOptionsMap = <?= json_encode((object)$bc_options_map, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
 	function editar(id, nome, descricao, categoria, valor_compra, valor_venda, foto, nivel_estoque, tem_estoque, combo, promocao, preparado, delivery, val_promocional, unidade, codigo) {
 
 		
