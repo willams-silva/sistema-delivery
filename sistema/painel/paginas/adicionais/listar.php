@@ -116,58 +116,23 @@ echo '</tbody></table><div id="mensagem-excluir"></div>';
 		});
 		var dt=$('#tabela').DataTable();
         $('#bc-extra-tipo,#bc-extra-categoria').on('change',function(){
-          var exact=function(v){return v?'^'+$.fn.dataTable.util.escapeRegex(v)+'
-	});
-</script>
-
-
-<script type="text/javascript">
-	function editar(id, nome, valor) {
-		$('#id').val(id);
-		$('#nome').val(nome);
-		$('#valor').val(valor);
-
-
-
-		$('#titulo_inserir').text('Editar Registro');
-		$('#modalForm').modal('show');
-
-	}
-
-
-	function limparCampos() {
-		$('#id').val('');
-		$('#nome').val('');
-		$('#valor').val('');
-	}
-</script>
-
-:'';};
+          var exact=function(v){return v ? '^'+$.fn.dataTable.util.escapeRegex(v)+String.fromCharCode(36) : '';};
           dt.column(4).search(exact($('#bc-extra-tipo').val()),true,false);
           dt.column(5).search(exact($('#bc-extra-categoria').val()),true,false).draw();
         });
-	});
+    });
 </script>
-
-
 <script type="text/javascript">
-	function editar(id, nome, valor) {
-		$('#id').val(id);
-		$('#nome').val(nome);
-		$('#valor').val(valor);
-
-
-
-		$('#titulo_inserir').text('Editar Registro');
-		$('#modalForm').modal('show');
-
-	}
-
-
-	function limparCampos() {
-		$('#id').val('');
-		$('#nome').val('');
-		$('#valor').val('');
-	}
+function editar(id,nome,valor){
+    $('#id').val(id);
+    $('#nome').val(nome);
+    $('#valor').val(valor);
+    $('#titulo_inserir').text('Editar Registro');
+    $('#modalForm').modal('show');
+}
+function limparCampos(){
+    $('#id').val('');
+    $('#nome').val('');
+    $('#valor').val('');
+}
 </script>
-
