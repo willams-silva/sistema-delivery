@@ -88,10 +88,43 @@ $q=$pdo->prepare("SELECT * FROM producao_materias_primas WHERE empresa=? ORDER B
 <div class="col-12"><button class="btn btn-primary" name="bc_materia_salvar" value="1">Salvar insumo</button></div>
 </form></details>
 <h5>Matérias-primas cadastradas</h5>
-<div class="table-responsive mb-4"><table class="table table-bordered"><thead><tr><th>Nome</th><th>Compra</th><th>Custo de aquisição</th><th>Custo unitário</th><th>Estoque</th><th>Mínimo</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
-<?php foreach($materias as $mp): ?><tr><td><?= $bcEsc($mp['nome']) ?></td><td><?= $bcEsc($mp['unidade_compra']) ?> (<?= $bcEsc($mp['quantidade_base_por_compra']) ?> <?= $bcEsc($mp['unidade_base']) ?>)</td><td>R$ <?= number_format((float)$mp['custo_compra'],2,',','.') ?></td><td>R$ <?= number_format((float)$mp['custo_compra']/max(0.000001,(float)$mp['quantidade_base_por_compra']),6,',','.') ?></td><td><?= $bcEsc($mp['estoque_base']) ?> <?= $bcEsc($mp['unidade_base']) ?></td><td><?= $bcEsc($mp['estoque_minimo_base']) ?></td><td><?= $bcEsc($mp['ativo']) ?></td><td><details><summary class="btn btn-info-light btn-sm"><i class="fa fa-edit"></i> Editar</summary><form method="post" action="index.php?pagina=insumos"><input type="hidden" name="bc_token" value="<?= $bcEsc($_SESSION['bc_insumo_csrf']) ?>"><input type="hidden" name="mp_id" value="<?= (int)$mp['id'] ?>"><input type="hidden" name="mp_un" value="<?= $bcEsc($mp['unidade_base']) ?>"><input type="hidden" name="mp_saldo" value="0"><?php foreach(['nome'=>'Nome','compra'=>'Unidade de compra','fator'=>'Quantidade por compra','custo'=>'Custo','minimo'=>'Estoque mínimo'] as $k=>$label): $field=['nome'=>'nome','compra'=>'unidade_compra','fator'=>'quantidade_base_por_compra','custo'=>'custo_compra','minimo'=>'estoque_minimo_base'][$k]; ?><label><?= $bcEsc($label) ?></label><input class="form-control" name="mp_<?= $k ?>" value="<?= $bcEsc($mp[$field]) ?>" required><?php endforeach; ?><button class="btn btn-primary btn-sm" name="bc_materia_salvar" value="1">Salvar</button></form></details><form method="post" action="index.php?pagina=insumos"><input type="hidden" name="bc_token" value="<?= $bcEsc($_SESSION['bc_insumo_csrf']) ?>"><input type="hidden" name="mp_id" value="<?= (int)$mp['id'] ?>"><button class="btn btn-sm btn-outline-secondary" name="bc_materia_status" value="1"><?= $mp['ativo']==='Sim'?'Desativar':'Ativar' ?></button></form></td></tr><?php endforeach; ?>
+<style>
+#mp-list.mp-cards table,#mp-list.mp-cards tbody{display:block}
+#mp-list.mp-cards thead{display:none}
+#mp-list.mp-cards tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+#mp-list.mp-cards tr[data-mp]{display:flex;flex-direction:column;border:1px solid #d9cbbd;border-radius:12px;padding:16px;background:var(--bs-body-bg,#fff)}
+#mp-list.mp-cards tr[data-mp] td{display:block;border:0;padding:5px 0;background:transparent}
+#mp-list.mp-cards tr[data-mp] td:first-child{font-weight:700;text-align:center;font-size:16px}
+#mp-list.mp-cards tr[data-mp] td:nth-child(n+2):nth-child(-n+7)::before{content:attr(data-label) ': ';font-weight:600}
+#mp-list tr[hidden]{display:none!important}
+#mp-list.mp-cards td:last-child{border-top:1px solid #ded4ca;margin-top:8px}
+#mp-list td:last-child form{margin-top:6px}
+.mp-controls .active{background:#914a29;color:white;border-color:#914a29}
+</style>
+<div class="mp-controls d-flex flex-wrap align-items-center gap-2 mb-3">
+<span>Visualização:</span><button type="button" id="mp-cards" class="btn btn-outline-secondary active" aria-pressed="true"><i class="fa fa-th-large"></i> Cartões</button><button type="button" id="mp-table" class="btn btn-outline-secondary" aria-pressed="false"><i class="fa fa-list"></i> Tabela</button>
+<label class="ms-2">Exibir <select id="mp-size" class="form-select d-inline-block w-auto"><option>10</option><option>25</option><option>50</option></select></label>
+<input id="mp-search" class="form-control ms-auto" style="max-width:260px" placeholder="Buscar insumo..." aria-label="Buscar insumo">
+</div>
+
+<div id="mp-list" class="table-responsive mb-4 mp-cards"><table class="table table-bordered"><thead><tr><th>Nome</th><th>Compra</th><th>Custo de aquisição</th><th>Custo unitário</th><th>Estoque</th><th>Mínimo</th><th>Ativo</th><th>Ações</th></tr></thead><tbody>
+<?php foreach($materias as $mp): ?><tr data-mp><td><?= $bcEsc($mp['nome']) ?></td><td><?= $bcEsc($mp['unidade_compra']) ?> (<?= $bcEsc($mp['quantidade_base_por_compra']) ?> <?= $bcEsc($mp['unidade_base']) ?>)</td><td>R$ <?= number_format((float)$mp['custo_compra'],2,',','.') ?></td><td>R$ <?= number_format((float)$mp['custo_compra']/max(0.000001,(float)$mp['quantidade_base_por_compra']),6,',','.') ?></td><td><?= $bcEsc($mp['estoque_base']) ?> <?= $bcEsc($mp['unidade_base']) ?></td><td><?= $bcEsc($mp['estoque_minimo_base']) ?></td><td><?= $bcEsc($mp['ativo']) ?></td><td><details><summary class="btn btn-info-light btn-sm"><i class="fa fa-edit"></i> Editar</summary><form method="post" action="index.php?pagina=insumos"><input type="hidden" name="bc_token" value="<?= $bcEsc($_SESSION['bc_insumo_csrf']) ?>"><input type="hidden" name="mp_id" value="<?= (int)$mp['id'] ?>"><input type="hidden" name="mp_un" value="<?= $bcEsc($mp['unidade_base']) ?>"><input type="hidden" name="mp_saldo" value="0"><?php foreach(['nome'=>'Nome','compra'=>'Unidade de compra','fator'=>'Quantidade por compra','custo'=>'Custo','minimo'=>'Estoque mínimo'] as $k=>$label): $field=['nome'=>'nome','compra'=>'unidade_compra','fator'=>'quantidade_base_por_compra','custo'=>'custo_compra','minimo'=>'estoque_minimo_base'][$k]; ?><label><?= $bcEsc($label) ?></label><input class="form-control" name="mp_<?= $k ?>" value="<?= $bcEsc($mp[$field]) ?>" required><?php endforeach; ?><button class="btn btn-primary btn-sm" name="bc_materia_salvar" value="1">Salvar</button></form></details><form method="post" action="index.php?pagina=insumos"><input type="hidden" name="bc_token" value="<?= $bcEsc($_SESSION['bc_insumo_csrf']) ?>"><input type="hidden" name="mp_id" value="<?= (int)$mp['id'] ?>"><button class="btn btn-sm btn-outline-secondary" name="bc_materia_status" value="1"><i class="fa <?= $mp['ativo']==='Sim'?'fa-toggle-on':'fa-toggle-off' ?>"></i> <?= $mp['ativo']==='Sim'?'Desativar':'Ativar' ?></button></form></td></tr><?php endforeach; ?>
 <?php if(!$materias): ?><tr><td colspan="8">Nenhuma matéria-prima cadastrada.</td></tr><?php endif; ?>
 </tbody></table></div>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4"><small id="mp-count" aria-live="polite"></small><div class="d-flex gap-2 align-items-center"><button type="button" id="mp-prev" class="btn btn-outline-secondary btn-sm">Anterior</button><span id="mp-page"></span><button type="button" id="mp-next" class="btn btn-outline-secondary btn-sm">Próximo</button></div></div>
+<script>
+(function(){
+const list=document.getElementById('mp-list'), cards=document.getElementById('mp-cards'), table=document.getElementById('mp-table'), search=document.getElementById('mp-search'), size=document.getElementById('mp-size'), prev=document.getElementById('mp-prev'), next=document.getElementById('mp-next');
+if(!list||!cards||!table||!search||!size||!prev||!next)return;
+const rows=Array.from(list.querySelectorAll('tr[data-mp]')), labels=Array.from(list.querySelectorAll('thead th')).map(x=>x.textContent);
+rows.forEach(r=>Array.from(r.cells).forEach((cell,i)=>cell.dataset.label=labels[i]));
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let page=1;
+function draw(){const q=norm(search.value.trim()), filtered=rows.filter(r=>norm(Array.from(r.cells).slice(0,7).map(c=>c.textContent).join(' ')).includes(q)), n=Number(size.value), pages=Math.max(1,Math.ceil(filtered.length/n));page=Math.min(page,pages);const shown=new Set(filtered.slice((page-1)*n,page*n));rows.forEach(r=>r.hidden=!shown.has(r));document.getElementById('mp-count').textContent=filtered.length?'Mostrando '+((page-1)*n+1)+' a '+Math.min(page*n,filtered.length)+' de '+filtered.length+' registros':'Nenhum registro encontrado';document.getElementById('mp-page').textContent=page+' / '+pages;prev.disabled=page===1;next.disabled=page===pages;}
+function view(v){list.classList.toggle('mp-cards',v);cards.classList.toggle('active',v);table.classList.toggle('active',!v);cards.setAttribute('aria-pressed',String(v));table.setAttribute('aria-pressed',String(!v));}
+cards.addEventListener('click',()=>view(true));table.addEventListener('click',()=>view(false));search.addEventListener('input',()=>{page=1;draw();});size.addEventListener('change',()=>{page=1;draw();});prev.addEventListener('click',()=>{page--;draw();});next.addEventListener('click',()=>{page++;draw();});draw();
+})();
+</script>
 <?php } catch(PDOException $e){error_log('Materias primas: '.$e->getMessage());echo '<div class="alert alert-warning">Não foi possível acessar o cadastro de matérias-primas.</div>';} ?>
 <h5>Vínculos com produtos existentes</h5>
 <details class="mb-3"><summary class="btn btn-primary"><i class="fa fa-plus me-2"></i>Vincular ou editar insumo</summary>
