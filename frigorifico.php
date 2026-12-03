@@ -41,6 +41,24 @@ $products=$stmt->fetchAll(PDO::FETCH_ASSOC);
 .bc-meat-header .bc-cart-count{background:#fff;color:#450909;border-radius:50%;display:inline-flex;min-width:24px;height:24px;align-items:center;justify-content:center}
 #bc-meat-cart{scroll-margin-top:90px}
 @media(max-width:700px){.bc-meat-card[data-product]{grid-template-columns:1fr;padding:14px;gap:14px}.bc-meat-card[data-product]>img{max-height:320px;object-fit:contain}.bc-meat-options{grid-template-columns:1fr}.bc-meat-header .bc-cart-link{display:none}}
+ 
+.bc-meat-page{width:100%;max-width:1120px;box-sizing:border-box;padding:16px;margin:85px auto 30px}
+.bc-meat-card[data-product]{box-sizing:border-box;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:26px;padding:22px;border-radius:24px;align-items:start;overflow:hidden}
+.bc-meat-card[data-product]>img{border-radius:20px;width:100%;max-width:100%;aspect-ratio:4/5;object-fit:contain;background:#faf6f2}
+.bc-meat-details h3{font-size:clamp(24px,3vw,36px);line-height:1.15}
+.bc-meat-details p{overflow-wrap:anywhere}
+.bc-price-tag{display:inline-block;background:#fff1dc;border-radius:12px;padding:9px 14px}
+.bc-weight-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:end;margin:12px 0}
+.bc-stepper{display:flex;align-items:center;gap:6px;min-width:0}
+.bc-stepper button{flex:0 0 40px;height:40px;border:0;border-radius:14px;background:#a40808;color:white;font-size:24px;font-weight:700}
+.bc-stepper input{min-width:0;width:100%;text-align:center;font-weight:700;padding:6px;appearance:textfield}
+.bc-stepper input::-webkit-inner-spin-button{appearance:none}
+.bc-stepper span{font-size:12px;font-weight:700}
+.bc-weight-row .bc-meat-total{margin:0;background:#fff1dc;color:#450909;padding:10px 14px;font-size:13px}
+.bc-weight-row .bc-estimate{display:block;font-size:23px}
+.bc-meat-details select,.bc-meat-details textarea{box-sizing:border-box;max-width:100%;border-radius:12px}
+.bc-meat-details .bc-add{border-radius:28px;margin-top:16px;padding:13px}
+@media(max-width:700px){.bc-meat-card[data-product]{grid-template-columns:minmax(0,1fr);padding:14px;gap:14px}.bc-meat-card[data-product]>img{aspect-ratio:1;max-height:300px}.bc-weight-row{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="bc-meat-header"><a href="/site/atacadaodascarnes" aria-label="Voltar">←</a><strong><?=bc_meat_escape($cat['nome'] ?? 'Catálogo')?></strong><a class="bc-cart-link" href="#bc-meat-cart"><i class="bi bi-bag"></i> Meu carrinho <span class="bc-cart-count"><?=count($_SESSION['bc_meat_test_cart'][$id_empresa] ?? [])?></span></a></header>
 <main class="bc-meat-page">
@@ -54,9 +72,9 @@ $price=(float)$p['valor_venda']; if ($p['promocao']==='Sim' && (float)$p['val_pr
 <section class="bc-meat-card" data-product="<?= (int)$p['id'] ?>" data-price="<?=bc_meat_escape($price)?>">
 <img src="/media-delivery.php?tipo=produtos&amp;arquivo=<?=rawurlencode($p['foto'])?>" alt="">
 <div class="bc-meat-details"><h3><?=bc_meat_escape($p['nome'])?></h3><p><?=bc_meat_escape($p['descricao'])?></p>
-<p>Preço: <strong class="bc-meat-price">R$ <?=number_format($price,2,',','.')?> <?= $isKg ? '/ KG' : ($isUn ? '/ UN' : '') ?></strong></p>
+<p class="bc-price-tag"><strong class="bc-meat-price">R$ <?=number_format($price,2,',','.')?> <?= $isKg ? '/ KG' : ($isUn ? '/ UN' : '') ?></strong></p>
 <?php if ($isKg): ?>
-<label>Escolha o peso (KG)<select class="bc-weight"><option value="0.5">500 g</option><option value="1" selected>1 KG</option><option value="1.5">1,5 KG</option><option value="2">2 KG</option><option value="3">3 KG</option></select></label>
+<div class="bc-weight-row"><div><label><i class="bi bi-speedometer2"></i> Informe o peso desejado:</label><div class="bc-stepper"><button type="button" data-step="-0.5" aria-label="Diminuir peso">−</button><input class="bc-weight" type="number" min="0.5" max="999" step="0.5" value="1" aria-label="Peso em quilogramas"><span>KG</span><button type="button" data-step="0.5" aria-label="Aumentar peso">+</button></div></div><div class="bc-meat-total"><i class="bi bi-calculator"></i> Valor estimado: <strong class="bc-meat-price bc-estimate">R$ <?=number_format($price,2,',','.')?></strong></div></div>
 <div class="bc-meat-options"><label>Preferência de corte<select class="bc-cut"><option>Corte original</option><option>Bifes</option><option>Cubos</option><option>Tiras</option></select></label>
 <label>Preferência de preparo<select class="bc-prep"><option>Sem alteração</option><option>Retirar excesso de gordura</option></select></label></div>
 <?php elseif ($isUn): ?>
@@ -65,15 +83,15 @@ $price=(float)$p['valor_venda']; if ($p['promocao']==='Sim' && (float)$p['val_pr
 <p class="bc-meat-note">Configure a unidade de medida deste produto como KG ou UN no painel administrativo.</p>
 <?php endif; ?>
 <label>Observações (opcional)<textarea rows="2" maxlength="255" placeholder="Ex.: embalar separadamente"></textarea></label>
-<p class="bc-meat-total">Valor estimado: <strong class="bc-meat-price bc-estimate">R$ <?=number_format($price,2,',','.')?></strong></p>
-<button type="button" class="btn bc-add" style="background:#e30613;color:white" <?=($isKg!==$isUn && $price>0)?'':'disabled'?>>Adicionar ao carrinho de teste</button><p class="bc-result" role="status"></p></div>
+<?php if (!$isKg): ?><p class="bc-meat-total">Valor estimado: <strong class="bc-meat-price bc-estimate">R$ <?=number_format($price,2,',','.')?></strong></p><?php endif; ?>
+<button type="button" class="btn bc-add" style="background:#e30613;color:white" <?=($isKg!==$isUn && $price>0)?'':'disabled'?>><i class="bi bi-cart3"></i> Adicionar ao carrinho de teste</button><p class="bc-result" role="status"></p></div>
 </section>
 <?php endforeach; ?>
 <?php if (!$products): ?><p>Nenhum produto disponível nesta categoria.</p><?php endif; ?>
-<section id="bc-meat-cart" class="bc-meat-card"><h3>Carrinho de teste</h3><?php $sum=0; foreach(($_SESSION['bc_meat_test_cart'][$id_empresa] ?? []) as $key=>$item): $sum+=$item['centavos']; ?><div class="bc-meat-cart-item"><?=bc_meat_escape($item['nome'])?> — <?=number_format($item['mil']/1000,$item['unidade']==='KG'?3:0,',','.')?> <?=bc_meat_escape($item['unidade'])?> — R$ <?=number_format($item['centavos']/100,2,',','.')?><br><small><?=bc_meat_escape(implode(' · ',array_filter([$item['corte'],$item['preparo'],$item['obs']])))?></small> <label>Alterar <?= $item['unidade']==='KG'?'peso (KG)':'quantidade (UN)' ?><input class="bc-edit-qty" type="number" min="<?= $item['unidade']==='KG'?'0.5':'1' ?>" step="<?= $item['unidade']==='KG'?'0.5':'1' ?>" max="999" value="<?=bc_meat_escape($item['mil']/1000)?>"></label><button type="button" class="btn btn-outline-danger bc-edit" data-item="<?=(int)$key?>">Atualizar quantidade</button> <button type="button" class="btn btn-outline-danger bc-remove" data-item="<?=(int)$key?>" aria-label="Remover item"><i class="bi bi-trash3"></i> Remover</button></div><?php endforeach; ?><strong>Total estimado: R$ <?=number_format($sum/100,2,',','.')?></strong></section></main>
+<section id="bc-meat-cart" class="bc-meat-card"><h3>Carrinho de teste</h3><?php $sum=0; foreach(($_SESSION['bc_meat_test_cart'][$id_empresa] ?? []) as $key=>$item): $sum+=$item['centavos']; ?><div class="bc-meat-cart-item"><?=bc_meat_escape($item['nome'])?> — <?=number_format($item['mil']/1000,$item['unidade']==='KG'?3:0,',','.')?> <?=bc_meat_escape($item['unidade'])?> — R$ <?=number_format($item['centavos']/100,2,',','.')?><br><small><?=bc_meat_escape(implode(' · ',array_filter([$item['corte'],$item['preparo'],$item['obs']])))?></small> <label>Alterar <?= $item['unidade']==='KG'?'peso (KG)':'quantidade (UN)' ?><input class="bc-edit-qty" type="number" min="<?= $item['unidade']==='KG'?'0.5':'1' ?>" step="<?= $item['unidade']==='KG'?'0.5':'1' ?>" max="999" value="<?=bc_meat_escape($item['mil']/1000)?>"></label><button type="button" class="btn btn-outline-danger bc-edit" data-item="<?=(int)$key?>">Atualizar quantidade</button> <button type="button" class="btn btn-outline-danger bc-remove" data-item="<?=(int)$key?>" aria-label="Remover item"><i class="bi bi-trash3"></i> Remover</button></div><?php endforeach; ?><strong>Total estimado: R$ <?=number_format($sum/100,2,',','.')?></strong></section></main><script>document.querySelectorAll(".bc-stepper button").forEach(function(b){b.addEventListener("click",function(){var f=b.parentElement.querySelector("input");f.value=Math.max(.5,Math.min(999,(Number(f.value)||1)+Number(b.dataset.step)));f.dispatchEvent(new Event("input",{bubbles:true}));});});</script>
 <script>document.querySelectorAll('.bc-meat-card').forEach(function(card){var field=card.querySelector('.bc-weight');if(!field)return;field.addEventListener('input',function(){card.querySelector('.bc-estimate').textContent=(Number(card.dataset.price)*Number(this.value)).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});});});</script>
 <script>
-document.querySelectorAll('.bc-add').forEach(function(btn){btn.addEventListener('click',async function(){var card=btn.closest('.bc-meat-card'),msg=card.querySelector('.bc-result');btn.disabled=true;try{var data=new URLSearchParams({csrf:<?=json_encode($_SESSION['bc_meat_csrf'])?>,produto:card.dataset.product,quantidade:card.querySelector('.bc-weight').value,corte:card.querySelector('.bc-cut')?.value||'Corte original',preparo:card.querySelector('.bc-prep')?.value||'Sem alteração',obs:card.querySelector('textarea').value});var response=await fetch('/js/ajax/frigorifico-carrinho.php',{method:'POST',body:data});var result=await response.json();msg.textContent=result.message;if(response.ok)location.reload();}catch(e){msg.textContent='Não foi possível incluir o item.';}finally{btn.disabled=false;}});});
+document.querySelectorAll('.bc-add').forEach(function(btn){btn.addEventListener('click',async function(){var card=btn.closest('.bc-meat-card'),msg=card.querySelector('.bc-result');if(!card.querySelector('.bc-weight').reportValidity())return;btn.disabled=true;try{var data=new URLSearchParams({csrf:<?=json_encode($_SESSION['bc_meat_csrf'])?>,produto:card.dataset.product,quantidade:card.querySelector('.bc-weight').value,corte:card.querySelector('.bc-cut')?.value||'Corte original',preparo:card.querySelector('.bc-prep')?.value||'Sem alteração',obs:card.querySelector('textarea').value});var response=await fetch('/js/ajax/frigorifico-carrinho.php',{method:'POST',body:data});var result=await response.json();msg.textContent=result.message;if(response.ok)location.reload();}catch(e){msg.textContent='Não foi possível incluir o item.';}finally{btn.disabled=false;}});});
 </script><script>
 document.querySelectorAll('.bc-remove').forEach(function(btn){btn.addEventListener('click',async function(){
 if(!confirm('Remover este produto do carrinho?'))return;
