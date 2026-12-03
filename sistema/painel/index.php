@@ -1438,6 +1438,9 @@ html body .bc-dashboard-mobile .table thead th {background:#fbe4e4!important;col
 
 
 
+							<!-- Compras: modulo independente, permissao e rota originais -->
+							<li class="slide <?php echo @$compras ?>"><a class="side-menu__item" href="compras"><i class="fa-solid fa-basket-shopping text-white mt-1"></i><span class="side-menu__label" style="margin-left: 15px">Compras</span></a></li>
+
 							<li class="slide <?php echo @$menu_financeiro ?>">
 								<a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);">
 									<i class="fa fa-dollar text-white mt-1"></i>
@@ -1461,7 +1464,6 @@ html body .bc-dashboard-mobile .table thead th {background:#fbe4e4!important;col
 
 									<li class="<?php echo @$lista_pedidos_mesas ?> "><a class="slide-item" href="lista_pedidos_mesas"><i class="fa fa-list-alt me-1" aria-hidden="true"></i> Lista Pedidos Mesas</a></li>
 
-									<li class="<?php echo @$compras ?> "><a class="slide-item" href="compras"><i class="fa fa-shopping-bag me-1" aria-hidden="true"></i> Compras</a></li>
 
 									<li class="<?php echo @$comissoes ?> "><a class="slide-item" href="comissoes"><i class="fa fa-percent me-1" aria-hidden="true"></i> Lista de Comissões</a></li>
 
