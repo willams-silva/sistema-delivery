@@ -1446,6 +1446,7 @@ html body .bc-dashboard-mobile .table thead th {background:#fbe4e4!important;col
 									<li><a class="slide-item" href="index.php?pagina=compras_solicitacoes"><i class="fa-solid fa-clipboard-list me-2"></i>Solicitações de Compra</a></li>
 									<li><a class="slide-item" href="index.php?pagina=compras_cotacoes"><i class="fa-solid fa-file-invoice-dollar me-2"></i>Cotações de Fornecedores</a></li>
 									<li><a class="slide-item" href="index.php?pagina=compras_pedidos"><i class="fa-solid fa-file-invoice me-2"></i>Pedidos de Compra</a></li>
+<li><a class="slide-item" href="index.php?pagina=compras_devolucoes"><i class="fa-solid fa-rotate-left me-2"></i>Devoluções</a></li>
 								</ul>
 							</li>
 
