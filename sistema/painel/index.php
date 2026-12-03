@@ -1444,6 +1444,7 @@ html body .bc-dashboard-mobile .table thead th {background:#fbe4e4!important;col
 								<ul class="slide-menu bc-finance-menu">
 									<li><a class="slide-item" href="compras"><i class="fa-solid fa-cart-shopping me-2"></i>Compras Realizadas</a></li>
 									<li><a class="slide-item" href="index.php?pagina=compras_solicitacoes"><i class="fa-solid fa-clipboard-list me-2"></i>Solicitações de Compra</a></li>
+									<li><a class="slide-item" href="index.php?pagina=compras_cotacoes"><i class="fa-solid fa-file-invoice-dollar me-2"></i>Cotações de Fornecedores</a></li>
 								</ul>
 							</li>
 
