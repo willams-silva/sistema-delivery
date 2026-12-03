@@ -7,9 +7,9 @@ if(@$categorias == 'ocultar'){
     exit();
 }
 
-$bc_unit_company = $pdo->prepare("SELECT 1 FROM config WHERE empresa = ? AND url_site = ? LIMIT 1");
-$bc_unit_company->execute([(int)($_SESSION['empresa'] ?? 0), 'atacadaodascarnes']);
-$bc_unit_meat = (bool)$bc_unit_company->fetchColumn();
+$bc_unit_company = $pdo->prepare("SELECT 1 FROM config WHERE empresa = ? AND LOWER(TRIM(url_site)) IN ('atacadaodascarnes','atacadao-das-carnes') LIMIT 1");
+$bc_unit_company->execute([(int)($id_empresa ?? $_SESSION['empresa'] ?? 0)]);
+$bc_unit_meat = (bool)$bc_unit_company->fetchColumn() || in_array(strtolower(trim((string)($url_site ?? $config['url_site'] ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true);
  ?>
 <?php if ($bc_unit_meat): ?>
 <style>
@@ -26,6 +26,11 @@ html body #bc-unit-meat #modalForm .modal-content,html body #bc-unit-meat #modal
 html body #bc-unit-meat #modalForm label{color:#171717!important}
 html body #bc-unit-meat #modalForm .modal-header{background:#171717!important;color:#fff!important}
 html body #bc-unit-meat #listar .dropdown-menu,html body #bc-unit-meat #listar .dropdown-item-text{background:#fff!important;color:#171717!important}
+html body #bc-unit-meat #listar #bc-unit-list-view button[aria-pressed=true]{background:#b50909!important;color:#fff!important;border-color:#b50909!important}
+html body #bc-unit-meat #listar #tabela tbody tr:not(.child)>td:not(:last-child){color:#171717!important;-webkit-text-fill-color:#171717!important;opacity:1!important}
+html body #bc-unit-meat #listar #tabela tbody tr:not(.child){background:#fff!important;color:#171717!important}
+html body #bc-unit-meat #listar #tabela_wrapper,html body #bc-unit-meat #listar #tabela_wrapper label{color:#171717!important;background:transparent!important}
+html body #bc-unit-meat .left-content>a.btn-primary{background:#b50909!important;background-image:none!important;color:#fff!important}
 </style>
 <?php endif; ?>
 <div id="<?= $bc_unit_meat ? 'bc-unit-meat' : 'bc-unit-default' ?>">
