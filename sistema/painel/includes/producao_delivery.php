@@ -15,12 +15,23 @@ function lerItensDeliveryProducao(PDO $pdo,int $empresa,int $venda): array
  $extras=$pdo->prepare("SELECT t.id,t.id_item,t.quantidade,t.tabela,t.grade,t.tipagem,t.categoria,t.id_sabor FROM temp t INNER JOIN carrinho c ON c.id=t.carrinho WHERE c.empresa=? AND c.pedido=? AND c.id=? AND t.empresa=c.empresa ORDER BY t.id");
  $sabores=$pdo->prepare("SELECT s.posicao,s.produto,p.nome FROM producao_venda_sabores s INNER JOIN produtos p ON p.id=s.produto AND p.empresa=s.empresa WHERE s.empresa=? AND s.carrinho=? ORDER BY s.posicao");
  $ficha=$pdo->prepare("SELECT f.materia_prima,m.nome,m.unidade_base,f.quantidade_base,m.custo_compra,m.quantidade_base_por_compra FROM producao_fichas_materias f INNER JOIN producao_materias_primas m ON m.id=f.materia_prima AND m.empresa=f.empresa WHERE f.empresa=? AND f.origem=? AND f.referencia=? ORDER BY f.materia_prima");
+ $proteinas=$pdo->prepare("SELECT v.adicional_cat,v.quantidade,a.nome,a.tipo FROM producao_venda_proteinas v LEFT JOIN adicionais_cat a ON a.id=v.adicional_cat AND a.empresa=v.empresa WHERE v.empresa=? AND v.carrinho=? ORDER BY v.adicional_cat");
  foreach($itens as &$item){
+  $proteinas->execute([$empresa,$item['id']]);$item['proteinas_inclusas']=$proteinas->fetchAll(PDO::FETCH_ASSOC);
+  foreach($item['proteinas_inclusas'] as &$proteina){
+   $ficha->execute([$empresa,'adicional_cat',$proteina['adicional_cat']]);
+   $proteina['ficha_tecnica']=$ficha->fetchAll(PDO::FETCH_ASSOC);
+  }
+  unset($proteina);
   $sabores->execute([$empresa,$item['id']]);$item['composicao']=$sabores->fetchAll(PDO::FETCH_ASSOC);
   $item['composicao_completa']=count($item['composicao'])===max(1,(int)$item['sabores']);
   if(!$item['composicao']&&(int)$item['sabores']<=1){
    $item['composicao']=[['posicao'=>1,'produto'=>$item['produto']]];
    $item['composicao_completa']=true;
+  }
+  if($item['proteinas_inclusas']){
+   $item['composicao_completa']=!$item['composicao'] && in_array((int)$item['sabores'],[2,3],true) && count($item['proteinas_inclusas'])===(int)$item['sabores'];
+   $item['composicao']=[['posicao'=>1,'produto'=>$item['produto']]];
   }
   foreach($item['composicao'] as &$sabor){
    $ficha->execute([$empresa,'produto',$sabor['produto']]);
@@ -69,12 +80,18 @@ function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
    if(!$s['ficha_tecnica'])$alertas[]="Item #$id: sabor/produto #".$s['produto']." sem ficha.";
    $acumular($s['ficha_tecnica'],$n/$divisor);
   }
+  foreach($item['proteinas_inclusas'] as $p){
+   $q=(float)$p['quantidade'];
+   if($p['tipo']!=='proteina'||$q<=0){$alertas[]="Item #$id: proteína inclusa inválida.";continue;}
+   if(!$p['ficha_tecnica'])$alertas[]="Item #$id: proteína inclusa #".$p['adicional_cat']." sem ficha.";
+   $acumular($p['ficha_tecnica'],$n*$q);
+  }
   if((int)$item['borda']>0)$alertas[]="Item #$id: borda não interpretada.";
   foreach($item['selecoes'] as $s){
    if($s['tabela']!=='adicionais'){$alertas[]="Item #$id: seleção ".$s['tabela']." não interpretada.";continue;}
    if($s['origem_ficha']==='adicional_cat'){
     $tipo->execute([$empresa,$s['id_item']]);$t=$tipo->fetchColumn();
-    if($t!=='adicional'){$alertas[]="Item #$id: adicional de tipo ".($t?:'desconhecido')." pendente de regra.";continue;}
+    if(!in_array($t,['adicional','proteina'],true)){$alertas[]="Item #$id: adicional de tipo ".($t?:'desconhecido')." pendente de regra.";continue;}
    }
    if(!$s['ficha_tecnica'])$alertas[]="Item #$id: adicional #".$s['id_item']." sem ficha.";
    $q=(float)$s['quantidade'];
