@@ -106,6 +106,35 @@ if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['selecionar_prop
   $pdo->commit(); $_SESSION['csrf_compras_cot']=bin2hex(random_bytes(32)); $msgCot='Fornecedor selecionado e cotação encerrada.';
  } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); $erroCot=true; $msgCot='Não foi possível encerrar a cotação. Confira a proposta, a justificativa e a migração de decisão.'; }
 }
+if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['gerar_pedido']) && !isset($_POST['vincular_fornecedores']) && !isset($_POST['salvar_proposta']) && !isset($_POST['selecionar_proposta'])) {
+ try {
+  if (!$adminCot || !hash_equals($_SESSION['csrf_compras_cot'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
+  $cid=filter_var($_POST['cotacao_id'] ?? null,FILTER_VALIDATE_INT);
+  $uid=(int)($_SESSION['id'] ?? 0);
+  if (!$cid || $cid<1 || !$uid) throw new RuntimeException('Dados inválidos.');
+  $pdo->beginTransaction();
+  $q=$pdo->prepare("SELECT c.solicitacao FROM compras_cotacoes c JOIN compras_solicitacoes s ON s.id=c.solicitacao AND s.empresa=c.empresa WHERE c.id=? AND c.empresa=? AND c.status='Encerrada' AND s.status='Aprovada' FOR UPDATE");
+  $q->execute([$cid,$empresaCot]); $sid=$q->fetchColumn();
+  if (!$sid) throw new RuntimeException('Cotação indisponível.');
+  $q=$pdo->prepare("SELECT id FROM compras_pedidos WHERE cotacao=? AND empresa=?");
+  $q->execute([$cid,$empresaCot]);
+  if ($q->fetchColumn()) throw new RuntimeException('Pedido já emitido.');
+  $q=$pdo->prepare("SELECT p.* FROM compras_cotacoes_propostas p JOIN fornecedores f ON f.id=p.fornecedor AND f.empresa=? WHERE p.cotacao=? AND p.status='Selecionada' FOR UPDATE");
+  $q->execute([$empresaCot,$cid]); $vencedoras=$q->fetchAll(PDO::FETCH_ASSOC);
+  if (count($vencedoras)!==1) throw new RuntimeException('Proposta vencedora inválida.');
+  $p=$vencedoras[0];
+  $q=$pdo->prepare("SELECT s.produto,s.quantidade,s.unidade,i.valor_unitario,pr.id produto_valido FROM compras_solicitacoes_itens s LEFT JOIN compras_cotacoes_itens i ON i.solicitacao_item=s.id AND i.proposta=? LEFT JOIN produtos pr ON pr.id=s.produto AND pr.empresa=? WHERE s.solicitacao=?");
+  $q->execute([$p['id'],$empresaCot,$sid]); $itens=$q->fetchAll(PDO::FETCH_ASSOC);
+  if (!$itens) throw new RuntimeException('Pedido sem itens.');
+  foreach ($itens as $i) { if ($i['valor_unitario']===null || !$i['produto_valido'] || (float)$i['quantidade']<=0 || (float)$i['valor_unitario']<0) throw new RuntimeException('Item inválido.'); }
+  $q=$pdo->prepare("INSERT INTO compras_pedidos (empresa,cotacao,proposta,fornecedor,criado_por,frete,desconto,condicao_pagamento,prazo_entrega_dias) VALUES (?,?,?,?,?,?,?,?,?)");
+  $q->execute([$empresaCot,$cid,$p['id'],$p['fornecedor'],$uid,$p['frete'],$p['desconto'],$p['condicao_pagamento'],$p['prazo_entrega_dias']]);
+  $pedido=$pdo->lastInsertId();
+  $q=$pdo->prepare("INSERT INTO compras_pedidos_itens (pedido,produto,quantidade,unidade,valor_unitario) VALUES (?,?,?,?,?)");
+  foreach ($itens as $i) $q->execute([$pedido,$i['produto'],$i['quantidade'],$i['unidade'],$i['valor_unitario']]);
+  $pdo->commit(); $_SESSION['csrf_compras_cot']=bin2hex(random_bytes(32)); $msgCot='Pedido de compra #'.$pedido.' emitido com sucesso.';
+ } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); $erroCot=true; $msgCot='Não foi possível gerar o pedido. Confira a cotação, os itens e se já existe um pedido emitido.'; }
+}
 $totaisCot = ['Aberta'=>0,'Encerrada'=>0,'Cancelada'=>0];
 try {
  $q=$pdo->prepare("SELECT c.status,COUNT(*) total FROM compras_cotacoes c JOIN compras_solicitacoes s ON s.id=c.solicitacao AND s.empresa=c.empresa WHERE c.empresa=? GROUP BY c.status");
@@ -116,8 +145,10 @@ try {
  $fornecedoresCot=[]; $propostasCot=[];
  if ($podeVincularCot) { $q=$pdo->prepare('SELECT id,nome FROM fornecedores WHERE empresa=? ORDER BY nome'); $q->execute([$empresaCot]); $fornecedoresCot=$q->fetchAll(PDO::FETCH_ASSOC); }
  if ($cotacoes) { $idsCot=array_column($cotacoes,'id'); $marks=implode(',',array_fill(0,count($idsCot),'?')); $q=$pdo->prepare("SELECT p.*,f.nome FROM compras_cotacoes_propostas p JOIN compras_cotacoes c ON c.id=p.cotacao LEFT JOIN fornecedores f ON f.id=p.fornecedor AND f.empresa=c.empresa WHERE c.empresa=? AND c.id IN ($marks) ORDER BY f.nome,p.id"); $q->execute(array_merge([$empresaCot],$idsCot)); foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $p) $propostasCot[$p['cotacao']][]=$p; }
- $itensCot=[]; $precosCot=[];
+ $itensCot=[]; $precosCot=[]; $pedidosCot=[];
  if ($cotacoes) {
+  $q=$pdo->prepare("SELECT id,cotacao,status FROM compras_pedidos WHERE empresa=? AND cotacao IN ($marks)");
+  $q->execute(array_merge([$empresaCot],$idsCot)); foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $ped) $pedidosCot[$ped['cotacao']]=$ped;
   $q=$pdo->prepare("SELECT c.id cotacao,i.id,i.produto,i.quantidade,i.unidade,pr.nome FROM compras_cotacoes c JOIN compras_solicitacoes_itens i ON i.solicitacao=c.solicitacao LEFT JOIN produtos pr ON pr.id=i.produto AND pr.empresa=c.empresa WHERE c.empresa=? AND c.id IN ($marks) ORDER BY i.id");
   $q->execute(array_merge([$empresaCot],$idsCot)); foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $i) $itensCot[$i['cotacao']][]=$i;
   $q=$pdo->prepare("SELECT i.proposta,i.solicitacao_item,i.valor_unitario FROM compras_cotacoes_itens i JOIN compras_cotacoes_propostas p ON p.id=i.proposta JOIN compras_cotacoes c ON c.id=p.cotacao JOIN compras_solicitacoes_itens s ON s.id=i.solicitacao_item AND s.solicitacao=c.solicitacao WHERE c.empresa=? AND c.id IN ($marks)");
@@ -137,6 +168,11 @@ try {
 <tr><td><?= $escCot($c['id']) ?></td><td><?= $escCot($c['solicitacao']) ?></td><td><?= $escCot($c['criado_em']) ?></td><td><?= $escCot($c['prazo_resposta'] ?? '—') ?></td><td><?= (int)$c['fornecedores'] ?></td><td><?= $escCot($c['status']) ?></td><td><button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#cotDet<?= (int)$c['id'] ?>"><i class="fa-solid fa-eye me-1"></i>Detalhes</button></td></tr>
 <tr><td colspan="7" class="p-0 border-0"><div class="collapse" id="cotDet<?= (int)$c['id'] ?>"><div class="p-3">
 <?php if ($c['status']==='Encerrada' && !empty($c['decidido_em'])) { ?><div class="alert alert-success"><strong>Cotação encerrada</strong><div>Responsável #<?= (int)$c['decidido_por'] ?> — <?= $escCot($c['decidido_em']) ?></div><div>Justificativa: <?= $escCot($c['motivo_decisao']) ?></div></div><?php } ?>
+<?php if ($c['status']==='Encerrada') { $pedidoExistente=$pedidosCot[$c['id']] ?? null; ?>
+<div class="border rounded p-3 mb-3"><h6>Pedido de compra</h6>
+<?php if ($pedidoExistente) { ?><strong>Pedido #<?= $escCot($pedidoExistente['id']) ?></strong> — <?= $escCot($pedidoExistente['status']) ?>
+<?php } elseif ($adminCot) { ?><form method="post" action="index.php?pagina=compras_cotacoes" onsubmit="return confirm('Emitir pedido de compra para o fornecedor selecionado?')">
+<input type="hidden" name="gerar_pedido" value="1"><input type="hidden" name="cotacao_id" value="<?= (int)$c['id'] ?>"><input type="hidden" name="csrf" value="<?= $escCot($_SESSION['csrf_compras_cot']) ?>"><button class="btn btn-primary"><i class="fa-solid fa-file-invoice me-1"></i>Gerar Pedido de Compra</button></form><?php } else { ?><span class="text-muted">Aguardando emissão do pedido.</span><?php } ?></div><?php } ?>
 <h6>Fornecedores vinculados</h6>
 <?php $vinculados=$propostasCot[$c['id']] ?? []; $idsVinculados=array_map('intval',array_column($vinculados,'fornecedor')); ?>
 <?php
