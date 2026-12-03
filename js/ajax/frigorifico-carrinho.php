@@ -14,6 +14,15 @@ $stmt->execute(['atacadaodascarnes',$company]);
 if (!$stmt->fetchColumn()) bc_meat_reply(403,'Empresa inválida.');
 // Store test selections separately from the legacy checkout until weight confirmation is integrated.
 if (!hash_equals((string)($_SESSION['bc_meat_csrf'] ?? ''), (string)($_POST['csrf'] ?? '')) || empty($_SESSION['bc_meat_csrf'])) bc_meat_reply(403,'Atualize a página.');
+$cart=&$_SESSION['bc_meat_test_cart'][$company];if(!is_array($cart))$cart=[];
+$action=(string)($_POST['acao'] ?? 'adicionar');
+if($action==='remover'){
+  $key=(string)($_POST['item'] ?? '');
+  if(!ctype_digit($key)||!isset($cart[(int)$key]))bc_meat_reply(404,'Item não encontrado.');
+  unset($cart[(int)$key]);
+  bc_meat_reply(200,'Item removido.');
+}
+if($action!=='adicionar')bc_meat_reply(422,'Ação inválida.');
 $id=filter_var($_POST['produto'] ?? '', FILTER_VALIDATE_INT);
 $q=(string)($_POST['quantidade'] ?? '');
 if (!$id || !preg_match('/^\d{1,3}(\.\d{1,3})?$/D',$q)) bc_meat_reply(422,'Quantidade inválida.');
@@ -29,7 +38,6 @@ if ($grams<($kg?500:1000) || $grams%($kg?500:1000)!==0) bc_meat_reply(422,'Quant
 $cut=(string)($_POST['corte'] ?? 'Corte original');$prep=(string)($_POST['preparo'] ?? 'Sem alteração');
 if (!in_array($cut,['Corte original','Bifes','Cubos','Tiras'],true) || !in_array($prep,['Sem alteração','Retirar excesso de gordura'],true)) bc_meat_reply(422,'Preferência inválida.');
 $obs=trim((string)($_POST['obs'] ?? ''));if(mb_strlen($obs)>255) bc_meat_reply(422,'Observação muito longa.');
-$cart=&$_SESSION['bc_meat_test_cart'][$company];if(!is_array($cart))$cart=[];
 $already=0;foreach($cart as $item){if($item['produto']===$id)$already+=$item['mil'];}
 if($p['tem_estoque']==='Sim' && $already+$grams>(int)round((float)$p['estoque']*1000))bc_meat_reply(422,'Estoque insuficiente.');
 $price=(float)$p['valor_venda'];if($p['promocao']==='Sim' && (float)$p['val_promocional']>0 && (float)$p['val_promocional']<$price)$price=(float)$p['val_promocional'];
