@@ -8,7 +8,10 @@ function resposta($ok, $mensagem) {
   exit;
 }
 
-$url_site = $_SESSION['url_site'] ?? '';
+$url_site = (string)($_POST['loja'] ?? '');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !preg_match('/^[a-zA-Z0-9_-]+$/D', $url_site)) resposta(false, 'Loja inválida. Atualize a página.');
+$csrf = (string)($_POST['csrf'] ?? '');
+if (empty($_SESSION['bc_mp_csrf'][$url_site]) || !hash_equals($_SESSION['bc_mp_csrf'][$url_site], $csrf)) resposta(false, 'Sessão expirada. Atualize a página.');
 if ($url_site === '') resposta(false, 'Sessão do cardápio expirada. Atualize a página.');
 
 $q = $pdo->prepare("SELECT empresa FROM config WHERE url_site = :url LIMIT 1");
@@ -46,8 +49,6 @@ foreach ($clientes as $telefone_cliente) {
 
 if ($telefone_cadastrado === '') resposta(false, 'Telefone não encontrado. Confira o número cadastrado no pedido.');
 
-$_SESSION['meus_pedidos_telefone_autenticado'] = $telefone_cadastrado;
-$_SESSION['meus_pedidos_empresa_autenticada'] = $id_empresa;
-$_SESSION['meus_pedidos_autenticado_em'] = time();
+$_SESSION['bc_meus_pedidos'][$id_empresa] = ['telefone'=>$telefone_cadastrado, 'autenticado_em'=>time()];
 resposta(true, 'Telefone localizado. Carregando seus pedidos.');
 ?>
