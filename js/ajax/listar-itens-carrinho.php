@@ -2,8 +2,8 @@
 @session_start();
 require_once('../../sistema/conexao.php');
 
-$id_empresa = @$_SESSION['empresa'];
-if($id_empresa == ""){
+$id_empresa = (int)($_SESSION['empresa'] ?? 0);
+if(!$id_empresa){
 	echo 'Sem Sessão da Empresa, acesse novamente!';
 	exit();
 }
@@ -88,7 +88,7 @@ if($total_reg > 0){
 
 		
 		
-		$query2 = $pdo->query("SELECT * FROM produtos where id = '$produto'");
+		$query2 = $pdo->query("SELECT * FROM produtos where id = '$produto' and empresa = '$id_empresa'");
 		$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
 		if (@count(@$res2) > 0) {
 			$nome_produto = $res2[0]['nome'];
@@ -102,7 +102,7 @@ if($total_reg > 0){
 
 
 
-		$query3 = $pdo->query("SELECT * FROM unidade_medida where id = '$unidade'");
+		$query3 = $pdo->query("SELECT * FROM unidade_medida where id = '$unidade' and empresa = '$id_empresa'");
 			$res3 = $query3->fetchAll(PDO::FETCH_ASSOC);
 			if(@count($res3) > 0){
 				$nome_unidade = $res3[0]['nome'];
@@ -238,7 +238,7 @@ if($total_reg > 0){
 		}
 
 
-		$query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id' and tabela = 'Variação' order by id asc limit 1");
+		$query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id' and empresa = '$id_empresa' and tabela = 'Variação' order by id asc limit 1");
 		$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
 		$id_do_item = @$res2[0]['id_item'];
 
@@ -273,7 +273,7 @@ echo <<<HTML
 
 HTML;
 
-$query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id' and tabela = 'ingredientes'");
+$query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id' and empresa = '$id_empresa' and tabela = 'ingredientes'");
 		$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
 		$total_reg2 = @count($res2);
 		if($total_reg2 > 0){
@@ -295,7 +295,7 @@ echo '<span class="text-danger ingredientes">'.$nome_ingrediente.'</span>';
 }
 
 
-$query5 = $pdo->query("SELECT * FROM temp where carrinho = '$id' and tabela = 'adicionais'");
+$query5 = $pdo->query("SELECT * FROM temp where carrinho = '$id' and empresa = '$id_empresa' and tabela = 'adicionais'");
 		$res5 = $query5->fetchAll(PDO::FETCH_ASSOC);
 		$total_reg5 = @count($res5);
 		if($total_reg5 > 0){
@@ -304,7 +304,7 @@ $query5 = $pdo->query("SELECT * FROM temp where carrinho = '$id' and tabela = 'a
 			$classe_adc = 'ocultar';
 		}
 
-$query5 = $pdo->query("SELECT * FROM temp where carrinho = '$id' and tabela != 'adicionais'");
+$query5 = $pdo->query("SELECT * FROM temp where carrinho = '$id' and empresa = '$id_empresa' and tabela != 'adicionais'");
 		$res5 = $query5->fetchAll(PDO::FETCH_ASSOC);
 		$total_reg5 = @count($res5);
 		if($total_reg5 > 0){
