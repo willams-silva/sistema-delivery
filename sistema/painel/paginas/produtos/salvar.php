@@ -25,6 +25,24 @@ $categoria = isset($_POST['categoria']) && $_POST['categoria'] !== '' ? $_POST['
 $val_promocional = isset($_POST['val_promocional']) && $_POST['val_promocional'] !== '' ? str_replace(',', '.', $_POST['val_promocional']) : 0;
 $unidade = isset($_POST['unidade']) && $_POST['unidade'] !== '' ? $_POST['unidade'] : 0;
 $codigo = $_POST['codigo'];
+$bc_meat = in_array(strtolower(trim((string)($url_site ?? $config['url_site'] ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true);
+$bc_weight = false;
+if ($bc_meat) {
+    $own = $pdo->prepare("SELECT id FROM produtos WHERE id = ? AND empresa = ?");
+    if ($id !== '') { $own->execute([(int)$id, $id_empresa]); if (!$own->fetchColumn()) { echo 'Produto inválido'; exit; } }
+    $u = $pdo->prepare("SELECT unidade FROM unidade_medida WHERE id = ? AND empresa = ?");
+    $u->execute([(int)$unidade, $id_empresa]);
+    $bc_weight = strtoupper(trim((string)$u->fetchColumn())) === 'KG';
+    if ($bc_weight && isset($_POST['bc_peso_minimo'])) {
+        $bc_vals = [];
+        foreach (['bc_peso_minimo','bc_incremento','bc_tolerancia'] as $k) {
+            $v = str_replace(',', '.', trim((string)($_POST[$k] ?? '')));
+            $pattern = $k === 'bc_tolerancia' ? '/^\d{1,3}(\.\d{1,2})?$/' : '/^\d{1,8}(\.\d{1,3})?$/';
+            if (!preg_match($pattern, $v) || ($k === 'bc_tolerancia' ? (float)$v > 100 : (float)$v <= 0)) { echo 'Configuração de peso inválida.'; exit; }
+            $bc_vals[] = $v;
+        }
+    }
+}
 
 
 if($promocao == 'Sim' and $val_promocional <= 0){
@@ -143,7 +161,7 @@ if($val_promocional == ""){
 if($id == ""){
 	$query = $pdo->prepare("INSERT INTO $tabela SET nome = :nome, categoria = '$categoria', valor_compra = :valor_compra, valor_venda = :valor_venda, descricao = :descricao, foto = '$foto', nivel_estoque = '$nivel_estoque', tem_estoque = '$tem_estoque', ativo = 'Sim', url = '$url', promocao = '$promocao', combo = '$combo', preparado = '$preparado', delivery = '$delivery', val_promocional = :val_promocional, unidade = :unidade, empresa = '$id_empresa', codigo = :codigo ");
 }else{
-	$query = $pdo->prepare("UPDATE $tabela SET nome = :nome, categoria = '$categoria', valor_compra = :valor_compra, valor_venda = :valor_venda, descricao = :descricao, foto = '$foto', nivel_estoque = '$nivel_estoque', tem_estoque = '$tem_estoque', url = '$url', promocao = '$promocao', combo = '$combo', preparado = '$preparado', delivery = '$delivery', val_promocional = :val_promocional, unidade = :unidade, codigo = :codigo WHERE id = '$id'");
+	$query = $pdo->prepare("UPDATE $tabela SET nome = :nome, categoria = '$categoria', valor_compra = :valor_compra, valor_venda = :valor_venda, descricao = :descricao, foto = '$foto', nivel_estoque = '$nivel_estoque', tem_estoque = '$tem_estoque', url = '$url', promocao = '$promocao', combo = '$combo', preparado = '$preparado', delivery = '$delivery', val_promocional = :val_promocional, unidade = :unidade, codigo = :codigo WHERE id = '$id' AND empresa = '$id_empresa'");
 }
 
 $query->bindValue(":nome", "$nome");
@@ -153,7 +171,19 @@ $query->bindValue(":descricao", "$descricao");
 $query->bindValue(":val_promocional", "$val_promocional");
 $query->bindValue(":unidade", "$unidade");
 $query->bindValue(":codigo", "$codigo");
+if ($bc_meat) $pdo->beginTransaction();
+try {
 $query->execute();
+$bc_saved_id = $id !== '' ? (int)$id : (int)$pdo->lastInsertId();
+if ($bc_meat && $bc_weight && isset($bc_vals)) {
+    $st = $pdo->prepare("INSERT INTO frigorifico_produtos_config (empresa, produto, peso_minimo, incremento, tolerancia_percentual) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE peso_minimo=VALUES(peso_minimo), incremento=VALUES(incremento), tolerancia_percentual=VALUES(tolerancia_percentual), ativo=1");
+    $st->execute(array_merge([$id_empresa, $bc_saved_id], $bc_vals));
+}
+if ($bc_meat) $pdo->commit();
+} catch (Throwable $e) {
+    if ($bc_meat && $pdo->inTransaction()) $pdo->rollBack();
+    error_log($e->getMessage()); echo 'Não foi possível salvar o produto.'; exit;
+}
 
 // Configuração por produto; não interfere nas demais categorias.
 $limite_mista = (int)($_POST['limite_proteinas_mista'] ?? 0);
@@ -161,7 +191,7 @@ $stmt_categoria_mista = $pdo->prepare("SELECT nome FROM categorias WHERE id = ? 
 $stmt_categoria_mista->execute([(int)$categoria, $id_empresa]);
 $nome_categoria_mista = strtolower(trim((string)$stmt_categoria_mista->fetchColumn()));
 if ($nome_categoria_mista === 'tapiocas salgadas' && in_array($limite_mista, [2, 3], true)) {
-    $id_config_mista = $id !== '' ? (int)$id : (int)$pdo->lastInsertId();
+    $id_config_mista = $bc_saved_id;
     $stmt_mista = $pdo->prepare("INSERT INTO tapiocas_mistas_config (produto_id, empresa, limite_proteinas) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE empresa = VALUES(empresa), limite_proteinas = VALUES(limite_proteinas)");
     $stmt_mista->execute([$id_config_mista, $id_empresa, $limite_mista]);
 } elseif ($id !== '') {
