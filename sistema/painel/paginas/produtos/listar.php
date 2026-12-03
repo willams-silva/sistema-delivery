@@ -175,6 +175,7 @@ HTML;
 	<a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}','{$nomeF2}','{$descricaoF2}', '{$categoria}', '{$valor_compra}', '{$valor_venda}', '{$foto}', '{$nivel_estoque}', '{$tem_estoque}', '{$combo}', '{$promocao}', '{$preparado}', '{$delivery}', '{$val_promocional}', '{$unidade}', '{$codigo}')" title="Editar Dados"><i class="fa fa-edit"></i></a>
 
 		<a class="btn btn-primary-light btn-sm" href="#" onclick="mostrar('{$id}','{$nome}', '{$nome_cat}', '{$valor_compraF}',  '{$valor_vendaF}', '{$estoque}', '{$foto}', '{$nivel_estoque}', '{$tem_estoque}', '{$combo}', '{$promocao}', '{$preparado}', '{$delivery}', '{$val_promocionalF}', '{$codigo}')" title="Ver Dados"><i class="fa fa-info-circle"></i></a>
+	<a class="btn btn-primary-light btn-sm" href="index.php?pagina=fichas_tecnicas&amp;origem_ficha=produto&amp;produto_ficha={$id}" title="Ficha Técnica" aria-label="Ficha Técnica"><i class="fa fa-clipboard-list"></i></a>
 
 <big><a href="#" class="btn btn-danger-light btn-sm" onclick="excluirProduto('{$id}')" title="Excluir"><i class="fa fa-trash-can text-danger"></i></a></big>
 
