@@ -42,6 +42,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['nova_solicita
   $mensagem='Não foi possível cadastrar. Confira produtos, unidades e quantidades.';
  }
 }
+$podeDecidir = ($_SESSION['nivel'] ?? '') === 'Administrador';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['decidir_solicitacao']) && !isset($_POST['nova_solicitacao'])) {
+ try {
+  if (!$podeDecidir || !hash_equals($_SESSION['csrf_compras_solic'], (string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
+  $usuario = (int)($_SESSION['id'] ?? 0);
+  $solId = filter_var($_POST['solicitacao_id'] ?? null,FILTER_VALIDATE_INT);
+  $decisao = $_POST['decisao'] ?? '';
+  $motivo = trim((string)($_POST['motivo'] ?? ''));
+  if (!$usuario || !$solId || $solId<1 || !in_array($decisao,['Aprovada','Rejeitada','Cancelada'],true) || strlen($motivo)>1000 || ($decisao!=='Aprovada' && $motivo==='')) throw new RuntimeException('Dados inválidos.');
+  $q = $pdo->prepare("UPDATE compras_solicitacoes SET status=?, decidido_por=?, decidido_em=NOW(), motivo_decisao=? WHERE id=? AND empresa=? AND status='Pendente'");
+  $q->execute([$decisao,$usuario,$motivo,$solId,$empresaCompras]);
+  if ($q->rowCount()!==1) throw new RuntimeException('Solicitação indisponível.');
+  $_SESSION['csrf_compras_solic']=bin2hex(random_bytes(32));
+  $mensagem='Decisão registrada com sucesso.';
+ } catch (Throwable $e) {
+  $erro=true;
+  $mensagem='Não foi possível registrar a decisão. Confira o status e o motivo.';
+ }
+}
 $estados = ['Pendente','Aprovada','Rejeitada','Cancelada'];
 $totais = array_fill_keys($estados,0);
 try {
@@ -51,7 +70,7 @@ try {
  $q = $pdo->prepare("SELECT status, COUNT(*) total FROM compras_solicitacoes WHERE empresa=? GROUP BY status");
  $q->execute([$empresaCompras]);
  foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $totais[$r['status']] = (int)$r['total'];
- $q = $pdo->prepare("SELECT id, prioridade, status, criado_em, observacao FROM compras_solicitacoes WHERE empresa=? ORDER BY id DESC LIMIT 100");
+ $q = $pdo->prepare("SELECT id, prioridade, status, criado_em, observacao, decidido_por, decidido_em, motivo_decisao FROM compras_solicitacoes WHERE empresa=? ORDER BY id DESC LIMIT 100");
  $q->execute([$empresaCompras]);
  $solicitacoes = $q->fetchAll(PDO::FETCH_ASSOC);
  $itensPorSolic = [];
@@ -98,6 +117,14 @@ $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UT
 <tr><td colspan="6" class="p-0 border-0"><div class="collapse" id="detSolic<?= (int)$s['id'] ?>"><div class="p-3"><h6>Produtos solicitados</h6><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Produto</th><th>Quantidade</th><th>Unidade</th></tr></thead><tbody>
 <?php foreach (($itensPorSolic[$s['id']] ?? []) as $item) { ?><tr><td><?= $esc($item['nome'] ?? ('Produto #'.$item['produto'].' indisponível')) ?></td><td><?= $esc(rtrim(rtrim(number_format((float)$item['quantidade'],3,',',''), '0'), ',')) ?></td><td><?= $esc($item['unidade']) ?></td></tr><?php } ?>
 <?php if (empty($itensPorSolic[$s['id']])) { ?><tr><td colspan="3">Nenhum item encontrado.</td></tr><?php } ?>
-</tbody></table></div></div></div></td></tr>
+</tbody></table></div>
+<?php if ($s['decidido_em']) { ?><div class="mt-3"><strong>Decisão:</strong> <?= $esc($s['status']) ?> | <?= $esc($s['decidido_em']) ?> | Usuário #<?= (int)$s['decidido_por'] ?><p><?= $esc($s['motivo_decisao']) ?></p></div><?php } ?>
+<?php if ($podeDecidir && $s['status']==='Pendente') { ?>
+<form class="mt-3" method="post" action="index.php?pagina=compras_solicitacoes" onsubmit="return confirm('Confirma a decisão?')">
+<input type="hidden" name="decidir_solicitacao" value="1"><input type="hidden" name="solicitacao_id" value="<?= (int)$s['id'] ?>"><input type="hidden" name="csrf" value="<?= $esc($_SESSION['csrf_compras_solic']) ?>">
+<label>Motivo (obrigatório para rejeitar ou cancelar)</label><textarea name="motivo" maxlength="1000" class="form-control mb-2"></textarea>
+<div class="d-flex flex-wrap gap-2"><button class="btn btn-success" name="decisao" value="Aprovada"><i class="fa-solid fa-check me-1"></i>Aprovar</button><button class="btn btn-danger" name="decisao" value="Rejeitada"><i class="fa-solid fa-xmark me-1"></i>Rejeitar</button><button class="btn btn-outline-secondary" name="decisao" value="Cancelada">Cancelar solicitação</button></div>
+</form><?php } ?>
+</div></div></td></tr>
 <?php } if (!$solicitacoes) { ?><tr><td colspan="6" class="text-center">Nenhuma solicitação cadastrada.</td></tr><?php } ?>
 </tbody></table></div></div></div>
