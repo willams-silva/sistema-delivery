@@ -138,7 +138,7 @@ html body .bc-unified-header a.bc-unified-back:hover{background:#fff0dc!importan
 
 			?>
 
-					<a href="<?php echo $url_produto ?>" class="link-neutro">
+					<a href="<?php echo htmlspecialchars($url_produto === '#' ? '#' : $url_produto . (strpos($url_produto, '?') === false ? '?' : '&') . 'loja=' . rawurlencode($url_site), ENT_QUOTES, 'UTF-8') ?>" class="link-neutro">
 						<li class="list-group-item d-flex justify-content-between align-items-start mb-2" style="box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; border-radius: 8px;">
 
 							<img class="<?php echo $mostrar ?>" src="img/esgotado.png" width="65px" height="65px" style="position:absolute; right:0; top:0px">
