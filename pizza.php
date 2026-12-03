@@ -882,7 +882,7 @@ d.querySelector('button').addEventListener('click',()=>d.close());d.addEventList
                 if (t.trim() === 'Inserido com Sucesso') {
                     // <base href> pode apontar para HTTP e descartar a
                     // sessao HTTPS ao abrir o resumo. Manter a origem atual.
-                    var urlCarrinhoMista = new URL('carrinho', document.baseURI);
+                    var urlCarrinhoMista = new URL('carrinho?loja=<?php echo rawurlencode($url_site); ?>', document.baseURI);
                     urlCarrinhoMista.protocol = window.location.protocol;
                     urlCarrinhoMista.host = window.location.host;
                     window.location.assign(urlCarrinhoMista.href);
@@ -949,10 +949,10 @@ d.querySelector('button').addEventListener('click',()=>d.close());d.addEventList
 			success: function(mensagem) {
 				if (mensagem.trim() == "Inserido com Sucesso") {
 					if (ehTapiocasDoces) {
-						mostrarAvisoSelecaoSabor('Adicionado ao carrinho', 'Sua tapioca foi adicionada com sucesso!', function() { window.location = 'carrinho'; });
+						mostrarAvisoSelecaoSabor('Adicionado ao carrinho', 'Sua tapioca foi adicionada com sucesso!', function() { window.location = 'carrinho?loja=<?php echo rawurlencode($url_site); ?>'; });
 					} else {
 						alert(mensagem);
-						window.location = 'carrinho';
+						window.location = 'carrinho?loja=<?php echo rawurlencode($url_site); ?>';
 					}
 				} else {
 					if (ehTapiocasDoces) mostrarAvisoSelecaoSabor('Não foi possível adicionar', mensagem);
