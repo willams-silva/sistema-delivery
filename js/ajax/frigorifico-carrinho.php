@@ -7,8 +7,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') bc_meat_reply(405,'Método inválido.
 if (($_SESSION['url_site'] ?? '') !== 'atacadaodascarnes') bc_meat_reply(403,'Loja inválida.');
 require_once '../../sistema/conexao.php';
 $company=(int)($_SESSION['empresa'] ?? 0);
-$session=(string)($_SESSION['sessao_usuario'] ?? '');
-if (!$company || !$session || !empty($_SESSION['id_edicao']) || !empty($_SESSION['nome_mesa']) || !empty($_SESSION['pedido_balcao'])) bc_meat_reply(403,'Sessão de delivery inválida.');
+// O carrinho de teste usa a sessão PHP e o token CSRF próprios, não a sessão do checkout legado.
+if (!$company || !empty($_SESSION['id_edicao']) || !empty($_SESSION['nome_mesa']) || !empty($_SESSION['pedido_balcao'])) bc_meat_reply(403,'Sessão de delivery inválida.');
 $stmt=$pdo->prepare("SELECT empresa FROM config WHERE url_site=? AND empresa=? LIMIT 1");
 $stmt->execute(['atacadaodascarnes',$company]);
 if (!$stmt->fetchColumn()) bc_meat_reply(403,'Empresa inválida.');
