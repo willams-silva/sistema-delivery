@@ -538,6 +538,8 @@ body.bc-atacadao .section-title,body.bc-atacadao .section-title span,body.bc-ata
 body.bc-atacadao .section-title:before,body.bc-atacadao .section-title:after{background:#e30613!important}
 body.bc-atacadao .bora-category-card{background:#fff!important;border:1px solid #ddd!important;box-shadow:0 6px 18px #0001!important}
 body.bc-atacadao .bora-category-photo{border-right-color:#e30613!important}
+body.bc-atacadao .bora-category-photo{background:#fff!important;border-radius:12px!important;overflow:hidden;box-sizing:border-box}
+body.bc-atacadao .bora-category-photo img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:0!important;padding:4px;box-sizing:border-box;display:block}
 body.bc-atacadao .bora-category-body h3{color:#0b0b0b!important}
 body.bc-atacadao .bora-category-body p,body.bc-atacadao .bora-category-subtitle{color:#555!important}
 body.bc-atacadao .bora-category-action{background:#e30613!important;color:#fff!important}
