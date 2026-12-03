@@ -569,6 +569,18 @@ body.bc-atacadao .main-container > .navbar .header__info-cart button{display:fle
 body.bc-atacadao .main-container > .navbar .header__info-cart button i{display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;position:static!important}
 body.bc-atacadao .main-container > .navbar .header__info-cart button i img{width:23px!important;height:23px!important;filter:brightness(0) invert(1)}
 body.bc-atacadao .main-container > .navbar #total-itens-carrinho{background:#fff!important;color:#9b111e!important;border-radius:50%!important;position:absolute!important;top:-5px!important;right:-5px!important;left:auto!important;bottom:auto!important;transform:none!important;min-width:18px;height:18px;line-height:18px;text-align:center}
+
+/* Keep the three catalog navigation cards within the mobile viewport. */
+@media(max-width:767px){
+body.bc-atacadao.cardapio-unificado .container-xxl .tab-class > .nav-pills{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+body.bc-atacadao.cardapio-unificado .container-xxl .tab-class > .nav-pills > .nav-item{width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important}
+body.bc-atacadao.cardapio-unificado .container-xxl .tab-class > .nav-pills > .nav-item > a{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:6px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;margin:0!important;padding:10px 3px!important;min-height:100px!important}
+body.bc-atacadao.cardapio-unificado .container-xxl .tab-class > .nav-pills .bc-meat-icon{width:38px!important;height:38px!important;margin:0!important;border-radius:10px!important}
+body.bc-atacadao.cardapio-unificado .container-xxl .tab-class > .nav-pills .bc-meat-icon svg{width:23px;height:23px}
+body.bc-atacadao.cardapio-unificado .container-xxl .tab-class > .nav-pills > .nav-item > a > div{padding:0!important;width:100%!important;min-width:0!important;text-align:center!important}
+body.bc-atacadao.cardapio-unificado .container-xxl .tab-class > .nav-pills .titulo_icones{display:block!important;font-size:clamp(10px,3.3vw,13px)!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere}
+body.bc-atacadao.cardapio-unificado .container-xxl .tab-class > .nav-pills .subtitulo_icones{font-size:11px!important;line-height:1.3!important;margin:2px 0 0!important;white-space:normal!important;overflow-wrap:anywhere}
+}
 </style>
 <?php } ?>
 
