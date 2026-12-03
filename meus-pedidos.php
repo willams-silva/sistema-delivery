@@ -13,7 +13,7 @@ if (isset($_GET['sair'])) {
     $_SESSION['meus_pedidos_empresa_autenticada'],
     $_SESSION['meus_pedidos_autenticado_em']
   );
-  header('Location: /meus-pedidos');
+  header('Location: /meus-pedidos?loja=' . rawurlencode((string)($_GET['loja'] ?? $_SESSION['url_site'] ?? '')));
   exit;
 }
 
@@ -128,7 +128,7 @@ $autenticado = (
       ?>
       <div class="d-flex justify-content-between align-items-center flex-wrap mb-3 px-1">
         <span class="mp-muted"><i class="bi bi-check-circle-fill text-success"></i> Telefone confirmado: <?php echo htmlspecialchars($telefone_autenticado) ?></span>
-        <a href="meus-pedidos?sair=1" class="mp-btn mp-btn-outline"><i class="bi bi-box-arrow-right"></i> Sair</a>
+        <a href="meus-pedidos?sair=1&loja=<?php echo rawurlencode($url_site); ?>" class="mp-btn mp-btn-outline"><i class="bi bi-box-arrow-right"></i> Sair</a>
       </div>
       <?php if (!$pedidos) { ?>
         <div class="mp-panel text-center">
