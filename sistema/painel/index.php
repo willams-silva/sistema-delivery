@@ -1429,12 +1429,19 @@ html body .bc-dashboard-mobile .table thead th {background:#fbe4e4!important;col
 									<li class="<?php echo @$adicionais ?>"><a class="slide-item bc-catalog-link" href="adicionais"><i class="fa-solid fa-circle-plus me-2"></i>Adicionais</a></li>
 									<li class="<?php echo @$unidade_medida ?>"><a class="slide-item bc-catalog-link" href="unidade_medida"><i class="fa-solid fa-ruler me-2"></i>Unidades de Medida</a></li>
 
-									<li class="<?php echo @$estoque ?>"><a class="slide-item bc-catalog-link" href="estoque"><i class="fa-solid fa-boxes-stacked me-2"></i> Estoque</a></li>
+									</ul>
+                            </li>
+                            <?php if (($estoque ?? '') !== 'ocultar' || ($entradas ?? '') !== 'ocultar' || ($saidas ?? '') !== 'ocultar'): ?>
+                            <li class="slide">
+                                <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);"><i class="fa-solid fa-warehouse text-white mt-1"></i><span class="side-menu__label" style="margin-left: 15px">Estoque</span><i class="angle fe fe-chevron-right"></i></a>
+                                <ul class="slide-menu">
+                                    <li class="<?php echo @$estoque ?>"><a class="slide-item bc-catalog-link" href="estoque"><i class="fa-solid fa-boxes-stacked me-2"></i> Visão Geral</a></li>
 									<li class="<?php echo @$entradas ?>"><a class="slide-item bc-catalog-link" href="entradas"><i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Entradas</a></li>
 									<li class="<?php echo @$saidas ?>"><a class="slide-item bc-catalog-link" href="saidas"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Saídas</a></li>
+                                </ul>
+                            </li>
+                            <?php endif; ?>
 
-								</ul>
-							</li>
 
 
 
