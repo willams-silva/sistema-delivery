@@ -54,6 +54,14 @@ try {
  $q = $pdo->prepare("SELECT id, prioridade, status, criado_em, observacao FROM compras_solicitacoes WHERE empresa=? ORDER BY id DESC LIMIT 100");
  $q->execute([$empresaCompras]);
  $solicitacoes = $q->fetchAll(PDO::FETCH_ASSOC);
+ $itensPorSolic = [];
+ if ($solicitacoes) {
+  $idsSolic = array_column($solicitacoes,'id');
+  $marcas = implode(',',array_fill(0,count($idsSolic),'?'));
+  $q = $pdo->prepare("SELECT i.solicitacao,i.produto,i.quantidade,i.unidade,p.nome FROM compras_solicitacoes_itens i JOIN compras_solicitacoes s ON s.id=i.solicitacao LEFT JOIN produtos p ON p.id=i.produto AND p.empresa=s.empresa WHERE s.empresa=? AND s.id IN ($marcas) ORDER BY i.id");
+  $q->execute(array_merge([$empresaCompras],$idsSolic));
+  foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $item) $itensPorSolic[$item['solicitacao']][]=$item;
+ }
 } catch (Throwable $e) { echo 'Não foi possível consultar as solicitações.'; return; }
 $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
 ?>
@@ -84,8 +92,12 @@ $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UT
 <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div><?= $esc($estado) ?></div><strong class="fs-3"><?= $total ?></strong></div></div></div>
 <?php } ?>
 </div>
-<div class="card"><div class="card-body"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Número</th><th>Data</th><th>Prioridade</th><th>Status</th><th>Observação</th></tr></thead><tbody>
+<div class="card"><div class="card-body"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Número</th><th>Data</th><th>Prioridade</th><th>Status</th><th>Observação</th><th>Ações</th></tr></thead><tbody>
 <?php foreach ($solicitacoes as $s) { ?>
-<tr><td><?= $esc($s['id']) ?></td><td><?= $esc($s['criado_em']) ?></td><td><?= $esc($s['prioridade']) ?></td><td><?= $esc($s['status']) ?></td><td><?= $esc($s['observacao']) ?></td></tr>
-<?php } if (!$solicitacoes) { ?><tr><td colspan="5" class="text-center">Nenhuma solicitação cadastrada.</td></tr><?php } ?>
+<tr><td><?= $esc($s['id']) ?></td><td><?= $esc($s['criado_em']) ?></td><td><?= $esc($s['prioridade']) ?></td><td><?= $esc($s['status']) ?></td><td><?= $esc($s['observacao']) ?></td><td><button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#detSolic<?= (int)$s['id'] ?>" aria-expanded="false"><i class="fa-solid fa-eye me-1"></i>Detalhes</button></td></tr>
+<tr><td colspan="6" class="p-0 border-0"><div class="collapse" id="detSolic<?= (int)$s['id'] ?>"><div class="p-3"><h6>Produtos solicitados</h6><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Produto</th><th>Quantidade</th><th>Unidade</th></tr></thead><tbody>
+<?php foreach (($itensPorSolic[$s['id']] ?? []) as $item) { ?><tr><td><?= $esc($item['nome'] ?? ('Produto #'.$item['produto'].' indisponível')) ?></td><td><?= $esc(rtrim(rtrim(number_format((float)$item['quantidade'],3,',',''), '0'), ',')) ?></td><td><?= $esc($item['unidade']) ?></td></tr><?php } ?>
+<?php if (empty($itensPorSolic[$s['id']])) { ?><tr><td colspan="3">Nenhum item encontrado.</td></tr><?php } ?>
+</tbody></table></div></div></div></td></tr>
+<?php } if (!$solicitacoes) { ?><tr><td colspan="6" class="text-center">Nenhuma solicitação cadastrada.</td></tr><?php } ?>
 </tbody></table></div></div></div>
