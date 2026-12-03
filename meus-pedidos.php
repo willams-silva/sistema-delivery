@@ -1,27 +1,25 @@
 <?php
 @session_start();
-if (empty($_SESSION['url_site'])) {
-  $url_site = $_GET['url'] ?? '';
-  if ($url_site !== '') $_SESSION['url_site'] = $url_site;
-}
-
-
-// O logout precisa ser processado antes de calcular o estado de autenticação.
+$bc_mp_loja = (string)($_GET['loja'] ?? $_SESSION['url_site'] ?? '');
+if (!preg_match('/^[a-zA-Z0-9_-]+$/D', $bc_mp_loja)) { http_response_code(400); exit('Loja inválida.'); }
+if (empty($_SESSION['bc_mp_csrf'][$bc_mp_loja])) $_SESSION['bc_mp_csrf'][$bc_mp_loja] = bin2hex(random_bytes(32));
+$bc_mp_csrf = $_SESSION['bc_mp_csrf'][$bc_mp_loja];
 if (isset($_GET['sair'])) {
-  unset(
-    $_SESSION['meus_pedidos_telefone_autenticado'],
-    $_SESSION['meus_pedidos_empresa_autenticada'],
-    $_SESSION['meus_pedidos_autenticado_em']
-  );
-  header('Location: /meus-pedidos?loja=' . rawurlencode((string)($_GET['loja'] ?? $_SESSION['url_site'] ?? '')));
+  require_once __DIR__ . '/sistema/conexao.php';
+  $q = $pdo->prepare('SELECT empresa FROM config WHERE url_site=? LIMIT 1');
+  $q->execute([$bc_mp_loja]);
+  $empresa = (int)$q->fetchColumn();
+  if ($empresa && hash_equals($bc_mp_csrf, (string)($_GET['csrf'] ?? ''))) {
+    unset($_SESSION['bc_meus_pedidos'][$empresa], $_SESSION['bc_mp_csrf'][$bc_mp_loja]);
+  }
+  header('Location: /meus-pedidos?loja=' . rawurlencode($bc_mp_loja));
   exit;
 }
-
 require_once("cabecalho.php");
-
-$telefone_autenticado = $_SESSION['meus_pedidos_telefone_autenticado'] ?? '';
-$empresa_autenticada = (int)($_SESSION['meus_pedidos_empresa_autenticada'] ?? 0);
-$autenticado_em = (int)($_SESSION['meus_pedidos_autenticado_em'] ?? 0);
+$bc_mp_auth = $_SESSION['bc_meus_pedidos'][(int)$id_empresa] ?? [];
+$telefone_autenticado = $bc_mp_auth['telefone'] ?? '';
+$empresa_autenticada = (int)$id_empresa;
+$autenticado_em = (int)($bc_mp_auth['autenticado_em'] ?? 0);
 $autenticado = (
   $telefone_autenticado !== '' &&
   $empresa_autenticada === (int)$id_empresa &&
@@ -128,7 +126,7 @@ $autenticado = (
       ?>
       <div class="d-flex justify-content-between align-items-center flex-wrap mb-3 px-1">
         <span class="mp-muted"><i class="bi bi-check-circle-fill text-success"></i> Telefone confirmado: <?php echo htmlspecialchars($telefone_autenticado) ?></span>
-        <a href="meus-pedidos?sair=1&loja=<?php echo rawurlencode($url_site); ?>" class="mp-btn mp-btn-outline"><i class="bi bi-box-arrow-right"></i> Sair</a>
+        <a href="meus-pedidos?sair=1&loja=<?php echo rawurlencode($url_site); ?>&amp;csrf=<?php echo rawurlencode($bc_mp_csrf); ?>" class="mp-btn mp-btn-outline"><i class="bi bi-box-arrow-right"></i> Sair</a>
       </div>
       <?php if (!$pedidos) { ?>
         <div class="mp-panel text-center">
@@ -197,7 +195,7 @@ foreach($extrasQ->fetchAll(PDO::FETCH_ASSOC) as $extra){ ?>
    if(!telefone){msg.textContent='Informe o telefone utilizado na compra.';return;}
    validar.disabled=true; msg.textContent='Verificando telefone...';
    try {
-     const body=new URLSearchParams({acao:'validar_telefone',telefone});
+     const body=new URLSearchParams({acao:'validar_telefone',telefone,loja:<?=json_encode($bc_mp_loja)?>,csrf:<?=json_encode($bc_mp_csrf)?>});
      const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
      const j=await r.json(); msg.textContent=j.mensagem;
      if(j.ok) window.location.reload();
