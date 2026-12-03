@@ -1,6 +1,7 @@
 <?php
 @session_start();
 require_once('../../sistema/conexao.php');
+require_once __DIR__ . '/bc-loja-guard.php';
 $id_empresa = (int)($_SESSION['empresa'] ?? 0);
 if (!$id_empresa || empty($_SESSION['url_site'])) {
     http_response_code(403);
