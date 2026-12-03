@@ -27,27 +27,34 @@ if (@$estoque == 'ocultar') {
 </div>
 
 <?php
-$bcEmpresa = (int)($_SESSION['empresa'] ?? 0);
+$bcEmpresa = (int)($_SESSION['empresa_admin'] ?? 0);
+if ($bcEmpresa <= 0) $bcEmpresa = (int)($_SESSION['empresa'] ?? 0);
 $bcEsc = static function($v){return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');};
+?>
+<div class="card mb-3"><div class="card-body">
+<h4><i class="fa fa-boxes-stacked me-2"></i>Insumos de produção</h4>
+<p>Produtos vinculados às fichas técnicas e respectivas conversões de unidade.</p>
+<?php
 if ($bcEmpresa > 0):
 try {
     $bcQ = $pdo->prepare("SELECT p.id,p.nome,p.valor_compra,p.estoque,i.unidade_base,i.quantidade_base_por_unidade FROM produtos p LEFT JOIN producao_insumos i ON i.empresa=p.empresa AND i.produto=p.id WHERE p.empresa=? ORDER BY p.nome");
     $bcQ->execute([$bcEmpresa]);
     $bcItens=$bcQ->fetchAll(PDO::FETCH_ASSOC);
 ?>
-<div class="card mb-3"><div class="card-body">
-<h4><i class="fa fa-boxes-stacked me-2"></i>Insumos de produção</h4>
-<p>Produtos vinculados às fichas técnicas e respectivas conversões de unidade.</p>
+<?php if (!array_filter($bcItens, static function($item){return !empty($item['unidade_base']);})): ?>
+<p class="text-muted">Nenhum insumo vinculado. O formulário de cadastro será disponibilizado na próxima etapa.</p>
+<?php endif; ?>
 <div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Insumo</th><th>Unidade de consumo</th><th>Quantidade por unidade de estoque</th><th>Custo de aquisição</th><th>Custo por unidade de consumo</th></tr></thead><tbody>
 <?php foreach($bcItens as $bcItem): if (!$bcItem['unidade_base']) continue; ?>
 <tr><td><?= $bcEsc($bcItem['nome']) ?></td><td><?= $bcEsc($bcItem['unidade_base']) ?></td><td><?= $bcEsc($bcItem['quantidade_base_por_unidade']) ?></td><td>R$ <?= number_format((float)$bcItem['valor_compra'],2,',','.') ?></td><td>R$ <?= number_format((float)$bcItem['valor_compra']/max(0.000001,(float)$bcItem['quantidade_base_por_unidade']),6,',','.') ?></td></tr>
 <?php endforeach; ?>
 </tbody></table></div>
-</div></div>
 <?php
 } catch (PDOException $bcError) { error_log('Insumos: '.$bcError->getMessage()); echo '<div class="alert alert-warning">Não foi possível consultar os insumos de produção.</div>'; }
+else: echo '<div class="alert alert-warning">Empresa não identificada. Selecione a empresa novamente.</div>';
 endif;
 ?>
+</div></div>
 <div class="bs-example widget-shadow" style="padding:15px" id="listar">
 
 </div>
