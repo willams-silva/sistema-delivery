@@ -12,10 +12,13 @@ function lerItensDeliveryProducao(PDO $pdo,int $empresa,int $venda): array
  if(!$pedido||!in_array($pedido['entrega'],['Delivery','Retirar'],true)||$pedido['tipo_pedido']==='Balcão')throw new RuntimeException('Pedido de delivery não localizado.');
  $q=$pdo->prepare("SELECT c.id,c.produto,c.quantidade,c.sabores,c.categoria,c.borda FROM carrinho c WHERE c.empresa=? AND c.pedido=? ORDER BY c.id");
  $q->execute([$empresa,$venda]);$itens=$q->fetchAll(PDO::FETCH_ASSOC);
- $extras=$pdo->prepare("SELECT t.id,t.id_item,t.quantidade,t.tabela,t.grade,t.tipagem FROM temp t INNER JOIN carrinho c ON c.id=t.carrinho WHERE c.empresa=? AND c.pedido=? AND c.id=? ORDER BY t.id");
+ $extras=$pdo->prepare("SELECT t.id,t.id_item,t.quantidade,t.tabela,t.grade,t.tipagem,t.categoria,t.id_sabor FROM temp t INNER JOIN carrinho c ON c.id=t.carrinho WHERE c.empresa=? AND c.pedido=? AND c.id=? AND t.empresa=c.empresa ORDER BY t.id");
  foreach($itens as &$item){
   $extras->execute([$empresa,$venda,$item['id']]);$item['selecoes']=$extras->fetchAll(PDO::FETCH_ASSOC);
-  $item['origem_adicional_sugerida']=(int)$item['sabores']>0?'adicional_cat':'adicional';
+  foreach($item['selecoes'] as &$selecao){
+   if($selecao['tabela']==='adicionais')$selecao['origem_ficha']=$selecao['categoria']==='Sim'?'adicional_cat':'adicional';
+  }
+  unset($selecao);
  }
  unset($item);
  return ['pedido'=>$pedido,'itens'=>$itens];
