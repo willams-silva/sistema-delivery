@@ -4,11 +4,22 @@ $empresaCot = (int)($_SESSION['empresa_admin'] ?? 0);
 if (!$empresaCot || $empresaCot !== (int)($_SESSION['empresa'] ?? 0)) { echo 'Selecione novamente o estabelecimento.'; return; }
 $escCot = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
 $adminCot = ($_SESSION['nivel'] ?? '') === 'Administrador';
+$permissoesCot=[];
+if (!$adminCot) {
+ try {
+  $q=$pdo->prepare("SELECT DISTINCT a.chave FROM usuarios_permissoes up JOIN acessos a ON a.id=up.permissao JOIN usuarios u ON u.id=up.usuario WHERE up.usuario=? AND u.empresa=? AND a.chave IN ('compras_cot_fornecedores','compras_cot_propostas','compras_cot_decidir')");
+  $q->execute([(int)($_SESSION['id'] ?? 0),$empresaCot]); $permissoesCot=$q->fetchAll(PDO::FETCH_COLUMN);
+ } catch (Throwable $e) { echo 'Não foi possível verificar as permissões.'; return; }
+}
+$podeVincularCot=$adminCot || in_array('compras_cot_fornecedores',$permissoesCot,true);
+$podePropostaCot=$adminCot || in_array('compras_cot_propostas',$permissoesCot,true);
+$podeDecidirCot=$adminCot || in_array('compras_cot_decidir',$permissoesCot,true);
+
 if (empty($_SESSION['csrf_compras_cot'])) $_SESSION['csrf_compras_cot']=bin2hex(random_bytes(32));
 $msgCot=''; $erroCot=false;
 if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['vincular_fornecedores'])) {
  try {
-  if (!$adminCot || !hash_equals($_SESSION['csrf_compras_cot'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
+  if (!$podeVincularCot || !hash_equals($_SESSION['csrf_compras_cot'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
   $idCot=filter_var($_POST['cotacao_id'] ?? null,FILTER_VALIDATE_INT);
   $ids=$_POST['fornecedores'] ?? [];
   if (!$idCot || $idCot<1 || !is_array($ids) || count($ids)<1 || count($ids)>100) throw new RuntimeException('Dados inválidos.');
@@ -38,7 +49,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['vincular_fornec
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['salvar_proposta']) && !isset($_POST['vincular_fornecedores'])) {
  try {
-  if (!$adminCot || !hash_equals($_SESSION['csrf_compras_cot'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
+  if (!$podePropostaCot || !hash_equals($_SESSION['csrf_compras_cot'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
   $pid=filter_var($_POST['proposta_id'] ?? null,FILTER_VALIDATE_INT);
   $precos=$_POST['preco'] ?? [];
   if (!$pid || !is_array($precos)) throw new RuntimeException('Dados inválidos.');
@@ -71,7 +82,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['salvar_proposta
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['selecionar_proposta']) && !isset($_POST['vincular_fornecedores']) && !isset($_POST['salvar_proposta'])) {
  try {
-  if (!$adminCot || !hash_equals($_SESSION['csrf_compras_cot'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
+  if (!$podeDecidirCot || !hash_equals($_SESSION['csrf_compras_cot'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
   $pid=filter_var($_POST['proposta_id'] ?? null,FILTER_VALIDATE_INT);
   $cid=filter_var($_POST['cotacao_id'] ?? null,FILTER_VALIDATE_INT);
   $uid=(int)($_SESSION['id'] ?? 0);
@@ -103,7 +114,7 @@ try {
  $q=$pdo->prepare("SELECT c.*,(SELECT COUNT(*) FROM compras_cotacoes_propostas p WHERE p.cotacao=c.id) fornecedores FROM compras_cotacoes c JOIN compras_solicitacoes s ON s.id=c.solicitacao AND s.empresa=c.empresa WHERE c.empresa=? ORDER BY c.id DESC LIMIT 100");
  $q->execute([$empresaCot]); $cotacoes=$q->fetchAll(PDO::FETCH_ASSOC);
  $fornecedoresCot=[]; $propostasCot=[];
- if ($adminCot) { $q=$pdo->prepare('SELECT id,nome FROM fornecedores WHERE empresa=? ORDER BY nome'); $q->execute([$empresaCot]); $fornecedoresCot=$q->fetchAll(PDO::FETCH_ASSOC); }
+ if ($podeVincularCot) { $q=$pdo->prepare('SELECT id,nome FROM fornecedores WHERE empresa=? ORDER BY nome'); $q->execute([$empresaCot]); $fornecedoresCot=$q->fetchAll(PDO::FETCH_ASSOC); }
  if ($cotacoes) { $idsCot=array_column($cotacoes,'id'); $marks=implode(',',array_fill(0,count($idsCot),'?')); $q=$pdo->prepare("SELECT p.*,f.nome FROM compras_cotacoes_propostas p JOIN compras_cotacoes c ON c.id=p.cotacao LEFT JOIN fornecedores f ON f.id=p.fornecedor AND f.empresa=c.empresa WHERE c.empresa=? AND c.id IN ($marks) ORDER BY f.nome,p.id"); $q->execute(array_merge([$empresaCot],$idsCot)); foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $p) $propostasCot[$p['cotacao']][]=$p; }
  $itensCot=[]; $precosCot=[];
  if ($cotacoes) {
@@ -160,7 +171,7 @@ $brlCot=static function($v){return 'R$ '.number_format($v,2,',','.');};
 <tr><td><?= $escCot($prop['nome']) ?> <?php if ($prop['status']==='Selecionada') { ?><span class="badge bg-success">Selecionada</span><?php } ?><?php if ($melhor) { ?><span class="badge bg-success">Menor custo</span><?php } ?><?php if ($prop['vencida']) { ?><span class="badge bg-warning text-dark">Vencida</span><?php } ?></td><td><?= $brlCot($prop['subtotal']) ?></td><td><?= $brlCot((float)$prop['frete']) ?></td><td><?= $brlCot((float)$prop['desconto']) ?></td><td><strong><?= $brlCot($prop['total_centavos']/100) ?></strong></td><td><?= $prop['prazo_entrega_dias']===null?'—':((int)$prop['prazo_entrega_dias'].' dia(s)') ?></td><td><?= $escCot($prop['condicao_pagamento'] ?: '—') ?></td><td><?= $escCot($prop['validade'] ?: 'Não informada') ?></td></tr>
 <?php } ?></tbody></table></div>
 <?php if (count($validas)>=2) { ?><p class="mb-1"><strong>Economia potencial frente à proposta válida mais cara:</strong> <?= $brlCot(($maior-$menor)/100) ?><?php if ($maior>0) { ?> (<?= number_format(100*($maior-$menor)/$maior,2,',','.') ?>%)<?php } ?></p><?php } ?>
-<?php if ($adminCot && $c['status']==='Aberta' && $validas) { ?>
+<?php if ($podeDecidirCot && $c['status']==='Aberta' && $validas) { ?>
 <form method="post" action="index.php?pagina=compras_cotacoes" class="border rounded p-3 my-3" onsubmit="return confirm('Confirma a escolha e o encerramento da cotação?')">
 <input type="hidden" name="selecionar_proposta" value="1"><input type="hidden" name="cotacao_id" value="<?= (int)$c['id'] ?>"><input type="hidden" name="csrf" value="<?= $escCot($_SESSION['csrf_compras_cot']) ?>">
 <label class="form-label">Fornecedor vencedor</label><select name="proposta_id" class="form-select mb-2" required><option value="">Selecione</option><?php foreach ($validas as $prop) { if ($prop['status']!=='Recebida') continue; ?><option value="<?= (int)$prop['id'] ?>"><?= $escCot($prop['nome']) ?> — <?= $brlCot($prop['total_centavos']/100) ?></option><?php } ?></select>
@@ -174,7 +185,7 @@ $brlCot=static function($v){return 'R$ '.number_format($v,2,',','.');};
 <?php foreach ($vinculados as $p) { ?><div class="d-flex justify-content-between border-bottom py-2"><span><?= $escCot($p['nome'] ?? ('Fornecedor #'.$p['fornecedor'].' indisponível')) ?></span><span><?= $escCot($p['status']) ?></span></div>
 <?php $lista=$itensCot[$c['id']] ?? []; $valores=$precosCot[$p['id']] ?? []; $subtotal=0; foreach ($lista as $i) $subtotal+=(float)$i['quantidade']*(float)($valores[$i['id']] ?? 0); ?>
 <?php if ($p['status']!=='Pendente') { ?><p>Total: R$ <?= number_format(round($subtotal,2)+(float)$p['frete']-(float)$p['desconto'],2,',','.') ?></p><?php } ?>
-<?php if ($adminCot && $c['status']==='Aberta' && $p['nome']!==null && in_array($p['status'],['Pendente','Recebida'],true) && $lista) { ?>
+<?php if ($podePropostaCot && $c['status']==='Aberta' && $p['nome']!==null && in_array($p['status'],['Pendente','Recebida'],true) && $lista) { ?>
 <details class="mb-3"><summary class="btn btn-outline-primary btn-sm">Registrar / editar proposta</summary>
 <form class="border rounded p-3 mt-2" method="post" action="index.php?pagina=compras_cotacoes">
 <input type="hidden" name="salvar_proposta" value="1"><input type="hidden" name="proposta_id" value="<?= (int)$p['id'] ?>"><input type="hidden" name="csrf" value="<?= $escCot($_SESSION['csrf_compras_cot']) ?>">
@@ -188,7 +199,7 @@ $brlCot=static function($v){return 'R$ '.number_format($v,2,',','.');};
 </div><button class="btn btn-primary mt-3">Salvar proposta</button></form></details><?php } ?>
 <?php } ?>
 <?php if (!$vinculados) { ?><p>Nenhum fornecedor vinculado.</p><?php } ?>
-<?php if ($adminCot && $c['status']==='Aberta') { ?>
+<?php if ($podeVincularCot && $c['status']==='Aberta') { ?>
 <form method="post" action="index.php?pagina=compras_cotacoes" class="mt-3">
 <input type="hidden" name="vincular_fornecedores" value="1"><input type="hidden" name="cotacao_id" value="<?= (int)$c['id'] ?>"><input type="hidden" name="csrf" value="<?= $escCot($_SESSION['csrf_compras_cot']) ?>">
 <h6>Adicionar fornecedores</h6>
