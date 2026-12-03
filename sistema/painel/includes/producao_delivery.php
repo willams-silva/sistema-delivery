@@ -40,3 +40,50 @@ function lerItensDeliveryProducao(PDO $pdo,int $empresa,int $venda): array
  unset($item);
  return ['pedido'=>$pedido,'itens'=>$itens];
 }
+
+/**
+ * Simulação de consumo, sem gravação. A divisão igualitária é provisória.
+ * Seleções não interpretadas impedem considerar a simulação pronta para baixa.
+ */
+function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
+{
+ $dados=lerItensDeliveryProducao($pdo,$empresa,$venda);
+ $totais=[];$alertas=[];
+ $acumular=function(array $ficha,float $multiplicador) use (&$totais){
+  foreach($ficha as $f){
+   $id=(int)$f['materia_prima'];
+   if(!isset($totais[$id]))$totais[$id]=['materia_prima'=>$id,'nome'=>$f['nome'],'unidade_base'=>$f['unidade_base'],'quantidade_base'=>0.0,'custo_total'=>0.0];
+   $n=(float)$f['quantidade_base']*$multiplicador;
+   $totais[$id]['quantidade_base']+=$n;
+   if((float)$f['quantidade_base_por_compra']<=0)throw new RuntimeException('Conversão de insumo inválida.');
+   $totais[$id]['custo_total']+=$n*(float)$f['custo_compra']/(float)$f['quantidade_base_por_compra'];
+  }
+ };
+ $tipo=$pdo->prepare("SELECT tipo FROM adicionais_cat WHERE empresa=? AND id=?");
+ foreach($dados['itens'] as $item){
+  $id=(int)$item['id'];$n=(float)$item['quantidade'];
+  if(!$item['composicao_completa']||$n<=0){$alertas[]="Item #$id: composição ou quantidade inválida.";continue;}
+  $divisor=count($item['composicao']);
+  if($divisor>1)$alertas[]="Item #$id: proporção igualitária provisória.";
+  foreach($item['composicao'] as $s){
+   if(!$s['ficha_tecnica'])$alertas[]="Item #$id: sabor/produto #".$s['produto']." sem ficha.";
+   $acumular($s['ficha_tecnica'],$n/$divisor);
+  }
+  if((int)$item['borda']>0)$alertas[]="Item #$id: borda não interpretada.";
+  foreach($item['selecoes'] as $s){
+   if($s['tabela']!=='adicionais'){$alertas[]="Item #$id: seleção ".$s['tabela']." não interpretada.";continue;}
+   if($s['origem_ficha']==='adicional_cat'){
+    $tipo->execute([$empresa,$s['id_item']]);$t=$tipo->fetchColumn();
+    if($t!=='adicional'){$alertas[]="Item #$id: adicional de tipo ".($t?:'desconhecido')." pendente de regra.";continue;}
+   }
+   if(!$s['ficha_tecnica'])$alertas[]="Item #$id: adicional #".$s['id_item']." sem ficha.";
+   $q=(float)$s['quantidade'];
+   if($q<=0){$alertas[]="Item #$id: quantidade de adicional inválida.";continue;}
+   $acumular($s['ficha_tecnica'],$n*$q);
+  }
+ }
+ if(!$dados['itens'])$alertas[]='Pedido sem itens.';
+ foreach($totais as &$t){$t['quantidade_base']=round($t['quantidade_base'],6);$t['custo_total']=round($t['custo_total'],6);}
+ unset($t);
+ return ['insumos'=>array_values($totais),'alertas'=>array_values(array_unique($alertas)),'somente_simulacao'=>true];
+}
