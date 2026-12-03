@@ -168,16 +168,14 @@ $valor_borda = $res[0]['valor'];
 $valor_produto_final += $valor_borda;
 
 
-try {
-$pdo->beginTransaction();
 $id_edicao = 0;
 if (@$_SESSION['id_edicao'] != "") {
 	$id_edicao = (int)$_SESSION['id_edicao'];
 
 	//adicionar o total item na tabela de vendas
-	$query = $pdo->query("SELECT * FROM vendas where id = '$id_edicao' AND empresa = '$id_empresa' FOR UPDATE");
+	$query = $pdo->query("SELECT * FROM vendas where id = '$id_edicao' AND empresa = '$id_empresa'");
 	$res = $query->fetchAll(PDO::FETCH_ASSOC);
-	if (!$res) throw new RuntimeException('Venda inválida nesta loja.');
+	if (!$res) exit('Venda inválida nesta loja.');
 	$valor_venda = @$res[0]['valor'];
 
 	$total_pago = @$res[0]['total_pago'];
@@ -199,22 +197,6 @@ $query = $pdo->prepare("INSERT INTO carrinho SET sessao = '$sessao', cliente = '
 $query->bindValue(":obs", "$obs");
 $query->execute();
 $id_carrinho = $pdo->lastInsertId();
-// A coleta de produção ainda é diagnóstica e não deve impedir vendas.
-try {
-    $pdo->exec("SAVEPOINT bc_composicao");
-    $gravarSabor = $pdo->prepare("INSERT INTO producao_venda_sabores (empresa,carrinho,posicao,produto) VALUES (?,?,?,?)");
-    foreach ($separar as $posicao => $saborId) {
-        if (!$gravarSabor->execute([$id_empresa,$id_carrinho,$posicao+1,(int)$saborId])) throw new RuntimeException('Falha na gravação do sabor');
-    }
-    $pdo->exec("RELEASE SAVEPOINT bc_composicao");
-} catch (Throwable $erroComposicao) {
-    if (!$pdo->inTransaction()) throw $erroComposicao;
-    $pdo->exec("ROLLBACK TO SAVEPOINT bc_composicao");
-    $pdo->exec("RELEASE SAVEPOINT bc_composicao");
-    error_log('Composição não registrada para carrinho '.$id_carrinho.': '.$erroComposicao->getMessage());
-}
-
-
 //limpar os ingredientes e adicionais
 if ($eh_tapiocas_com_adicionais_por_sabor) {
     $placeholders_temp = implode(',', array_fill(0, count($separar), '?'));
@@ -224,10 +206,4 @@ if ($eh_tapiocas_com_adicionais_por_sabor) {
     $stmt_temp = $pdo->prepare("UPDATE temp SET carrinho = ? WHERE sessao = ? AND carrinho = '0' AND empresa = ?");
     $stmt_temp->execute([$id_carrinho, $sessao, $id_empresa]);
 }
-$pdo->commit();
 echo 'Inserido com Sucesso';
-} catch (Throwable $e) {
-    if ($pdo->inTransaction()) $pdo->rollBack();
-    error_log('Falha ao gravar composição do carrinho: '.$e->getMessage());
-    echo 'Não foi possível adicionar o item. Tente novamente.';
-}
