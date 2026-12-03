@@ -683,6 +683,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
                 if ($categoriaBanner && !empty($categoriaBanner['url'])) {
                   $prefixo = $bc_atacadao ? 'frigorifico.php?url=' : ($categoriaBanner['mais_sabores'] === 'Sim' ? 'categoria-sabores-' : 'categoria-');
                   $url = $prefixo . rawurlencode((string)$categoriaBanner['url']);
+                  $url .= (strpos($url, '?') === false ? '?' : '&') . 'loja=' . rawurlencode($url_site);
                 }
               }
             ?>
@@ -886,8 +887,10 @@ if ($id_mesa == "" && $sessão_balcao == "") {
 
               if ($mais_sabores == 'Sim') {
                 $link_cat = $bc_atacadao ? ('frigorifico.php?url=' . rawurlencode($url)) : "categoria-sabores-" . $url;
+                $link_cat .= (strpos($link_cat, '?') === false ? '?' : '&') . 'loja=' . rawurlencode($url_site);
               } else {
                 $link_cat = $bc_atacadao ? ('frigorifico.php?url=' . rawurlencode($url)) : "categoria-" . $url;
+                $link_cat .= (strpos($link_cat, '?') === false ? '?' : '&') . 'loja=' . rawurlencode($url_site);
               }
 
 
@@ -1105,8 +1108,10 @@ if ($id_mesa == "" && $sessão_balcao == "") {
 
                 if ($mais_sabores == 'Sim') {
                   $link_cat = $bc_atacadao ? ('frigorifico.php?url=' . rawurlencode($url)) : "categoria-sabores-" . $url;
+                $link_cat .= (strpos($link_cat, '?') === false ? '?' : '&') . 'loja=' . rawurlencode($url_site);
                 } else {
                   $link_cat = $bc_atacadao ? ('frigorifico.php?url=' . rawurlencode($url)) : "categoria-" . $url;
+                $link_cat .= (strpos($link_cat, '?') === false ? '?' : '&') . 'loja=' . rawurlencode($url_site);
                 }
 
 
@@ -1275,7 +1280,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
 
 
                 <article class="bora-offer-card">
-                  <a class="bora-offer-photo" href="<?php echo htmlspecialchars($url_produto, ENT_QUOTES, 'UTF-8') ?>">
+                  <a class="bora-offer-photo" href="<?php echo htmlspecialchars($url_produto === '#' ? '#' : $url_produto . (strpos($url_produto, '?') === false ? '?' : '&') . 'loja=' . rawurlencode($url_site), ENT_QUOTES, 'UTF-8') ?>">
                     <img src="/media-delivery.php?tipo=produtos&amp;arquivo=<?php echo rawurlencode($foto) ?>" alt="<?php echo htmlspecialchars($nome, ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
                     <span class="bora-offer-tag">-<?php echo $valor_porcentagemF ?></span>
                   </a>
@@ -1284,7 +1289,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
                     <p><?php echo htmlspecialchars($descricaoF, ENT_QUOTES, 'UTF-8') ?></p>
                     <div class="bora-offer-bottom">
                       <div class="bora-offer-prices"><strong>R$ <?php echo $val_promocionalF ?></strong><del>R$ <?php echo $valorF ?></del></div>
-                      <a class="bora-offer-action" href="<?php echo htmlspecialchars($url_produto, ENT_QUOTES, 'UTF-8') ?>"><i class="bi bi-cart3"></i> Aproveitar oferta <span aria-hidden="true">›</span></a>
+                      <a class="bora-offer-action" href="<?php echo htmlspecialchars($url_produto === '#' ? '#' : $url_produto . (strpos($url_produto, '?') === false ? '?' : '&') . 'loja=' . rawurlencode($url_site), ENT_QUOTES, 'UTF-8') ?>"><i class="bi bi-cart3"></i> Aproveitar oferta <span aria-hidden="true">›</span></a>
                     </div>
                   </div>
                 </article>
@@ -1412,7 +1417,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
 
 
                 <article class="bora-combo-card">
-                  <a class="bora-combo-photo<?php echo preg_match('/\\bmista\\b/iu', $nome) ? ' bora-combo-photo-mista' : '' ?>" href="<?php echo htmlspecialchars($url_produto, ENT_QUOTES, 'UTF-8') ?>">
+                  <a class="bora-combo-photo<?php echo preg_match('/\\bmista\\b/iu', $nome) ? ' bora-combo-photo-mista' : '' ?>" href="<?php echo htmlspecialchars($url_produto === '#' ? '#' : $url_produto . (strpos($url_produto, '?') === false ? '?' : '&') . 'loja=' . rawurlencode($url_site), ENT_QUOTES, 'UTF-8') ?>">
                     <img src="/media-delivery.php?tipo=produtos&amp;arquivo=<?php echo rawurlencode($foto) ?>" alt="<?php echo htmlspecialchars($nome, ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
                     <span class="bora-combo-tag">♛ Combo</span>
                   </a>
@@ -1421,7 +1426,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
                     <p><?php echo htmlspecialchars($descricaoF, ENT_QUOTES, 'UTF-8') ?></p>
                     <div class="bora-combo-bottom">
                       <strong>R$ <?php echo $valorF ?></strong>
-                      <a class="bora-combo-action" href="<?php echo htmlspecialchars($url_produto, ENT_QUOTES, 'UTF-8') ?>"><i class="bi bi-cart3"></i> Escolher combo <span aria-hidden="true">›</span></a>
+                      <a class="bora-combo-action" href="<?php echo htmlspecialchars($url_produto === '#' ? '#' : $url_produto . (strpos($url_produto, '?') === false ? '?' : '&') . 'loja=' . rawurlencode($url_site), ENT_QUOTES, 'UTF-8') ?>"><i class="bi bi-cart3"></i> Escolher combo <span aria-hidden="true">›</span></a>
                     </div>
                   </div>
                 </article>
