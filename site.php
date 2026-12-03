@@ -244,7 +244,7 @@ body.cardapio-unificado .container-xxl .nav-pills .subtitulo_icones { color:#9a6
 body.cardapio-unificado .container-xxl .nav-pills .icone-tapioca-personalizado,
 body.cardapio-unificado .container-xxl .nav-pills .icone-combo-personalizado,
 body.cardapio-unificado .container-xxl .nav-pills .icone-promocao-personalizado { background:#fff2e4 !important; color:#a85b24 !important; border-radius:13px !important; }
-body.cardapio-unificado a[href="/meus-pedidos"].btn { background:#a85b24 !important; border-color:#a85b24 !important; color:#fff !important; border-radius:24px !important; }
+body.cardapio-unificado a[href^="/meus-pedidos"].btn { background:#a85b24 !important; border-color:#a85b24 !important; color:#fff !important; border-radius:24px !important; }
 body.cardapio-unificado #buscar { background:#fffdf9 !important; border:1px solid #ddc4ad !important; border-radius:12px !important; padding:13px 16px !important; margin-top:0 !important; color:#503827; }
 body.cardapio-unificado #buscar:focus { border-color:#a85b24 !important; box-shadow:0 0 0 3px rgba(168,91,36,.1); }
 body.cardapio-unificado .category-area .tpsection__sub-title,
@@ -331,7 +331,7 @@ body { background:#fffaf5 !important; }
 .container-xxl .tab-class > .nav-pills .nav-item > a { background:#fffdf9 !important; border:1px solid #efddc9 !important; border-radius:15px !important; padding:12px 10px !important; margin:0 6px !important; box-shadow:0 4px 15px rgba(100,58,29,.07) !important; }
 .container-xxl .tab-class .titulo_icones { color:#753d1e !important; font-weight:750 !important; }
 .container-xxl .tab-class .subtitulo_icones { color:#9a6949 !important; }
-a[href="/meus-pedidos"].btn-warning { background:#a85b24 !important; border-color:#a85b24 !important; color:white !important; }
+a[href^="/meus-pedidos"].btn-warning { background:#a85b24 !important; border-color:#a85b24 !important; color:white !important; }
 .padding_input #buscar { background:#fffdf9 !important; border:1px solid #ddc4ad !important; border-radius:12px !important; padding:13px 16px !important; margin-top:0 !important; }
 .category-area .tpsection__sub-title,.blog-area .tpsection__sub-title { color:#753d1e !important; font-weight:800 !important; }
 .category-area .swiper-slide .tpbrandproduct__item,.category-area .swiper-slide .tpcategory__item,.category-area .swiper-slide .tpblog__item,.blog-area .swiper-slide .tpbrandproduct__item { background:#fffdf9 !important; border:1px solid #efddc9 !important; border-radius:16px !important; box-shadow:0 5px 20px rgba(100,58,29,.07) !important; overflow:hidden; }
@@ -530,7 +530,7 @@ body.bc-atacadao .rodape a{color:#fff!important}
 
 body.bc-atacadao.cardapio-unificado .container-xxl .section-title span,body.bc-atacadao.cardapio-unificado .container-xxl .nav-pills .titulo_icones,body.bc-atacadao.cardapio-unificado .category-area .tpsection__sub-title{color:#9b111e!important}
 body.bc-atacadao.cardapio-unificado .container-xxl .nav-pills .nav-item > a,body.bc-atacadao.cardapio-unificado .category-area .tpbrandproduct__item,body.bc-atacadao.cardapio-unificado .blog-area .tpbrandproduct__item{background:#fff!important;border-color:#ddd!important;box-shadow:0 4px 12px #0001!important}
-body.bc-atacadao.cardapio-unificado a[href="/meus-pedidos"].btn,body.bc-atacadao.cardapio-unificado .btn-success{background:#e30613!important;border-color:#e30613!important;color:white!important}
+body.bc-atacadao.cardapio-unificado a[href^="/meus-pedidos"].btn,body.bc-atacadao.cardapio-unificado .btn-success{background:#e30613!important;border-color:#e30613!important;color:white!important}
 body.bc-atacadao.cardapio-unificado .container-xxl .nav-pills .subtitulo_icones{color:#555!important}
 body.bc-atacadao.cardapio-unificado .category-area .tpbrandproduct__item h6{color:#0b0b0b!important}
 
@@ -790,7 +790,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
   </div>
 
   <div class="text-center" style="display:block!important; visibility:visible!important; opacity:1!important; clear:both; position:relative; z-index:20; margin:10px auto 25px; padding:0 12px;">
-    <a href="/meus-pedidos" class="btn btn-warning" style="display:inline-flex!important; align-items:center; gap:8px; visibility:visible!important; opacity:1!important; border-radius:25px; padding:10px 22px; font-weight:700; color:#fff;">
+    <a href="/meus-pedidos?loja=<?php echo rawurlencode($url_site); ?>" class="btn btn-warning" style="display:inline-flex!important; align-items:center; gap:8px; visibility:visible!important; opacity:1!important; border-radius:25px; padding:10px 22px; font-weight:700; color:#fff;">
       <i class="bi bi-receipt-cutoff"></i> Meus Pedidos
     </a>
   </div>
@@ -1689,7 +1689,7 @@ body.bc-mobile-cart-layout .bc-carrinho-fixo.bc-confirmado{animation:bc-cart-pul
 </style>
 <div id="bc-carrinho-fixo" class="bc-carrinho-fixo" aria-live="polite">
  <div class="bc-carrinho-fixo__dados"><strong id="bc-carrinho-valor">Ver seu pedido</strong><small id="bc-carrinho-qtd">Itens no carrinho</small></div>
- <a class="bc-carrinho-fixo__link" href="carrinho" aria-label="Abrir resumo do pedido"><i class="bi bi-bag-check"></i> Ver carrinho <i class="bi bi-arrow-right"></i></a>
+ <a class="bc-carrinho-fixo__link" href="carrinho?loja=<?php echo rawurlencode($url_site); ?>" aria-label="Abrir resumo do pedido"><i class="bi bi-bag-check"></i> Ver carrinho <i class="bi bi-arrow-right"></i></a>
 </div>
 <script>
 (function(){
