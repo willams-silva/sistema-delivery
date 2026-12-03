@@ -7,6 +7,7 @@ require_once ("conexao.php");
 $id_usu = @$_POST['id'];
 $pagina = @$_POST['pagina'];
 if ($id_usu != "") {
+	if ((int)($_SESSION['id'] ?? 0) !== (int)$id_usu || empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit; }
 
 	$query = $pdo->prepare("SELECT * from usuarios where id = :id");
 	$query->bindValue(":id", "$id_usu");
@@ -20,6 +21,7 @@ if ($id_usu != "") {
 		$_SESSION['nivel'] = $res[0]['nivel'];
 		$_SESSION['aut_token_SaL1P'] = '25tNX1L1MSaL1P';
 		$_SESSION['empresa'] = $res[0]['empresa'];
+	$_SESSION['empresa_admin'] = (int)$res[0]['empresa'];
 		$empresa = $res[0]['empresa'];
 
 		
@@ -99,6 +101,7 @@ if ($linhas > 0) {
 
 	$id = $res[0]['id'];
 	$_SESSION['empresa'] = $res[0]['empresa'];
+	$_SESSION['empresa_admin'] = (int)$res[0]['empresa'];
 
 	$empresa = $res[0]['empresa'];
 
