@@ -82,7 +82,7 @@ html.bc-atacadao-cart body:has(#listar-itens-carrinho [data-carrinho-vazio="1"])
           <span class="heilight-price">R$ <span id="total-carrinho-icone"></span></span>
         </div>
         <div class="tpcart__checkout-btn">
-          <a class="tpcheck-btn link-neutro2" href="carrinho">VER CARRINHO</a>
+          <a class="tpcheck-btn link-neutro2" href="carrinho?loja=<?php echo rawurlencode($url_site); ?>">VER CARRINHO</a>
         </div>
       </div>
     </div>
