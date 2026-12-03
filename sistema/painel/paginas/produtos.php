@@ -237,7 +237,7 @@ $pag = 'produtos';
 								$linhas = @count($res3);
 								if($linhas > 0){
 									for($i=0; $i<$linhas; $i++){ ?>
-										<option value="<?php echo $res3[$i]['id'] ?>"><?php echo $res3[$i]['nome'] ?></option>
+										<option data-unit="<?= htmlspecialchars((string)$res3[$i]['unidade'], ENT_QUOTES, 'UTF-8') ?>" value="<?php echo $res3[$i]['id'] ?>"><?php echo $res3[$i]['nome'] ?></option>
 									<?php } } ?>
 								</select></div>			
 							</div>
@@ -255,7 +255,27 @@ $pag = 'produtos';
 						</div>
 					</div>
 
-                    <div class="row mt-2" id="config-tapioca-mista" style="display:none">
+                    <?php if (in_array(strtolower(trim((string)($url_site ?? $config['url_site'] ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true)): ?>
+<div id="bc-weight-config" class="row mt-2" style="display:none">
+<div class="col-12"><strong><i class="fa-solid fa-scale-balanced"></i> Configurações de venda por peso</strong></div>
+<div class="col-md-4"><label>Peso mínimo (KG)</label><input class="form-control" type="number" min="0.001" max="99999999.999" step="0.001" name="bc_peso_minimo" id="bc_peso_minimo" value="0.500" disabled></div>
+<div class="col-md-4"><label>Incremento (KG)</label><input class="form-control" type="number" min="0.001" max="99999999.999" step="0.001" name="bc_incremento" id="bc_incremento" value="0.500" disabled></div>
+<div class="col-md-4"><label>Tolerância (%)</label><input class="form-control" type="number" min="0" max="100" step="0.01" name="bc_tolerancia" id="bc_tolerancia" value="5.00" disabled></div>
+</div>
+<script>
+window.bcLoadWeight = function(id) {
+ var c=(window.bcWeightMap||{})[id]||{};
+ $('#bc_peso_minimo').val(c.peso_minimo||'0.500');
+ $('#bc_incremento').val(c.incremento||'0.500');
+ $('#bc_tolerancia').val(c.tolerancia_percentual ?? '5.00');
+};
+$(document).on('change.bcWeight','#unidade',function(){
+ var kg=String($(this).find(':selected').data('unit')||'').trim().toUpperCase()==='KG';
+ $('#bc-weight-config').toggle(kg).find('input').prop('disabled',!kg).prop('required',kg);
+});
+</script>
+<?php endif; ?>
+<div class="row mt-2" id="config-tapioca-mista" style="display:none">
                         <div class="col-md-6"><label for="limite_proteinas_mista">Proteínas inclusas (tapioca mista)</label>
                             <select class="form-select" name="limite_proteinas_mista" id="limite_proteinas_mista">
                                 <option value="0">Não é tapioca mista</option>
