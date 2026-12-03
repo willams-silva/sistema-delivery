@@ -572,6 +572,47 @@ body.bc-atacadao .main-container > .navbar .header__info-cart button i{display:f
 body.bc-atacadao .main-container > .navbar .header__info-cart button i img{width:23px!important;height:23px!important;filter:brightness(0) invert(1)}
 body.bc-atacadao .main-container > .navbar #total-itens-carrinho{background:#fff!important;color:#9b111e!important;border-radius:50%!important;position:absolute!important;top:-5px!important;right:-5px!important;left:auto!important;bottom:auto!important;transform:none!important;min-width:18px;height:18px;line-height:18px;text-align:center}
 
+@media(min-width:768px){
+body.bc-atacadao .main-container > .bora-atacadao-header{background:#0b0b0b!important;border-bottom:1px solid #e30613;box-shadow:0 3px 12px rgba(0,0,0,.12)!important;padding:8px 0!important}
+body.bc-atacadao .bora-atacadao-header > .container-fluid{max-width:1240px;margin:auto;padding:0 24px;display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:20px;min-height:64px}
+body.bc-atacadao .bora-atacadao-header .navbar-brand{display:flex!important;align-items:center;gap:14px;margin-right:auto!important;padding:0!important;min-width:0}
+body.bc-atacadao .bora-atacadao-header .logo-loja-topo{width:64px!important;height:64px!important;object-fit:contain}
+body.bc-atacadao .bora-atacadao-header .bora-header-brand{display:flex;flex-direction:column;gap:3px;color:#fff;line-height:1.25}
+body.bc-atacadao .bora-atacadao-header .bora-header-brand strong{font-size:21px;font-weight:700}
+body.bc-atacadao .bora-atacadao-header .bora-header-brand small{font-size:12px;color:#ddd}
+body.bc-atacadao .bora-atacadao-header .status-delivery-topo{position:static!important;transform:none!important;margin:0!important;flex:0 0 auto}
+body.bc-atacadao .bora-atacadao-header > .container-fluid > .col-xl-3{width:auto!important;flex:0 0 auto!important;margin:0!important}
+body.bc-atacadao .bora-atacadao-header .header__info-cart{margin:0!important}
+body.bc-atacadao .bora-atacadao-header .header__info-cart button{display:flex!important;align-items:center;gap:9px;background:#e30613!important;color:#fff!important;border-radius:24px!important;width:auto!important;height:auto!important;padding:12px 16px!important;white-space:nowrap}
+body.bc-atacadao .bora-atacadao-header .header__info-cart button i img{filter:brightness(0) invert(1)}
+body.bc-atacadao .bora-atacadao-header .header__info-cart button i::after{content:"Meu carrinho";font-size:14px;font-weight:600;line-height:1.2;color:#fff;font-style:normal;margin-left:8px}
+body.bc-atacadao .bora-atacadao-header .header__info-cart button{min-width:172px!important;min-height:44px!important;justify-content:center!important;padding:10px 14px!important;line-height:1.2!important}
+body.bc-atacadao .bora-atacadao-header .header__info-cart button i{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px;width:auto!important;height:auto!important;min-width:0!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;position:static!important;line-height:1.2!important;white-space:nowrap}
+body.bc-atacadao .bora-atacadao-header .header__info-cart button i img{width:19px!important;height:19px!important;display:block!important}
+body.bc-atacadao .bora-atacadao-header .header__info-cart button i::after{display:block!important;margin:0!important;white-space:nowrap}
+body.bc-atacadao .bora-atacadao-header #total-itens-carrinho{flex:0 0 auto!important;inset:auto!important;margin:0!important;position:static!important;transform:none!important;background:#fff!important;color:#e30613!important;min-width:20px;height:20px;line-height:20px;border-radius:50%;text-align:center}
+}
+@media(max-width:767px){
+body.bc-atacadao .main-container > .bora-atacadao-header{background:#0b0b0b!important;border-bottom:1px solid #e30613;box-shadow:0 3px 12px rgba(0,0,0,.12)!important}
+body.bc-atacadao .bora-atacadao-header > .container-fluid{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:30px 30px;column-gap:8px;padding:0 10px!important;align-items:center}
+body.bc-atacadao .bora-atacadao-header .navbar-brand{grid-column:1;grid-row:1/3;display:flex!important;align-items:flex-start;gap:8px;min-width:0;width:100%;height:60px}
+body.bc-atacadao .bora-atacadao-header .bora-header-brand{display:block;padding-top:5px;min-width:0;white-space:normal;color:#fff;line-height:1.15}
+body.bc-atacadao .bora-atacadao-header .bora-header-brand strong{font-size:clamp(12px,3.8vw,16px);font-weight:700}
+body.bc-atacadao .bora-atacadao-header .bora-header-brand small{display:none!important}
+body.bc-atacadao .bora-atacadao-header .status-delivery-topo{grid-column:1;grid-row:2;position:static!important;transform:none!important;margin:0 0 0 64px!important;justify-self:start;align-self:center;z-index:1;pointer-events:none}
+body.bc-atacadao .bora-atacadao-header .status-delivery-topo span{font-size:10px!important;padding:3px 8px!important}
+body.bc-atacadao .bora-atacadao-header > .container-fluid > .col-xl-3{grid-column:2;grid-row:1/3;width:auto!important;margin:0!important}
+body.bc-atacadao .bora-atacadao-header .header__info-cart{margin:0!important}
+body.bc-atacadao .bora-atacadao-header .header__info-cart button{display:flex!important;align-items:center;justify-content:center;gap:6px;background:#e30613!important;border-radius:15px!important;width:auto!important;height:44px!important;padding:8px 10px!important}
+body.bc-atacadao .bora-atacadao-header .header__info-cart button i{display:flex!important;align-items:center;justify-content:center;width:auto!important;height:auto!important;background:transparent!important;padding:0!important;margin:0!important;position:static!important}
+body.bc-atacadao .bora-atacadao-header .header__info-cart button i img{width:19px!important;height:19px!important;filter:brightness(0) invert(1)}
+body.bc-atacadao .bora-atacadao-header #total-itens-carrinho{position:static!important;transform:none!important;inset:auto!important;margin:0!important;background:#fff!important;color:#e30613!important;min-width:18px;height:18px;line-height:18px;border-radius:50%;text-align:center}
+}
+
+body.bc-atacadao .main-container > .bora-atacadao-header .header__info-cart button{width:auto!important;padding:10px 14px!important;border-radius:24px!important}
+body.bc-atacadao .main-container > .bora-atacadao-header #total-itens-carrinho{position:static!important;inset:auto!important}
+@media(max-width:767px){body.bc-atacadao .main-container > .bora-atacadao-header .header__info-cart button{padding:8px 10px!important;border-radius:15px!important}}
+
 /* Keep the three catalog navigation cards within the mobile viewport. */
 @media(max-width:767px){
 body.bc-atacadao.cardapio-unificado .container-xxl .tab-class > .nav-pills{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
@@ -588,14 +629,14 @@ body.bc-atacadao.cardapio-unificado .container-xxl .tab-class > .nav-pills .subt
 
 <div class="main-container">
 
-  <nav class="navbar bg-light fixed-top <?php echo $url_site === 'rainhadastapiocas' && $id_mesa == "" ? 'bora-rainha-header' : '' ?>" style="box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.20);">
+  <nav class="navbar bg-light fixed-top <?php echo $url_site === 'rainhadastapiocas' && $id_mesa == "" ? 'bora-rainha-header' : (($bc_atacadao && $id_mesa == "") ? 'bora-atacadao-header' : '') ?>" style="box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.20);">
     <div class="container-fluid">
 
 
       <a class="navbar-brand" href="site/<?php echo $url_site ?>">
         <img src="/media-delivery.php?tipo=logos&amp;arquivo=<?php echo rawurlencode($logo_sistema) ?>" alt="" width="80" class="d-inline-block align-text-top logo-loja-topo">
         <?php if ($url_site === 'rainhadastapiocas' && $id_mesa == "") { ?><span class="bora-header-brand"><strong>Rainha das Tapiocas</strong><small>Sabor e tradição em cada mordida!</small></span><?php } ?>
-        <?php if ($bc_atacadao && $id_mesa == "") { ?><span class="bc-atacadao-brand">ATACADÃO<br>DAS CARNES</span><?php } ?>
+        <?php if ($bc_atacadao && $id_mesa == "") { ?><span class="bora-header-brand"><strong>Atacadão das Carnes</strong></span><?php } ?>
         <small>
           <?php
           if ($id_mesa == "") {
