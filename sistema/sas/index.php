@@ -11,6 +11,7 @@ if ($linhas > 0) {
 	if ($multi_empresas == 'Não') {
 		$id_empresa = $res[0]['id'];
 		$_SESSION['empresa'] = $id_empresa;
+		$_SESSION['empresa_admin'] = (int)$id_empresa;
 		if(@$_SESSION['entrar_empresa'] == null){
 			echo '<script>window.location="../painel"</script>';
 		}
