@@ -1439,7 +1439,13 @@ html body .bc-dashboard-mobile .table thead th {background:#fbe4e4!important;col
 
 
 							<!-- Compras: modulo independente, permissao e rota originais -->
-							<li class="slide <?php echo @$compras ?>"><a class="side-menu__item" href="compras"><i class="fa-solid fa-basket-shopping text-white mt-1"></i><span class="side-menu__label" style="margin-left: 15px">Compras</span></a></li>
+							<li class="slide <?php echo @$compras ?>">
+								<a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);"><i class="fa-solid fa-basket-shopping text-white mt-1"></i><span class="side-menu__label" style="margin-left: 15px">Compras</span><i class="angle fe fe-chevron-right"></i></a>
+								<ul class="slide-menu bc-finance-menu">
+									<li><a class="slide-item" href="compras"><i class="fa-solid fa-cart-shopping me-2"></i>Compras Realizadas</a></li>
+									<li><a class="slide-item" href="index.php?pagina=compras_solicitacoes"><i class="fa-solid fa-clipboard-list me-2"></i>Solicitações de Compra</a></li>
+								</ul>
+							</li>
 
 							<li class="slide <?php echo @$menu_financeiro ?>">
 								<a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);">
