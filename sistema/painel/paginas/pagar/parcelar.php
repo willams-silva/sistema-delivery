@@ -16,9 +16,15 @@ $nome = $_POST['nome-parcelar'];
 $dias_frequencia = $_POST['frequencia'];
 $qtd_parcelas = $_POST['qtd-parcelar'];
 
-$query = $pdo->query("SELECT * FROM $tabela where id = '$id'");
+if (($_SERVER['REQUEST_METHOD'] ?? '')!=='POST' || (int)$id_usuario<1 || !ctype_digit((string)$id) || (int)$id<1) { http_response_code(400); exit('Dados inválidos.'); }
+try {
+ $v=$pdo->prepare("SELECT recebimento FROM compras_recebimentos_financeiro WHERE pagar_id=? AND empresa=?"); $v->execute([(int)$id,(int)$id_empresa]);
+ if ($v->fetchColumn()) { http_response_code(409); exit('Conta vinculada a compra não pode ser parcelada.'); }
+ $query=$pdo->prepare("SELECT * FROM pagar WHERE id=? AND empresa=? AND pago='Não'"); $query->execute([(int)$id,(int)$id_empresa]);
+} catch(Throwable $e) { http_response_code(500); exit('Não foi possível verificar a conta.'); }
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 
+if (!$res) { http_response_code(404); exit('Conta indisponível.'); }
 $descricao = $res[0]['descricao'];
 $fornecedor = $res[0]['fornecedor'];
 $funcionario = $res[0]['funcionario'];
@@ -132,7 +138,7 @@ for($i=1; $i <= $qtd_parcelas; $i++){
 
 }
 
-$pdo->query("DELETE from $tabela where id = '$id'");
+$pdo->query("DELETE from $tabela where id = '$id' AND empresa = '$id_empresa'");
 
 echo 'Parcelado com Sucesso';
 
