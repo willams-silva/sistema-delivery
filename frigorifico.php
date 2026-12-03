@@ -1,6 +1,6 @@
 <?php
 @session_start();
-if (($_SESSION['url_site'] ?? '') !== 'atacadaodascarnes') { http_response_code(403); exit('Catálogo indisponível.'); }
+if (($_GET['loja'] ?? $_SESSION['url_site'] ?? '') !== 'atacadaodascarnes') { http_response_code(403); exit('Catálogo indisponível.'); }
 require_once 'cabecalho.php';
 if ($url_site !== 'atacadaodascarnes' || empty($id_empresa)) { exit('Loja indisponível.'); }
 if(empty($_SESSION['bc_meat_csrf'])) $_SESSION['bc_meat_csrf']=bin2hex(random_bytes(32));
