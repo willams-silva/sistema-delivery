@@ -99,7 +99,10 @@ $q=$pdo->prepare("SELECT * FROM producao_materias_primas WHERE empresa=? ORDER B
 #mp-list tr[hidden]{display:none!important}
 #mp-list.mp-cards td:last-child{border-top:1px solid #ded4ca;margin-top:8px}
 #mp-list td:last-child form{margin-top:6px}
-.mp-controls .active{background:#914a29;color:white;border-color:#914a29}
+#mp-cards,#mp-table{background:#fffaf5!important;color:#4e2d20!important;border:1px solid #cbb8a6!important;border-radius:8px;box-shadow:none!important}
+#mp-cards.active,#mp-table.active,#mp-cards.active:hover,#mp-table.active:hover{background:#914a29!important;color:#fff!important;border-color:#914a29!important}
+#mp-cards:not(.active):hover,#mp-table:not(.active):hover{background:#f1e4d7!important;color:#4e2d20!important}
+#mp-cards i,#mp-table i{color:inherit!important}
 </style>
 <div class="mp-controls d-flex flex-wrap align-items-center gap-2 mb-3">
 <span>Visualização:</span><button type="button" id="mp-cards" class="btn btn-outline-secondary active" aria-pressed="true"><i class="fa fa-th-large"></i> Cartões</button><button type="button" id="mp-table" class="btn btn-outline-secondary" aria-pressed="false"><i class="fa fa-list"></i> Tabela</button>
