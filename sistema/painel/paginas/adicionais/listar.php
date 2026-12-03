@@ -55,112 +55,39 @@ html body #listar #tabela_wrapper .dataTables_paginate .page-link,html body #lis
 html body #listar #tabela_wrapper .dataTables_paginate .page-item.active .page-link,html body #listar #tabela_wrapper .dataTables_paginate a.paginate_button.current,html body #listar #tabela_wrapper .dataTables_paginate .page-link:hover,html body #listar #tabela_wrapper .dataTables_paginate a.paginate_button:hover{background:#914a29!important;color:#fff!important;border-color:#914a29!important}
 html body #listar #tabela_wrapper .dataTables_paginate .page-item.disabled .page-link,html body #listar #tabela_wrapper .dataTables_paginate a.paginate_button.disabled{background:#f4eee8!important;color:#806e63!important;border-color:#e5d4c6!important;opacity:1!important;cursor:default!important;pointer-events:none}
 html body #listar #tabela_wrapper .dataTables_paginate li.page-item:before,html body #listar #tabela_wrapper .dataTables_paginate li.page-item:after{content:none!important}
+ #listar.bc-extra-cards #tabela tbody td:nth-child(5)::before{content:'Tipo: '} #listar.bc-extra-cards #tabela tbody td:nth-child(6)::before{content:'Categoria: '} 
 </style>
 <div id="bc-extra-list-view"><span>Visualização:</span><button type="button" data-view="cards" aria-pressed="true"><i class="fe fe-grid"></i> Cartões</button><button type="button" data-view="table" aria-pressed="false"><i class="fe fe-list"></i> Tabela</button></div>
 
 BCVIEW;
-if ($total_reg > 0) {
 
-	echo <<<HTML
-	<small>
-	<table class="table table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
-	<thead> 
-	<tr> 
-		<th align="center" width="5%" class="text-center">Selecionar</th>
-	<th>Nome</th>	
-	<th>Valor</th>		
-	<th>Ativo</th>		
-	<th>Ações</th>
-	</tr> 
-	</thead> 
-	<tbody>	
-HTML;
-
-	for ($i = 0; $i < $total_reg; $i++) {
-		foreach ($res[$i] as $key => $value) {
-		}
-		$id = $res[$i]['id'];
-		$nome = $res[$i]['nome'];
-		$valor = $res[$i]['valor'];
-		$valorF = number_format($valor, 2, ',', '.');
-		$ativo = $res[$i]['ativo'];
-
-		if ($ativo == 'Sim') {
-			$icone = 'fa-check-square';
-			$titulo_link = 'Desativar Item';
-			$acao = 'Não';
-			$classe_linha = '';
-		} else {
-			$icone = 'fa-square-o';
-			$titulo_link = 'Ativar Item';
-			$acao = 'Sim';
-			$classe_linha = '#c4c4c4';
-		}
-
-		echo <<<HTML
-<tr>
-	<td align="center">
-<div class="custom-checkbox custom-control">
-<input type="checkbox" class="custom-control-input" id="seletor-{$id}" onchange="selecionar('{$id}')">
-<label for="seletor-{$id}" class="custom-control-label mt-1 text-dark"></label>
-</div>
-</td>
-
-<td style="color:{$classe_linha}">{$nome}</td>
-<td style="color:{$classe_linha}">{$valorF}</td>
-<td style="color:{$classe_linha}">{$ativo}</td>
-<td>
-	<a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}','{$nome}','{$valor}')" title="Editar Dados"><i class="fa fa-edit"></i></a>
-
-	
-
-<big><a href="#" class="btn btn-danger-light btn-sm" onclick="excluir('{$id}')" title="Excluir"><i class="fa fa-trash-can text-danger"></i></a></big>
-
-
-			<a class="btn btn-success-light btn-sm" href="#" onclick="ativar('{$id}', '{$acao}')" title="{$titulo_link}"><i class="fa {$icone}"></i></a>
-
-
-</td>
-</tr>
-HTML;
-	}
-
-	echo <<<HTML
-	</tbody>
-	</table>
-	<small><div align="center" id="mensagem-excluir"></div></small>
-	</small>
-HTML;
-} else {
-	echo 'Não possui registros cadastrados!';
+$esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+$rows = [];
+foreach ($res as $item) { $item['origem']='geral'; $item['categoria_nome']='Cadastro geral'; $item['tipo']='adicional'; $rows[]=$item; }
+foreach ($extrasCat as $item) { $item['origem']='categoria'; $rows[]=$item; }
+usort($rows, static function($a,$b){return strcasecmp($a['nome'],$b['nome']) ?: strcasecmp($a['categoria_nome'],$b['categoria_nome']);});
+$cats = array_unique(array_column($rows,'categoria_nome'));
+echo '<div class="d-flex flex-wrap gap-2 mb-3"><select id="bc-extra-tipo" class="form-select" style="max-width:220px"><option value="">Todos os tipos</option><option>Adicional</option><option>Opcional</option><option>Proteína</option></select><select id="bc-extra-categoria" class="form-select" style="max-width:260px"><option value="">Todas as categorias</option>';
+foreach($cats as $cat) echo '<option>'.$esc($cat).'</option>';
+echo '</select></div>';
+if ($rows) {
+echo '<table class="table table-bordered" id="tabela"><thead><tr><th>Selecionar</th><th>Nome</th><th>Valor</th><th>Ativo</th><th>Tipo</th><th>Categoria</th><th>Ações</th></tr></thead><tbody>';
+foreach($rows as $item){
+$id=(int)$item['id']; $nome=$esc($item['nome']); $valor=$esc($item['valor']); $ativo=$esc($item['ativo']); $tipo=$esc(['adicional'=>'Adicional','opcional'=>'Opcional','proteina'=>'Proteína'][$item['tipo'] ?? 'adicional'] ?? 'Adicional'); $cat=$esc($item['categoria_nome']);
+echo '<tr><td>';
+if($item['origem']==='geral') echo '<input type="checkbox" id="seletor-'.$id.'" onchange="selecionar('.$id.')">';
+echo '</td><td>'.$nome.'</td><td>'.number_format((float)$item['valor'],2,',','.').'</td><td>'.$ativo.'</td><td>'.$tipo.'</td><td>'.$cat.'</td><td>';
+if($item['origem']==='geral'){
+$dados=$esc(json_encode([$id,$item['nome'],$item['valor']],JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_TAG|JSON_HEX_AMP));
+$acao=$item['ativo']==='Sim'?'Não':'Sim'; $icone=$item['ativo']==='Sim'?'fa-check-square':'fa-square-o';
+echo '<a href="#" class="btn btn-info-light btn-sm" data-dados="'.$dados.'" onclick="editar(...JSON.parse(this.dataset.dados));return false" title="Editar"><i class="fa fa-edit"></i></a>';
+echo '<a href="#" class="btn btn-danger-light btn-sm" onclick="excluir('.$id.');return false" title="Excluir"><i class="fa fa-trash-can"></i></a>';
+echo '<a href="#" class="btn btn-success-light btn-sm" data-acao="'.$acao.'" onclick="ativar('.$id.',this.dataset.acao);return false" title="Alterar status"><i class="fa '.$icone.'"></i></a>';
+}else{echo '<span class="text-muted">Gerenciar na categoria</span>';}
+echo '</td></tr>';
 }
-
-
-if (count($extrasCat)) {
-    $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
-    echo '<section class="mt-4"><h4>Adicionais vinculados às categorias</h4><p class="text-muted">Registros existentes no cardápio. Para editar, acesse o cadastro da categoria.</p>';
-    echo '<div class="d-flex flex-wrap gap-2 mb-3"><select id="bc-cat-extra-tipo" class="form-select" style="max-width:220px"><option value="">Todos os tipos</option><option value="adicional">Adicionais</option><option value="opcional">Opcionais</option><option value="proteina">Proteínas</option></select><select id="bc-cat-extra-categoria" class="form-select" style="max-width:260px"><option value="">Todas as categorias</option>';
-    $cats = [];
-    foreach ($extrasCat as $item) { $cats[(int)$item['categoria']] = $item['categoria_nome']; }
-    foreach ($cats as $cid => $cnome) { echo '<option value="'.$cid.'">'.$esc($cnome).'</option>'; }
-    echo '</select></div><div id="bc-cat-extra-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">';
-    foreach ($extrasCat as $item) {
-        $tipo = $item['tipo'] ?? 'adicional';
-        $tipoNome = ['adicional'=>'Adicional','opcional'=>'Opcional','proteina'=>'Proteína'][$tipo] ?? 'Adicional';
-        echo '<article class="card p-3 mb-0" data-tipo="'.$esc($tipo).'" data-categoria="'.(int)$item['categoria'].'"><strong>'.$esc($item['nome']).'</strong><span>'.$esc($item['categoria_nome']).' · '.$esc($tipoNome).'</span><span>R$ '.number_format((float)$item['valor'],2,',','.').'</span><span>Ativo: '.$esc($item['ativo']).'</span></article>';
-    }
-    echo '</div></section>';
-    echo <<<'BCFILTER'
-<script>
-(function(){
-var t=document.getElementById('bc-cat-extra-tipo'),c=document.getElementById('bc-cat-extra-categoria'),g=document.getElementById('bc-cat-extra-grid');
-if(!t||!c||!g)return;
-function filter(){g.querySelectorAll('article').forEach(function(el){el.style.display=(!t.value||el.dataset.tipo===t.value)&&(!c.value||el.dataset.categoria===c.value)?'':'none';});}
-t.addEventListener('change',filter);c.addEventListener('change',filter);
-})();
-</script>
-BCFILTER;
-}
+echo '</tbody></table><div id="mensagem-excluir"></div>';
+}else{echo 'Não possui registros cadastrados!';}
 
 
 ?>
@@ -185,9 +112,40 @@ BCFILTER;
 		$('#tabela').DataTable({
 			"ordering": false,
             "responsive": false,
-			"stateSave": true
+			"stateSave": false
 		});
-		$('#tabela_filter label input').focus();
+		var dt=$('#tabela').DataTable();
+        $('#bc-extra-tipo,#bc-extra-categoria').on('change',function(){
+          var exact=function(v){return v?'^'+$.fn.dataTable.util.escapeRegex(v)+'
+	});
+</script>
+
+
+<script type="text/javascript">
+	function editar(id, nome, valor) {
+		$('#id').val(id);
+		$('#nome').val(nome);
+		$('#valor').val(valor);
+
+
+
+		$('#titulo_inserir').text('Editar Registro');
+		$('#modalForm').modal('show');
+
+	}
+
+
+	function limparCampos() {
+		$('#id').val('');
+		$('#nome').val('');
+		$('#valor').val('');
+	}
+</script>
+
+:'';};
+          dt.column(4).search(exact($('#bc-extra-tipo').val()),true,false);
+          dt.column(5).search(exact($('#bc-extra-categoria').val()),true,false).draw();
+        });
 	});
 </script>
 
