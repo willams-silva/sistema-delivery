@@ -4,6 +4,13 @@ $id_empresa = $_SESSION['empresa'];
 require_once("../../../conexao.php");
 require_once("../../buscar_config.php");
 $tabela = 'produtos';
+$bc_weight_map = [];
+if (in_array(strtolower(trim((string)($url_site ?? $config['url_site'] ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true)) {
+    $st = $pdo->prepare("SELECT produto,peso_minimo,incremento,tolerancia_percentual FROM frigorifico_produtos_config WHERE empresa = ? AND ativo = 1");
+    $st->execute([$id_empresa]);
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) $bc_weight_map[(int)$row['produto']] = $row;
+}
+$bc_weight_json = json_encode((object)$bc_weight_map, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
 
 $categoria = @$_POST['p1'];
 
@@ -211,6 +218,7 @@ HTML;
 
 
 <script type="text/javascript">
+	window.bcWeightMap = <?= $bc_weight_json ?>;
 	function editar(id, nome, descricao, categoria, valor_compra, valor_venda, foto, nivel_estoque, tem_estoque, combo, promocao, preparado, delivery, val_promocional, unidade, codigo) {
 
 		
@@ -229,6 +237,7 @@ HTML;
 		$('#delivery').val(delivery).change();
 		$('#val_promocional').val(val_promocional);
 		$('#unidade').val(unidade).change();
+		if (window.bcLoadWeight) window.bcLoadWeight(id);
 		$('#codigo').val(codigo);
 
 		gerarCodigo();
@@ -254,6 +263,7 @@ HTML;
 		$('#preparado').val('Sim').change();
 		$('#delivery').val('Sim').change();
 		$('#unidade').val('0').change();
+		if (window.bcLoadWeight) window.bcLoadWeight('');
 		$('#target').attr('src', 'images/produtos/sem-foto.jpg');
 		$('#id_it_var').val('');
 		$('#codigo').val('');
