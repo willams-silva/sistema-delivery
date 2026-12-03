@@ -10,6 +10,14 @@ if($id_empresa == ""){
   exit();
 }
 require_once("../../sistema/painel/buscar_config.php");
+ 
+// Atacadao: prevent legacy public checkout from charging estimated weights.
+if (in_array(strtolower(trim((string)($url_site ?? $config['url_site'] ?? ''), '/')), ['atacadaodascarnes','atacadao-das-carnes'], true)
+    && empty($_SESSION['pedido_balcao']) && empty($_SESSION['id_mesa']) && empty($_SESSION['nome_mesa'])) {
+    http_response_code(409);
+    exit('Checkout por peso em implantação. Nenhum pagamento deve ser realizado antes da confirmação da pesagem.');
+}
+
 
 
 $id_usuario = @$_SESSION['id'];
