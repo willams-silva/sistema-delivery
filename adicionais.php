@@ -310,7 +310,7 @@ body.selecao-cardapio { background:#fffaf5 !important; color:#503827; }
         <div class="container-fluid">
             <div class="navbar-brand">
 
-                <a href="categoria-<?php echo $url_cat ?>"><big><i class="bi bi-arrow-left"></i></big></a>
+                <a href="categoria-<?php echo $url_cat ?>?loja=<?php echo rawurlencode($url_site); ?>"><big><i class="bi bi-arrow-left"></i></big></a>
 
                 <span style="margin-left: 15px; font-size:14px"><?php echo $nome ?> - <?php echo $nome_mesa ?></span>
             </div>
@@ -850,7 +850,7 @@ if (@$id_mesa == "" and $pedido_balcao == "") {
 
             success: function(mensagem) {
                 if (mensagem.trim() == "Inserido com Sucesso") {
-                    window.location = 'carrinho';
+                    window.location = 'carrinho?loja=<?php echo rawurlencode($url_site); ?>';
                 } else {
                     alert(mensagem)
                 }
