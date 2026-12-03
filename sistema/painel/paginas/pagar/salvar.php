@@ -31,6 +31,12 @@ if ($id !== '') {
     $verificaEmpresa = $pdo->prepare("SELECT id FROM ${tabela} WHERE id = :id AND empresa = :empresa LIMIT 1");
     $verificaEmpresa->execute([':id'=>(int)$id, ':empresa'=>(int)$id_empresa]);
     if (!$verificaEmpresa->fetchColumn()) { http_response_code(403); exit('Lançamento não pertence à empresa.'); }
+    try {
+$vinculoCompra=$pdo->prepare("SELECT recebimento FROM compras_recebimentos_financeiro WHERE pagar_id=? AND empresa=? LIMIT 1");
+$vinculoCompra->execute([(int)$id,(int)$id_empresa]);
+if ($vinculoCompra->fetchColumn()) { http_response_code(409); exit('Conta vinculada a recebimento de compra. Utilize o fluxo de compras para correções.'); }
+    } catch (Throwable $e) { http_response_code(500); exit('Não foi possível verificar o vínculo da conta.'); }
+
 }
 
 
