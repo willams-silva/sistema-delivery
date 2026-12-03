@@ -2,13 +2,26 @@
 if (($_SESSION['nivel'] ?? '') !== 'Administrador' && ($compras ?? 'ocultar') === 'ocultar') { echo 'Acesso não permitido.'; return; }
 $empresaCompras = (int)($_SESSION['empresa_admin'] ?? 0);
 if (!$empresaCompras || $empresaCompras !== (int)($_SESSION['empresa'] ?? 0)) { echo 'Selecione novamente o estabelecimento.'; return; }
+// Permissões adicionais não substituem a permissão de entrada no módulo Compras.
+$adminSolic = ($_SESSION['nivel'] ?? '') === 'Administrador';
+$permissoesSolic = [];
+if (!$adminSolic) {
+ try {
+  $q = $pdo->prepare("SELECT DISTINCT a.chave FROM usuarios_permissoes up JOIN acessos a ON a.id=up.permissao WHERE up.usuario=? AND a.empresa=? AND a.chave IN ('compras_solic_criar','compras_solic_aprovar','compras_solic_cancelar')");
+  $q->execute([(int)($_SESSION['id'] ?? 0),$empresaCompras]);
+  $permissoesSolic = $q->fetchAll(PDO::FETCH_COLUMN);
+ } catch (Throwable $e) { echo 'Não foi possível verificar as permissões.'; return; }
+}
+$podeCriar = $adminSolic || in_array('compras_solic_criar',$permissoesSolic,true);
+$podeAprovar = $adminSolic || in_array('compras_solic_aprovar',$permissoesSolic,true);
+$podeCancelar = $adminSolic || in_array('compras_solic_cancelar',$permissoesSolic,true);
 $prioridades = ['Baixa','Normal','Alta','Urgente'];
 if (empty($_SESSION['csrf_compras_solic'])) $_SESSION['csrf_compras_solic'] = bin2hex(random_bytes(32));
 $mensagem = '';
 $erro = false;
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['nova_solicitacao'])) {
  try {
-  if (!hash_equals($_SESSION['csrf_compras_solic'], (string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Sessão expirada.');
+  if (!$podeCriar || !hash_equals($_SESSION['csrf_compras_solic'], (string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Sessão expirada.');
   $usuario = (int)($_SESSION['id'] ?? 0);
   $prioridade = $_POST['prioridade'] ?? '';
   $obs = trim((string)($_POST['observacao'] ?? ''));
@@ -42,13 +55,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['nova_solicita
   $mensagem='Não foi possível cadastrar. Confira produtos, unidades e quantidades.';
  }
 }
-$podeDecidir = ($_SESSION['nivel'] ?? '') === 'Administrador';
+$podeDecidir = $podeAprovar || $podeCancelar;
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['decidir_solicitacao']) && !isset($_POST['nova_solicitacao'])) {
  try {
   if (!$podeDecidir || !hash_equals($_SESSION['csrf_compras_solic'], (string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
   $usuario = (int)($_SESSION['id'] ?? 0);
   $solId = filter_var($_POST['solicitacao_id'] ?? null,FILTER_VALIDATE_INT);
   $decisao = $_POST['decisao'] ?? '';
+  if ($decisao==='Cancelada' ? !$podeCancelar : !$podeAprovar) throw new RuntimeException('Acesso inválido.');
   $motivo = trim((string)($_POST['motivo'] ?? ''));
   if (!$usuario || !$solId || $solId<1 || !in_array($decisao,['Aprovada','Rejeitada','Cancelada'],true) || strlen($motivo)>1000 || ($decisao!=='Aprovada' && $motivo==='')) throw new RuntimeException('Dados inválidos.');
   $q = $pdo->prepare("UPDATE compras_solicitacoes SET status=?, decidido_por=?, decidido_em=NOW(), motivo_decisao=? WHERE id=? AND empresa=? AND status='Pendente'");
@@ -104,6 +118,7 @@ $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UT
 ?>
 <div class="card mt-3"><div class="card-body"><h2 class="h4"><i class="fa-solid fa-clipboard-list me-2"></i>Solicitações de Compra</h2><p class="mb-0">Acompanhe as solicitações do estabelecimento.</p></div></div>
 <?php if ($mensagem) { ?><div class="alert alert-<?= $erro?'danger':'success' ?>"><?= $esc($mensagem) ?></div><?php } ?>
+<?php if ($podeCriar) { ?>
 <div class="card mb-3"><div class="card-body">
 <button type="button" class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#novaSolicCompra"><i class="fa-solid fa-plus me-2"></i>Nova Solicitação</button>
 <div class="collapse mt-3" id="novaSolicCompra">
@@ -124,6 +139,7 @@ $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UT
 <script>
 (function(){const lista=document.getElementById('itensSolicCompra'), modelo=document.getElementById('modeloSolicCompra');const adicionar=()=>{if(lista.children.length<100)lista.appendChild(modelo.content.cloneNode(true));};document.getElementById('addItemSolicCompra').addEventListener('click',adicionar);adicionar();})();
 </script>
+<?php } ?>
 <div class="row g-3 mb-3">
 <?php foreach ($totais as $estado=>$total) { ?>
 <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div><?= $esc($estado) ?></div><strong class="fs-3"><?= $total ?></strong></div></div></div>
@@ -151,7 +167,7 @@ $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UT
 <form class="mt-3" method="post" action="index.php?pagina=compras_solicitacoes" onsubmit="return confirm('Confirma a decisão?')">
 <input type="hidden" name="decidir_solicitacao" value="1"><input type="hidden" name="solicitacao_id" value="<?= (int)$s['id'] ?>"><input type="hidden" name="csrf" value="<?= $esc($_SESSION['csrf_compras_solic']) ?>">
 <label>Motivo (obrigatório para rejeitar ou cancelar)</label><textarea name="motivo" maxlength="1000" class="form-control mb-2"></textarea>
-<div class="d-flex flex-wrap gap-2"><button class="btn btn-success" name="decisao" value="Aprovada"><i class="fa-solid fa-check me-1"></i>Aprovar</button><button class="btn btn-danger" name="decisao" value="Rejeitada"><i class="fa-solid fa-xmark me-1"></i>Rejeitar</button><button class="btn btn-outline-secondary" name="decisao" value="Cancelada">Cancelar solicitação</button></div>
+<div class="d-flex flex-wrap gap-2"><?php if ($podeAprovar) { ?><button class="btn btn-success" name="decisao" value="Aprovada"><i class="fa-solid fa-check me-1"></i>Aprovar</button><button class="btn btn-danger" name="decisao" value="Rejeitada"><i class="fa-solid fa-xmark me-1"></i>Rejeitar</button><?php } ?><?php if ($podeCancelar) { ?><button class="btn btn-outline-secondary" name="decisao" value="Cancelada">Cancelar solicitação</button><?php } ?></div>
 </form><?php } ?>
 </div></div></td></tr>
 <?php } if (!$solicitacoes) { ?><tr><td colspan="6" class="text-center">Nenhuma solicitação cadastrada.</td></tr><?php } ?>
