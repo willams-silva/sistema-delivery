@@ -7,7 +7,7 @@ $adminSolic = ($_SESSION['nivel'] ?? '') === 'Administrador';
 $permissoesSolic = [];
 if (!$adminSolic) {
  try {
-  $q = $pdo->prepare("SELECT DISTINCT a.chave FROM usuarios_permissoes up JOIN acessos a ON a.id=up.permissao JOIN usuarios u ON u.id=up.usuario WHERE up.usuario=? AND u.empresa=? AND a.chave IN ('compras_solic_criar','compras_solic_aprovar','compras_solic_cancelar')");
+  $q = $pdo->prepare("SELECT DISTINCT a.chave FROM usuarios_permissoes up JOIN acessos a ON a.id=up.permissao JOIN usuarios u ON u.id=up.usuario WHERE up.usuario=? AND u.empresa=? AND a.chave IN ('compras_solic_criar','compras_solic_aprovar','compras_solic_cancelar','compras_cot_criar')");
   $q->execute([(int)($_SESSION['id'] ?? 0),$empresaCompras]);
   $permissoesSolic = $q->fetchAll(PDO::FETCH_COLUMN);
  } catch (Throwable $e) { echo 'Não foi possível verificar as permissões.'; return; }
@@ -15,6 +15,7 @@ if (!$adminSolic) {
 $podeCriar = $adminSolic || in_array('compras_solic_criar',$permissoesSolic,true);
 $podeAprovar = $adminSolic || in_array('compras_solic_aprovar',$permissoesSolic,true);
 $podeCancelar = $adminSolic || in_array('compras_solic_cancelar',$permissoesSolic,true);
+$podeGerarCot = $adminSolic || in_array('compras_cot_criar',$permissoesSolic,true);
 $prioridades = ['Baixa','Normal','Alta','Urgente'];
 if (empty($_SESSION['csrf_compras_solic'])) $_SESSION['csrf_compras_solic'] = bin2hex(random_bytes(32));
 $mensagem = '';
@@ -77,7 +78,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['decidir_solic
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['gerar_cotacao']) && !isset($_POST['nova_solicitacao']) && !isset($_POST['decidir_solicitacao'])) {
  try {
-  if (!$adminSolic || !hash_equals($_SESSION['csrf_compras_solic'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
+  if (!$podeGerarCot || !hash_equals($_SESSION['csrf_compras_solic'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
   $usuario=(int)($_SESSION['id'] ?? 0);
   $solId=filter_var($_POST['solicitacao_id'] ?? null,FILTER_VALIDATE_INT);
   if (!$usuario || !$solId || $solId<1) throw new RuntimeException('Dados inválidos.');
@@ -199,7 +200,7 @@ $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UT
 <div class="mt-3">
 <?php if (isset($cotacoesPorSolic[$s['id']])) { ?>
 <a class="btn btn-outline-primary" href="index.php?pagina=compras_cotacoes"><i class="fa-solid fa-file-invoice-dollar me-1"></i>Consultar cotação #<?= (int)$cotacoesPorSolic[$s['id']] ?></a>
-<?php } elseif ($adminSolic) { ?>
+<?php } elseif ($podeGerarCot) { ?>
 <form method="post" action="index.php?pagina=compras_solicitacoes" onsubmit="return confirm('Gerar cotação para esta solicitação?')">
 <input type="hidden" name="gerar_cotacao" value="1"><input type="hidden" name="solicitacao_id" value="<?= (int)$s['id'] ?>"><input type="hidden" name="csrf" value="<?= $esc($_SESSION['csrf_compras_solic']) ?>">
 <button class="btn btn-primary"><i class="fa-solid fa-file-invoice-dollar me-1"></i>Gerar Cotação</button></form>
