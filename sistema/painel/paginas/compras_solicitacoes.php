@@ -1,5 +1,5 @@
 <?php
-if (($compras ?? 'ocultar') === 'ocultar') { echo 'Acesso não permitido.'; return; }
+if (($_SESSION['nivel'] ?? '') !== 'Administrador' && ($compras ?? 'ocultar') === 'ocultar') { echo 'Acesso não permitido.'; return; }
 $empresaCompras = (int)($_SESSION['empresa_admin'] ?? 0);
 if (!$empresaCompras || $empresaCompras !== (int)($_SESSION['empresa'] ?? 0)) { echo 'Selecione novamente o estabelecimento.'; return; }
 $prioridades = ['Baixa','Normal','Alta','Urgente'];
