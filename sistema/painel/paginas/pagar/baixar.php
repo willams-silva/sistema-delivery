@@ -67,6 +67,9 @@ $res = $consultaConta->fetchAll(PDO::FETCH_ASSOC);
 if (!$res) { throw new RuntimeException('Conta não encontrada neste estabelecimento.'); }
 if (($res[0]['pago'] ?? '') === 'Sim') { throw new RuntimeException('Esta conta já foi baixada.'); }
 
+$vinculo=$pdo->prepare("SELECT valor FROM compras_recebimentos_financeiro WHERE pagar_id=? AND empresa=?");
+$vinculo->execute([(int)$id,(int)$id_empresa]); $valorVinculado=$vinculo->fetchColumn();
+if ($valorVinculado!==false && (!is_numeric($valor) || round((float)$valor,2)!==round((float)$valorVinculado,2) || round((float)$res[0]['valor'],2)!==round((float)$valorVinculado,2) || (int)$res[0]['frequencia']!==0)) throw new RuntimeException('Conta de compra exige baixa integral do principal e sem recorrência.');
 $auditoriaAntes = array_intersect_key($res[0], array_flip(['descricao','valor','vencimento','data_pgto','forma_pgto','pago','subtotal','frequencia']));
 $descricao = $res[0]['descricao'];
 $fornecedor = $res[0]['fornecedor'];
