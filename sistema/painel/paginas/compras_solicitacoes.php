@@ -75,6 +75,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['decidir_solic
   $mensagem='Não foi possível registrar a decisão. Confira o status e o motivo.';
  }
 }
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['gerar_cotacao']) && !isset($_POST['nova_solicitacao']) && !isset($_POST['decidir_solicitacao'])) {
+ try {
+  if (!$adminSolic || !hash_equals($_SESSION['csrf_compras_solic'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
+  $usuario=(int)($_SESSION['id'] ?? 0);
+  $solId=filter_var($_POST['solicitacao_id'] ?? null,FILTER_VALIDATE_INT);
+  if (!$usuario || !$solId || $solId<1) throw new RuntimeException('Dados inválidos.');
+  $pdo->beginTransaction();
+  $q=$pdo->prepare("SELECT id FROM compras_solicitacoes WHERE id=? AND empresa=? AND status='Aprovada' FOR UPDATE");
+  $q->execute([$solId,$empresaCompras]);
+  if (!$q->fetchColumn()) throw new RuntimeException('Solicitação indisponível.');
+  $q=$pdo->prepare("SELECT id FROM compras_cotacoes WHERE solicitacao=? AND empresa=?");
+  $q->execute([$solId,$empresaCompras]);
+  if ($q->fetchColumn()) throw new RuntimeException('Cotação existente.');
+  $q=$pdo->prepare("INSERT INTO compras_cotacoes (empresa,solicitacao,criado_por) VALUES (?,?,?)");
+  $q->execute([$empresaCompras,$solId,$usuario]);
+  $pdo->commit();
+  $_SESSION['csrf_compras_solic']=bin2hex(random_bytes(32));
+  $mensagem='Cotação gerada com sucesso. Acesse Cotações de Fornecedores.';
+ } catch (Throwable $e) {
+  if ($pdo->inTransaction()) $pdo->rollBack();
+  $erro=true;
+  $mensagem='Não foi possível gerar a cotação. Verifique se já existe uma cotação e se a migração foi executada.';
+ }
+}
 $estados = ['Pendente','Aprovada','Rejeitada','Cancelada'];
 $totais = array_fill_keys($estados,0);
 try {
@@ -114,6 +138,14 @@ try {
   foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $item) $itensPorSolic[$item['solicitacao']][]=$item;
  }
 } catch (Throwable $e) { echo 'Não foi possível consultar as solicitações.'; return; }
+$cotacoesPorSolic=[]; $cotacoesDisponiveis=true;
+try {
+ if ($solicitacoes) {
+  $q=$pdo->prepare("SELECT id,solicitacao FROM compras_cotacoes WHERE empresa=? AND solicitacao IN ($marcas)");
+  $q->execute(array_merge([$empresaCompras],$idsSolic));
+  foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $cot) $cotacoesPorSolic[$cot['solicitacao']]=$cot['id'];
+ }
+} catch (Throwable $e) { $cotacoesDisponiveis=false; }
 $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
 ?>
 <div class="card mt-3"><div class="card-body"><h2 class="h4"><i class="fa-solid fa-clipboard-list me-2"></i>Solicitações de Compra</h2><p class="mb-0">Acompanhe as solicitações do estabelecimento.</p></div></div>
@@ -163,6 +195,15 @@ $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UT
 <?php if (empty($itensPorSolic[$s['id']])) { ?><tr><td colspan="3">Nenhum item encontrado.</td></tr><?php } ?>
 </tbody></table></div>
 <?php if ($s['decidido_em']) { ?><div class="mt-3"><strong>Decisão:</strong> <?= $esc($s['status']) ?> | <?= $esc($s['decidido_em']) ?> | Usuário #<?= (int)$s['decidido_por'] ?><p><?= $esc($s['motivo_decisao']) ?></p></div><?php } ?>
+<?php if ($s['status']==='Aprovada' && $cotacoesDisponiveis) { ?>
+<div class="mt-3">
+<?php if (isset($cotacoesPorSolic[$s['id']])) { ?>
+<a class="btn btn-outline-primary" href="index.php?pagina=compras_cotacoes"><i class="fa-solid fa-file-invoice-dollar me-1"></i>Consultar cotação #<?= (int)$cotacoesPorSolic[$s['id']] ?></a>
+<?php } elseif ($adminSolic) { ?>
+<form method="post" action="index.php?pagina=compras_solicitacoes" onsubmit="return confirm('Gerar cotação para esta solicitação?')">
+<input type="hidden" name="gerar_cotacao" value="1"><input type="hidden" name="solicitacao_id" value="<?= (int)$s['id'] ?>"><input type="hidden" name="csrf" value="<?= $esc($_SESSION['csrf_compras_solic']) ?>">
+<button class="btn btn-primary"><i class="fa-solid fa-file-invoice-dollar me-1"></i>Gerar Cotação</button></form>
+<?php } ?></div><?php } ?>
 <?php if ($podeDecidir && $s['status']==='Pendente') { ?>
 <form class="mt-3" method="post" action="index.php?pagina=compras_solicitacoes" onsubmit="return confirm('Confirma a decisão?')">
 <input type="hidden" name="decidir_solicitacao" value="1"><input type="hidden" name="solicitacao_id" value="<?= (int)$s['id'] ?>"><input type="hidden" name="csrf" value="<?= $esc($_SESSION['csrf_compras_solic']) ?>">
