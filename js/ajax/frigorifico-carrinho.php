@@ -40,15 +40,20 @@ $kg=(bool)array_intersect($units,['kg','quilo','quilos','quilograma','quilograma
 $un=(bool)array_intersect($units,['un','und','unidade','unidades','un.']);
 if ($kg===$un) bc_meat_reply(422,'Unidade inválida.');
 $grams=(int)round((float)$q*1000);
-if ($grams<($kg?500:1000) || $grams%($kg?500:1000)!==0) bc_meat_reply(422,'Quantidade fora do incremento permitido.');
+$min=$kg?500:1000;$step=$min;
+if($kg){$st=$pdo->prepare("SELECT peso_minimo,incremento FROM frigorifico_produtos_config WHERE empresa=? AND produto=? AND ativo=1");$st->execute([$company,$id]);if($cfg=$st->fetch(PDO::FETCH_ASSOC)){$min=max(1,(int)round($cfg['peso_minimo']*1000));$step=max(1,(int)round($cfg['incremento']*1000));}}
+$packs=$kg?filter_var($editKey===null?($_POST['porcoes']??1):($cart[$editKey]['porcoes']??1),FILTER_VALIDATE_INT):1;
+if(!$packs || $packs<1 || $packs>999 || $grams>999000 || $grams<$min*$packs || ($grams-$min*$packs)%($step*$packs)!==0) bc_meat_reply(422,'Quantidade fora do incremento permitido.');
 $cut=$editKey===null?(string)($_POST['corte'] ?? 'Corte original'):($cart[$editKey]['corte'] ?: 'Corte original');$prep=$editKey===null?(string)($_POST['preparo'] ?? 'Sem alteração'):($cart[$editKey]['preparo'] ?: 'Sem alteração');
-if (!in_array($cut,['Corte original','Bifes','Cubos','Tiras'],true) || !in_array($prep,['Sem alteração','Retirar excesso de gordura'],true)) bc_meat_reply(422,'Preferência inválida.');
+$allowed=['corte'=>['Corte original'],'preparo'=>['Sem alteração']];
+if($kg){$st=$pdo->prepare("SELECT tipo,nome FROM frigorifico_produtos_opcoes WHERE empresa=? AND produto=? AND ativo=1");$st->execute([$company,$id]);foreach($st->fetchAll(PDO::FETCH_ASSOC) as $o)$allowed[$o['tipo']][]=$o['nome'];}
+if (!in_array($cut,$allowed['corte'],true) || !in_array($prep,$allowed['preparo'],true)) bc_meat_reply(422,'Preferência inválida. Remova e adicione novamente o item se necessário.');
 $obs=$editKey===null?trim((string)($_POST['obs'] ?? '')):(string)$cart[$editKey]['obs'];if(mb_strlen($obs)>255) bc_meat_reply(422,'Observação muito longa.');
 $already=0;foreach($cart as $k=>$item){if($k!==$editKey && (int)$item['produto']===$id)$already+=$item['mil'];}
 if($p['tem_estoque']==='Sim' && $already+$grams>(int)round((float)$p['estoque']*1000))bc_meat_reply(422,'Estoque insuficiente.');
 $price=(float)$p['valor_venda'];if($p['promocao']==='Sim' && (float)$p['val_promocional']>0 && (float)$p['val_promocional']<$price)$price=(float)$p['val_promocional'];
 if($price<=0)bc_meat_reply(422,'Preço inválido.');
-$newItem=['produto'=>$id,'nome'=>$p['nome'],'mil'=>$grams,'unidade'=>$kg?'KG':'UN','centavos'=>(int)round(round($price*100)*$grams/1000),'corte'=>$kg?$cut:'','preparo'=>$kg?$prep:'','obs'=>$obs];
+$newItem=['produto'=>$id,'nome'=>$p['nome'],'mil'=>$grams,'porcoes'=>$packs,'min'=>$min*$packs/1000,'step'=>$step*$packs/1000,'unidade'=>$kg?'KG':'UN','centavos'=>(int)round(round($price*100)*$grams/1000),'corte'=>$kg?$cut:'','preparo'=>$kg?$prep:'','obs'=>$obs];
 if($editKey!==null){$cart[$editKey]=$newItem;bc_meat_reply(200,'Quantidade atualizada.');}
 $cart[]=$newItem;
 bc_meat_reply(200,'Item incluído no carrinho de teste.');
