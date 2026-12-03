@@ -8,6 +8,11 @@ require_once("../../buscar_config.php");
 $query = $pdo->query("SELECT * FROM $tabela where empresa = '$id_empresa' order by id desc");
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $total_reg = @count($res);
+if ((int)$id_empresa <= 0) { echo 'Sessão inválida.'; exit; }
+$stmtCat = $pdo->prepare("SELECT a.*, c.nome AS categoria_nome FROM adicionais_cat a INNER JOIN categorias c ON c.id = a.categoria AND c.empresa = a.empresa WHERE a.empresa = ? ORDER BY c.nome, a.nome");
+$stmtCat->execute([(int)$id_empresa]);
+$extrasCat = $stmtCat->fetchAll(PDO::FETCH_ASSOC);
+
 echo <<<'BCVIEW'
 <style>
 html body #listar #tabela tbody td:last-child a.btn{display:inline-flex!important;align-items:center;justify-content:center;width:38px;height:38px;padding:0!important;margin:3px;border:1px solid currentColor!important;border-radius:9px!important;color:var(--bc-action,#795038)!important;background:var(--bc-bg,#fff0df)!important;transition:background .18s,color .18s,transform .18s}
@@ -128,6 +133,33 @@ HTML;
 HTML;
 } else {
 	echo 'Não possui registros cadastrados!';
+}
+
+
+if (count($extrasCat)) {
+    $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+    echo '<section class="mt-4"><h4>Adicionais vinculados às categorias</h4><p class="text-muted">Registros existentes no cardápio. Para editar, acesse o cadastro da categoria.</p>';
+    echo '<div class="d-flex flex-wrap gap-2 mb-3"><select id="bc-cat-extra-tipo" class="form-select" style="max-width:220px"><option value="">Todos os tipos</option><option value="adicional">Adicionais</option><option value="opcional">Opcionais</option><option value="proteina">Proteínas</option></select><select id="bc-cat-extra-categoria" class="form-select" style="max-width:260px"><option value="">Todas as categorias</option>';
+    $cats = [];
+    foreach ($extrasCat as $item) { $cats[(int)$item['categoria']] = $item['categoria_nome']; }
+    foreach ($cats as $cid => $cnome) { echo '<option value="'.$cid.'">'.$esc($cnome).'</option>'; }
+    echo '</select></div><div id="bc-cat-extra-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">';
+    foreach ($extrasCat as $item) {
+        $tipo = $item['tipo'] ?? 'adicional';
+        $tipoNome = ['adicional'=>'Adicional','opcional'=>'Opcional','proteina'=>'Proteína'][$tipo] ?? 'Adicional';
+        echo '<article class="card p-3 mb-0" data-tipo="'.$esc($tipo).'" data-categoria="'.(int)$item['categoria'].'"><strong>'.$esc($item['nome']).'</strong><span>'.$esc($item['categoria_nome']).' · '.$esc($tipoNome).'</span><span>R$ '.number_format((float)$item['valor'],2,',','.').'</span><span>Ativo: '.$esc($item['ativo']).'</span></article>';
+    }
+    echo '</div></section>';
+    echo <<<'BCFILTER'
+<script>
+(function(){
+var t=document.getElementById('bc-cat-extra-tipo'),c=document.getElementById('bc-cat-extra-categoria'),g=document.getElementById('bc-cat-extra-grid');
+if(!t||!c||!g)return;
+function filter(){g.querySelectorAll('article').forEach(function(el){el.style.display=(!t.value||el.dataset.tipo===t.value)&&(!c.value||el.dataset.categoria===c.value)?'':'none';});}
+t.addEventListener('change',filter);c.addEventListener('change',filter);
+})();
+</script>
+BCFILTER;
 }
 
 
