@@ -29,7 +29,17 @@ if($mesa != ""){
 
 $ids = substr($ids, 0, -1);
 $separar = explode("-", $ids);
-$total_ids = @count($separar);
+$total_ids = count($separar);
+$id_empresa = (int)$id_empresa;
+if ($total_ids < 1 || $total_ids > 100) exit('Sabores inválidos');
+foreach ($separar as $saborId) {
+    if (!ctype_digit((string)$saborId) || (int)$saborId <= 0) exit('Sabor inválido');
+}
+$validarSabor = $pdo->prepare("SELECT id FROM produtos WHERE id=? AND empresa=?");
+foreach ($separar as $saborId) {
+    $validarSabor->execute([(int)$saborId,$id_empresa]);
+    if (!$validarSabor->fetchColumn()) exit('Sabor indisponível nesta loja');
+}
 
 $quantidade_sabores = $total_ids;
 
@@ -158,13 +168,16 @@ $valor_borda = $res[0]['valor'];
 $valor_produto_final += $valor_borda;
 
 
+try {
+$pdo->beginTransaction();
 $id_edicao = 0;
 if (@$_SESSION['id_edicao'] != "") {
 	$id_edicao = $_SESSION['id_edicao'];
 
 	//adicionar o total item na tabela de vendas
-	$query = $pdo->query("SELECT * FROM vendas where id = '$id_edicao'");
+	$query = $pdo->query("SELECT * FROM vendas where id = '$id_edicao' AND empresa = '$id_empresa' FOR UPDATE");
 	$res = $query->fetchAll(PDO::FETCH_ASSOC);
+	if (!$res) throw new RuntimeException('Venda inválida nesta loja.');
 	$valor_venda = @$res[0]['valor'];
 
 	$total_pago = @$res[0]['total_pago'];
@@ -179,14 +192,17 @@ if (@$_SESSION['id_edicao'] != "") {
 	}
 
 	
-	$pdo->query("UPDATE vendas SET valor = '$total_venda', total_pago = '$total_pago', troco = '$troco' where id = '$id_edicao'");
+	$pdo->query("UPDATE vendas SET valor = '$total_venda', total_pago = '$total_pago', troco = '$troco' where id = '$id_edicao' AND empresa = '$id_empresa'");
 }
 
 $query = $pdo->prepare("INSERT INTO carrinho SET sessao = '$sessao', cliente = '0', produto = '$primeiro_id_produto', quantidade = '1', total_item = '$valor_produto_final', obs = :obs, pedido = '$id_edicao', id_sabor = '0', data = curDate(), variacao = '$id_variacao', mesa = '$mesa', nome_cliente = '', sabores = '$quantidade_sabores', nome_produto = '$nome_produto', borda = '$borda', categoria = '$categoria', status = '$status', hora = curTime(), empresa = '$id_empresa' ");
 $query->bindValue(":obs", "$obs");
 $query->execute();
 $id_carrinho = $pdo->lastInsertId();
-echo 'Inserido com Sucesso';
+$gravarSabor = $pdo->prepare("INSERT INTO producao_venda_sabores (empresa,carrinho,posicao,produto) VALUES (?,?,?,?)");
+foreach ($separar as $posicao => $saborId) {
+    $gravarSabor->execute([$id_empresa,$id_carrinho,$posicao+1,(int)$saborId]);
+}
 
 
 //limpar os ingredientes e adicionais
@@ -197,5 +213,11 @@ if ($eh_tapiocas_com_adicionais_por_sabor) {
 } else {
     $stmt_temp = $pdo->prepare("UPDATE temp SET carrinho = ? WHERE sessao = ? AND carrinho = '0' AND empresa = ?");
     $stmt_temp->execute([$id_carrinho, $sessao, $id_empresa]);
-} 
-
+}
+$pdo->commit();
+echo 'Inserido com Sucesso';
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    error_log('Falha ao gravar composição do carrinho: '.$e->getMessage());
+    echo 'Não foi possível adicionar o item. Tente novamente.';
+}
