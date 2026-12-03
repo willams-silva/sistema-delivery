@@ -3,13 +3,14 @@
 if (($_SESSION['url_site'] ?? '') !== 'atacadaodascarnes') { http_response_code(403); exit('Catálogo indisponível.'); }
 require_once 'cabecalho.php';
 if ($url_site !== 'atacadaodascarnes' || empty($id_empresa)) { exit('Loja indisponível.'); }
+if(empty($_SESSION['bc_meat_csrf'])) $_SESSION['bc_meat_csrf']=bin2hex(random_bytes(32));
 function bc_meat_escape($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 $stmt=$pdo->prepare("SELECT id,nome FROM categorias WHERE empresa=? AND url=? LIMIT 1");
 $stmt->execute([$id_empresa, (string)($_GET['url'] ?? '')]);
 $cat=$stmt->fetch(PDO::FETCH_ASSOC);
 $products=[];
 if ($cat) {
-$stmt=$pdo->prepare("SELECT p.*, u.nome AS bc_unidade_nome FROM produtos p LEFT JOIN unidade_medida u ON u.id=p.unidade AND u.empresa=p.empresa WHERE p.empresa=? AND p.categoria=? AND p.ativo='Sim' AND (p.tem_estoque='Não' OR p.estoque>0) ORDER BY p.nome");
+$stmt=$pdo->prepare("SELECT p.*, u.nome AS bc_unidade_nome,u.unidade AS bc_unidade_sigla FROM produtos p LEFT JOIN unidade_medida u ON u.id=p.unidade AND u.empresa=p.empresa WHERE p.empresa=? AND p.categoria=? AND p.ativo='Sim' AND (p.tem_estoque='Não' OR p.estoque>0) ORDER BY p.nome");
 $stmt->execute([$id_empresa,$cat['id']]);
 $products=$stmt->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -27,21 +28,21 @@ $products=$stmt->fetchAll(PDO::FETCH_ASSOC);
 </style>
 <header class="bc-meat-header"><a href="/site/atacadaodascarnes" aria-label="Voltar">←</a><strong><?=bc_meat_escape($cat['nome'] ?? 'Catálogo')?></strong></header>
 <main class="bc-meat-page">
-<p class="bc-meat-note">Prévia de seleção de carnes. Venda por peso e envio ao carrinho serão habilitados após a configuração dos produtos e validação do pagamento.</p>
+<p class="bc-meat-note">Carrinho de teste: valores estimados, sem cobrança ou baixa de estoque.</p>
 <?php foreach($products as $p): if (($p['delivery'] ?? '') === 'Não') continue;
-$unit=mb_strtolower(trim((string)($p['bc_unidade_nome'] ?? '')), 'UTF-8');
-$isKg=in_array($unit,['kg','quilo','quilos','quilograma','quilogramas'],true);
-$isUn=in_array($unit,['un','und','unidade','unidades','un.'],true);
+$units=array_map(function($v){return mb_strtolower(trim((string)$v),'UTF-8');},[$p['bc_unidade_sigla'],$p['bc_unidade_nome']]);
+$isKg=(bool)array_intersect($units,['kg','quilo','quilos','quilograma','quilogramas']);
+$isUn=(bool)array_intersect($units,['un','und','unidade','unidades','un.']);
 $price=(float)$p['valor_venda']; if ($p['promocao']==='Sim' && (float)$p['val_promocional']>0 && (float)$p['val_promocional']<$price) $price=(float)$p['val_promocional'];
 ?>
-<section class="bc-meat-card" data-price="<?=bc_meat_escape($price)?>">
+<section class="bc-meat-card" data-product="<?= (int)$p['id'] ?>" data-price="<?=bc_meat_escape($price)?>">
 <img src="/media-delivery.php?tipo=produtos&amp;arquivo=<?=rawurlencode($p['foto'])?>" alt="">
 <h3><?=bc_meat_escape($p['nome'])?></h3><p><?=bc_meat_escape($p['descricao'])?></p>
 <p>Preço cadastrado: <strong class="bc-meat-price">R$ <?=number_format($price,2,',','.')?> <?= $isKg ? '/ KG' : ($isUn ? '/ UN' : '') ?></strong></p>
 <?php if ($isKg): ?>
 <label>Simular peso (KG)<select class="bc-weight"><option value="0.5">500 g</option><option value="1" selected>1 KG</option><option value="1.5">1,5 KG</option><option value="2">2 KG</option><option value="3">3 KG</option></select></label>
-<label>Preferência de corte<select><option>Corte original</option><option>Bifes</option><option>Cubos</option><option>Tiras</option></select></label>
-<label>Preferência de preparo<select><option>Sem alteração</option><option>Retirar excesso de gordura</option></select></label>
+<label>Preferência de corte<select class="bc-cut"><option>Corte original</option><option>Bifes</option><option>Cubos</option><option>Tiras</option></select></label>
+<label>Preferência de preparo<select class="bc-prep"><option>Sem alteração</option><option>Retirar excesso de gordura</option></select></label>
 <?php elseif ($isUn): ?>
 <label>Quantidade<input class="bc-weight" type="number" min="1" max="999" step="1" value="1"></label>
 <?php else: ?>
@@ -49,10 +50,12 @@ $price=(float)$p['valor_venda']; if ($p['promocao']==='Sim' && (float)$p['val_pr
 <?php endif; ?>
 <label>Observações<textarea rows="2" maxlength="255"></textarea></label>
 <p>Valor estimado: <strong class="bc-meat-price bc-estimate">R$ <?=number_format($price,2,',','.')?></strong></p>
-<button type="button" class="btn btn-secondary" disabled>Adicionar ao carrinho (em configuração)</button>
+<button type="button" class="btn bc-add" style="background:#e30613;color:white" <?=($isKg!==$isUn && $price>0)?'':'disabled'?>>Adicionar ao carrinho de teste</button><p class="bc-result" role="status"></p>
 </section>
 <?php endforeach; ?>
 <?php if (!$products): ?><p>Nenhum produto disponível nesta categoria.</p><?php endif; ?>
-</main>
+<section class="bc-meat-card"><h3>Carrinho de teste</h3><?php $sum=0; foreach(($_SESSION['bc_meat_test_cart'][$id_empresa] ?? []) as $item): $sum+=$item['centavos']; ?><p><?=bc_meat_escape($item['nome'])?> — <?=number_format($item['mil']/1000,$item['unidade']==='KG'?3:0,',','.')?> <?=bc_meat_escape($item['unidade'])?> — R$ <?=number_format($item['centavos']/100,2,',','.')?></p><?php endforeach; ?><strong>Total estimado: R$ <?=number_format($sum/100,2,',','.')?></strong></section></main>
 <script>document.querySelectorAll('.bc-meat-card').forEach(function(card){var field=card.querySelector('.bc-weight');if(!field)return;field.addEventListener('input',function(){card.querySelector('.bc-estimate').textContent=(Number(card.dataset.price)*Number(this.value)).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});});});</script>
-</body></html>
+<script>
+document.querySelectorAll('.bc-add').forEach(function(btn){btn.addEventListener('click',async function(){var card=btn.closest('.bc-meat-card'),msg=card.querySelector('.bc-result');btn.disabled=true;try{var data=new URLSearchParams({csrf:<?=json_encode($_SESSION['bc_meat_csrf'])?>,produto:card.dataset.product,quantidade:card.querySelector('.bc-weight').value,corte:card.querySelector('.bc-cut')?.value||'Corte original',preparo:card.querySelector('.bc-prep')?.value||'Sem alteração',obs:card.querySelector('textarea').value});var response=await fetch('/js/ajax/frigorifico-carrinho.php',{method:'POST',body:data});var result=await response.json();msg.textContent=result.message;if(response.ok)location.reload();}catch(e){msg.textContent='Não foi possível incluir o item.';}finally{btn.disabled=false;}});});
+</script></body></html>
