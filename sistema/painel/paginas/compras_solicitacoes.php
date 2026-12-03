@@ -2,9 +2,52 @@
 if (($compras ?? 'ocultar') === 'ocultar') { echo 'Acesso não permitido.'; return; }
 $empresaCompras = (int)($_SESSION['empresa_admin'] ?? 0);
 if (!$empresaCompras || $empresaCompras !== (int)($_SESSION['empresa'] ?? 0)) { echo 'Selecione novamente o estabelecimento.'; return; }
+$prioridades = ['Baixa','Normal','Alta','Urgente'];
+if (empty($_SESSION['csrf_compras_solic'])) $_SESSION['csrf_compras_solic'] = bin2hex(random_bytes(32));
+$mensagem = '';
+$erro = false;
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['nova_solicitacao'])) {
+ try {
+  if (!hash_equals($_SESSION['csrf_compras_solic'], (string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Sessão expirada.');
+  $usuario = (int)($_SESSION['id'] ?? 0);
+  $prioridade = $_POST['prioridade'] ?? '';
+  $obs = trim((string)($_POST['observacao'] ?? ''));
+  $ids = $_POST['produto'] ?? [];
+  $quantidades = $_POST['quantidade'] ?? [];
+  $unidades = $_POST['unidade'] ?? [];
+  if (!$usuario || !in_array($prioridade,$prioridades,true) || !is_array($ids) || !is_array($quantidades) || !is_array($unidades) || count($ids)<1 || count($ids)>100 || count($ids)!==count($quantidades) || count($ids)!==count($unidades) || strlen($obs)>4000) throw new RuntimeException('Dados inválidos.');
+  $pdo->beginTransaction();
+  $q = $pdo->prepare("INSERT INTO compras_solicitacoes (empresa,solicitante,prioridade,observacao) VALUES (?,?,?,?)");
+  $q->execute([$empresaCompras,$usuario,$prioridade,$obs]);
+  $sol = $pdo->lastInsertId();
+  $verifica = $pdo->prepare("SELECT id FROM produtos WHERE id=? AND empresa=? AND tem_estoque='Sim'");
+  $insere = $pdo->prepare("INSERT INTO compras_solicitacoes_itens (solicitacao,produto,quantidade,unidade) VALUES (?,?,?,?)");
+  $vistos = [];
+  foreach ($ids as $i=>$id) {
+   $id = filter_var($id,FILTER_VALIDATE_INT);
+   $quant = str_replace(',','.',(string)($quantidades[$i] ?? ''));
+   $un = $unidades[$i] ?? '';
+   if (!$id || isset($vistos[$id]) || !preg_match('/^\\d{1,12}(\\.\\d{1,3})?$/D',$quant) || (float)$quant<=0 || !in_array($un,['UN','KG'],true) || ($un==='UN' && floor((float)$quant)!==(float)$quant)) throw new RuntimeException('Produto repetido ou quantidade inválida.');
+   $verifica->execute([$id,$empresaCompras]);
+   if (!$verifica->fetchColumn()) throw new RuntimeException('Produto indisponível.');
+   $insere->execute([$sol,$id,$quant,$un]);
+   $vistos[$id]=true;
+  }
+  $pdo->commit();
+  $_SESSION['csrf_compras_solic'] = bin2hex(random_bytes(32));
+  $mensagem = 'Solicitação cadastrada com sucesso.';
+ } catch (Throwable $e) {
+  if ($pdo->inTransaction()) $pdo->rollBack();
+  $erro=true;
+  $mensagem='Não foi possível cadastrar. Confira produtos, unidades e quantidades.';
+ }
+}
 $estados = ['Pendente','Aprovada','Rejeitada','Cancelada'];
 $totais = array_fill_keys($estados,0);
 try {
+ $q = $pdo->prepare("SELECT id,nome FROM produtos WHERE empresa=? AND tem_estoque='Sim' ORDER BY nome");
+ $q->execute([$empresaCompras]);
+ $produtosSolic = $q->fetchAll(PDO::FETCH_ASSOC);
  $q = $pdo->prepare("SELECT status, COUNT(*) total FROM compras_solicitacoes WHERE empresa=? GROUP BY status");
  $q->execute([$empresaCompras]);
  foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $totais[$r['status']] = (int)$r['total'];
@@ -15,6 +58,27 @@ try {
 $esc = static function($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
 ?>
 <div class="card mt-3"><div class="card-body"><h2 class="h4"><i class="fa-solid fa-clipboard-list me-2"></i>Solicitações de Compra</h2><p class="mb-0">Acompanhe as solicitações do estabelecimento.</p></div></div>
+<?php if ($mensagem) { ?><div class="alert alert-<?= $erro?'danger':'success' ?>"><?= $esc($mensagem) ?></div><?php } ?>
+<div class="card mb-3"><div class="card-body">
+<button type="button" class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#novaSolicCompra"><i class="fa-solid fa-plus me-2"></i>Nova Solicitação</button>
+<div class="collapse mt-3" id="novaSolicCompra">
+<form method="post" action="index.php?pagina=compras_solicitacoes">
+<input type="hidden" name="nova_solicitacao" value="1"><input type="hidden" name="csrf" value="<?= $esc($_SESSION['csrf_compras_solic']) ?>">
+<div class="mb-3"><label>Prioridade</label><select class="form-select" name="prioridade"><?php foreach ($prioridades as $p) { ?><option <?= $p==='Normal'?'selected':'' ?>><?= $esc($p) ?></option><?php } ?></select></div>
+<div id="itensSolicCompra"></div>
+<template id="modeloSolicCompra"><div class="row g-2 mb-2 align-items-end">
+<div class="col-md-6"><label>Produto</label><select name="produto[]" class="form-select" required><option value="">Selecione</option><?php foreach ($produtosSolic as $p) { ?><option value="<?= (int)$p['id'] ?>"><?= $esc($p['nome']) ?></option><?php } ?></select></div>
+<div class="col-5 col-md-3"><label>Quantidade</label><input type="number" class="form-control" name="quantidade[]" min="0.001" step="0.001" required></div>
+<div class="col-5 col-md-2"><label>Unidade</label><select name="unidade[]" class="form-select"><option>UN</option><option>KG</option></select></div>
+<div class="col-2 col-md-1"><button type="button" class="btn btn-outline-danger" aria-label="Remover item" onclick="this.closest('.row').remove()"><i class="fa-solid fa-trash"></i></button></div>
+</div></template>
+<button type="button" class="btn btn-outline-primary mb-3" id="addItemSolicCompra">Adicionar produto</button>
+<div class="mb-3"><label>Observações</label><textarea class="form-control" name="observacao" maxlength="1000"></textarea></div>
+<button type="submit" class="btn btn-primary">Salvar solicitação</button>
+</form></div></div></div>
+<script>
+(function(){const lista=document.getElementById('itensSolicCompra'), modelo=document.getElementById('modeloSolicCompra');const adicionar=()=>{if(lista.children.length<100)lista.appendChild(modelo.content.cloneNode(true));};document.getElementById('addItemSolicCompra').addEventListener('click',adicionar);adicionar();})();
+</script>
 <div class="row g-3 mb-3">
 <?php foreach ($totais as $estado=>$total) { ?>
 <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div><?= $esc($estado) ?></div><strong class="fs-3"><?= $total ?></strong></div></div></div>
