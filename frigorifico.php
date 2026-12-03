@@ -67,6 +67,22 @@ $products=$stmt->fetchAll(PDO::FETCH_ASSOC);
 .bc-stepper button,.bc-meat-details .bc-add{background:#b50909!important;color:#fff}
 .bc-stepper button:hover,.bc-meat-details .bc-add:hover{background:#850707!important}
 .bc-meat-header{background:#151515}
+
+.bc-meat-details h3{font-weight:850;color:#111;margin-bottom:4px}
+.bc-meat-details>p{margin-bottom:10px;line-height:1.4}
+.bc-price-tag{background:linear-gradient(180deg,#e50909,#a40808);padding:7px 14px;border-radius:12px}
+.bc-price-tag .bc-meat-price{color:#fff;font-size:clamp(21px,2.5vw,30px)}
+.bc-weight-row{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:end}
+.bc-stepper button{border-radius:50%;background:linear-gradient(180deg,#e50909,#a40808)!important}
+.bc-stepper input{border-radius:24px}
+.bc-weight-row .bc-meat-total{background:#fce5e5;border-radius:12px}
+.bc-meat-details label{font-size:14px;font-weight:700;margin-top:10px}
+.bc-meat-details select{border-radius:22px;min-height:42px}
+.bc-meat-details textarea{border-radius:12px;background:#fafafa}
+.bc-meat-details .bc-add{background:linear-gradient(180deg,#e50909,#a40808)!important;border:0;border-radius:30px;min-height:48px}
+.bc-meat-card[data-product]{border-radius:24px;border:1px solid #e4dada}
+@media(max-width:700px){.bc-weight-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bc-meat-options{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bc-stepper button{flex-basis:32px;height:32px}.bc-stepper{gap:3px}.bc-weight-row .bc-meat-total{padding:8px}.bc-weight-row .bc-estimate{font-size:18px}}
+@media(max-width:360px){.bc-weight-row,.bc-meat-options{grid-template-columns:1fr}}
 </style>
 <header class="bc-meat-header"><a href="/site/atacadaodascarnes" aria-label="Voltar">←</a><strong><?=bc_meat_escape($cat['nome'] ?? 'Catálogo')?></strong><a class="bc-cart-link" href="#bc-meat-cart"><i class="bi bi-bag"></i> Meu carrinho <span class="bc-cart-count"><?=count($_SESSION['bc_meat_test_cart'][$id_empresa] ?? [])?></span></a></header>
 <main class="bc-meat-page">
