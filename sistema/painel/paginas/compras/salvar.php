@@ -1,115 +1,77 @@
 <?php
-@session_start();
-$id_empresa = $_SESSION['empresa'];
-require_once("../../../conexao.php");
-require_once("../../buscar_config.php");
-if($id_empresa == ""){
-	echo 'Sem Sessão da Empresa, refaça o Login!';
-	exit();
+session_start();
+require_once __DIR__ . '/../../../conexao.php';
+require_once __DIR__ . '/../../verificar.php';
+$empresa = (int)($_SESSION['empresa_admin'] ?? 0);
+$usuario = (int)($_SESSION['id'] ?? 0);
+$id = (int)($_POST['id'] ?? 0);
+$produto = (int)($_POST['produto'] ?? 0);
+$valor = str_replace(',', '.', $_POST['valor'] ?? '');
+$quantidade = str_replace(',', '.', $_POST['quantidade'] ?? '');
+$venc = $_POST['data_venc'] ?? '';
+$pgto = $_POST['data_pgto'] ?? '';
+$pessoa = (int)($_POST['pessoa'] ?? 0);
+$forma = (int)($_POST['saida'] ?? 0);
+$obs = $_POST['obs'] ?? '';
+if (!$empresa || !$usuario || !$produto || !is_numeric($valor) || !is_numeric($quantidade) || $valor < 0 || $quantidade <= 0 || !$venc) exit('Dados da compra inválidos.');
+$novoArquivo = null;
+try {
+    $pdo->beginTransaction();
+    $anterior = null;
+    if ($id) {
+        $q = $pdo->prepare("SELECT * FROM pagar WHERE id=? AND empresa=? AND tipo='Compra' FOR UPDATE");
+        $q->execute([$id,$empresa]);
+        $anterior = $q->fetch(PDO::FETCH_ASSOC);
+        if (!$anterior || $anterior['pago'] === 'Sim') throw new RuntimeException('Compra inexistente ou já paga.');
+    }
+    $q = $pdo->prepare("SELECT nome, estoque FROM produtos WHERE id=? AND empresa=? FOR UPDATE");
+    $q->execute([$produto,$empresa]);
+    $item = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$item) throw new RuntimeException('Produto inválido.');
+    if ($pessoa) {
+        $q = $pdo->prepare("SELECT id FROM fornecedores WHERE id=? AND empresa=?");
+        $q->execute([$pessoa,$empresa]);
+        if (!$q->fetchColumn()) throw new RuntimeException('Fornecedor inválido.');
+    }
+    $foto = $anterior['foto'] ?? 'sem-foto.jpg';
+    if (!empty($_FILES['foto']['name'])) {
+        $ext = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext,['png','jpg','jpeg','gif','pdf','rar','zip'],true) || $_FILES['foto']['error'] !== UPLOAD_ERR_OK) throw new RuntimeException('Arquivo inválido.');
+        $foto = bin2hex(random_bytes(16)).'.'.$ext;
+        $novoArquivo = __DIR__.'/../../images/contas/'.$foto;
+        if (!move_uploaded_file($_FILES['foto']['tmp_name'],$novoArquivo)) throw new RuntimeException('Falha ao anexar arquivo.');
+    }
+    $delta = (float)$quantidade;
+    if ($anterior) {
+        if ((int)$anterior['produto'] === $produto) {
+            $delta -= (float)$anterior['quantidade'];
+        } else {
+            $q = $pdo->prepare("UPDATE produtos SET estoque=estoque-? WHERE id=? AND empresa=? AND estoque>=?");
+            $q->execute([$anterior['quantidade'],$anterior['produto'],$empresa,$anterior['quantidade']]);
+            if ($q->rowCount() !== 1) throw new RuntimeException('Estoque anterior insuficiente.');
+        }
+    }
+    if ((float)$item['estoque'] + $delta < 0) throw new RuntimeException('Estoque insuficiente.');
+    $q = $pdo->prepare("UPDATE produtos SET estoque=estoque+?, valor_compra=? WHERE id=? AND empresa=?");
+    $q->execute([$delta,$valor/$quantidade,$produto,$empresa]);
+    $descricao = 'Compra - ('.$quantidade.') '.$item['nome'];
+    $pago = $pgto !== '' ? 'Sim' : 'Não';
+    $usuarioPgto = $pgto !== '' ? $usuario : 0;
+    $q = $pdo->prepare("SELECT id FROM caixas WHERE operador=? AND empresa=? AND data_fechamento IS NULL ORDER BY id DESC LIMIT 1");
+    $q->execute([$usuario,$empresa]);
+    $caixa = (int)$q->fetchColumn();
+    if ($id) {
+        $q = $pdo->prepare("UPDATE pagar SET descricao=?, valor=?, subtotal=?, vencimento=?, data_pgto=?, foto=?, arquivo=?, pessoa=?, produto=?, quantidade=?, forma_pgto=?, obs=?, pago=?, usuario_pgto=? WHERE id=? AND empresa=? AND tipo='Compra'");
+        $q->execute([$descricao,$valor,$valor,$venc,$pgto ?: null,$foto,$foto,$pessoa,$produto,$quantidade,$forma,$obs,$pago,$usuarioPgto,$id,$empresa]);
+    } else {
+        $q = $pdo->prepare("INSERT INTO pagar (descricao,tipo,valor,data_lanc,vencimento,data_pgto,usuario_lanc,usuario_pgto,foto,arquivo,pessoa,pago,produto,quantidade,forma_pgto,obs,referencia,caixa,subtotal,empresa) VALUES (?,'Compra',?,CURDATE(),?,?,?,?,?,?,?,?,?,?,?,?,?,'Compra',?,?,?)");
+        $q->execute([$descricao,$valor,$venc,$pgto ?: null,$usuario,$usuarioPgto,$foto,$foto,$pessoa,$pago,$produto,$quantidade,$forma,$obs,$caixa,$valor,$empresa]);
+    }
+    $pdo->commit();
+    echo 'Salvo com Sucesso';
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    if ($novoArquivo && is_file($novoArquivo)) @unlink($novoArquivo);
+    error_log('Compras: '.$e->getMessage());
+    echo 'Não foi possível salvar a compra. Verifique os dados, pagamento e estoque.';
 }
-$tabela = 'pagar';
-
-$id_usuario = $_SESSION['id'];
-
-$id = $_POST['id'];
-$produto = $_POST['produto'];
-$valor = $_POST['valor'];
-$valor = str_replace(',', '.', $valor);
-$pessoa = $_POST['pessoa'];
-$data_venc = $_POST['data_venc'];
-$data_pgto = $_POST['data_pgto'];
-$quantidade = $_POST['quantidade'];
-
-$obs = $_POST['obs'];
-$forma_pgto = $_POST['saida'];
-
-if($produto == 0){
-	echo 'Cadastre um Produto e Depois selecione!';
-	exit();
-}
-
-$query = $pdo->query("SELECT * FROM produtos where id = '$produto'");
-$res = $query->fetchAll(PDO::FETCH_ASSOC);
-$descricao = 'Compra - ('.$quantidade.') '.$res[0]['nome'];
-$estoque = $res[0]['estoque'];
-
-if($data_pgto != ''){
-	$usuario_pgto = $id_usuario;
-	$pago = 'Sim';
-	$pgto = " ,data_pgto = '$data_pgto'";
-}else{
-	$usuario_pgto = 0;
-	$pago = 'Não';
-	$pgto = " ";
-}
-
-
-//validar troca da foto
-$query = $pdo->query("SELECT * FROM $tabela where id = '$id'");
-$res = $query->fetchAll(PDO::FETCH_ASSOC);
-$total_reg = @count($res);
-if($total_reg > 0){
-	$foto = $res[0]['foto'];
-}else{
-	$foto = 'sem-foto.jpg';
-	
-}
-
-//atualizar dados do produto
-$valor_unitario = $valor / $quantidade;
-$total_estoque = $estoque + $quantidade;
-$pdo->query("UPDATE produtos SET estoque = '$total_estoque', valor_compra = '$valor_unitario' WHERE id = '$produto'");
-
-
-
-//SCRIPT PARA SUBIR FOTO NO SERVIDOR
-$nome_img = date('d-m-Y H:i:s') .'-'.@$_FILES['foto']['name'];
-$nome_img = preg_replace('/[ :]+/' , '-' , $nome_img);
-
-$caminho = '../../images/contas/' .$nome_img;
-
-$imagem_temp = @$_FILES['foto']['tmp_name']; 
-
-if(@$_FILES['foto']['name'] != ""){
-	$ext = pathinfo($nome_img, PATHINFO_EXTENSION);   
-	if($ext == 'png' or $ext == 'jpg' or $ext == 'jpeg' or $ext == 'gif' or $ext == 'pdf' or $ext == 'rar' or $ext == 'zip'){ 
-	
-			//EXCLUO A FOTO ANTERIOR
-			if($foto != "sem-foto.jpg"){
-				@unlink('../../images/contas/'.$foto);
-			}
-
-			$foto = $nome_img;
-		
-		move_uploaded_file($imagem_temp, $caminho);
-	}else{
-		echo 'Extensão de Imagem não permitida!';
-		exit();
-	}
-}
-
-
-//verificar caixa aberto
-$query1 = $pdo->query("SELECT * from caixas where operador = '$id_usuario' and data_fechamento is null order by id desc limit 1");
-$res1 = $query1->fetchAll(PDO::FETCH_ASSOC);
-if (@count($res1) > 0) {
-	$id_caixa = @$res1[0]['id'];
-} else {
-	$id_caixa = 0;
-}
-
-
-if($id == ""){
-	$query = $pdo->prepare("INSERT INTO $tabela SET descricao = :descricao, tipo = 'Compra', valor = :valor, data_lanc = curDate(), vencimento = '$data_venc' $pgto , usuario_lanc = '$id_usuario', usuario_pgto = '$usuario_pgto', foto = '$foto', arquivo = '$foto', pessoa = '$pessoa', pago = '$pago', produto = '$produto', quantidade = '$quantidade', forma_pgto = '$forma_pgto', obs = '$obs', referencia = 'Compra', caixa = '$id_caixa', subtotal = :valor, empresa = '$id_empresa'");
-
-
-}else{
-	$query = $pdo->prepare("UPDATE $tabela SET descricao = :descricao, valor = :valor, vencimento = '$data_venc', data_pgto = '$data_pgto', foto = '$foto', arquivo = '$foto', pessoa = '$pessoa', produto = '$produto', quantidade = '$quantidade', forma_pgto = '$forma_pgto', obs = '$obs' WHERE id = '$id'");
-}
-
-$query->bindValue(":descricao", "$descricao");
-$query->bindValue(":valor", "$valor");
-$query->execute();
-
-echo 'Salvo com Sucesso';
- ?>
