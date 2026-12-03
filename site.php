@@ -555,6 +555,20 @@ body.bc-atacadao #promocao .bora-offer-body p,body.bc-atacadao #promocao .bora-o
 body.bc-atacadao #promocao .bora-offer-prices strong{color:#e30613!important}
 body.bc-atacadao #promocao .bora-offer-action{background:#e30613!important;color:#fff!important}
 body.bc-atacadao #promocao .bora-offer-action:hover,body.bc-atacadao #promocao .bora-offer-action:focus{background:#9b111e!important;color:#fff!important}
+
+/* Atacadao: combos e carrinho do cabeçalho */
+body.bc-atacadao #combo .tpsection__sub-title{color:#9b111e!important}
+body.bc-atacadao #combo .bora-combo-card{background:#fff!important;border:1px solid #ddd!important;box-shadow:0 6px 18px #0001!important}
+body.bc-atacadao #combo .bora-combo-tag{background:#e30613!important;color:#fff!important}
+body.bc-atacadao #combo .bora-combo-body h3{color:#0b0b0b!important}
+body.bc-atacadao #combo .bora-combo-body p,body.bc-atacadao #combo .bora-combo-subtitle{color:#555!important}
+body.bc-atacadao #combo .bora-combo-bottom strong{color:#e30613!important}
+body.bc-atacadao #combo .bora-combo-action{background:#e30613!important;color:#fff!important}
+body.bc-atacadao #combo .bora-combo-action:hover,body.bc-atacadao #combo .bora-combo-action:focus{background:#9b111e!important;color:#fff!important}
+body.bc-atacadao .main-container > .navbar .header__info-cart button{display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;width:44px!important;height:44px!important;padding:0!important;border-radius:12px!important;background:#e30613!important;border:0!important}
+body.bc-atacadao .main-container > .navbar .header__info-cart button i{display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;position:static!important}
+body.bc-atacadao .main-container > .navbar .header__info-cart button i img{width:23px!important;height:23px!important;filter:brightness(0) invert(1)}
+body.bc-atacadao .main-container > .navbar #total-itens-carrinho{background:#fff!important;color:#9b111e!important;border-radius:50%!important;position:absolute!important;top:-5px!important;right:-5px!important;left:auto!important;bottom:auto!important;transform:none!important;min-width:18px;height:18px;line-height:18px;text-align:center}
 </style>
 <?php } ?>
 
