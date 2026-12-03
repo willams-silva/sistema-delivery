@@ -1,29 +1,25 @@
-<?php 
-require_once("../../../conexao.php");
-$tabela = 'pagar';
-
-$id = $_POST['id'];
-
-$query = $pdo->query("SELECT * FROM $tabela where id = '$id'");
-$res = $query->fetchAll(PDO::FETCH_ASSOC);
-$total_reg = @count($res);
-$foto = $res[0]['foto'];
-$produto = $res[0]['produto'];
-$quantidade = $res[0]['quantidade'];
-
-if($foto != "sem-foto.jpg"){
-	@unlink('../../images/contas/'.$foto);
+<?php
+session_start();
+require_once __DIR__ . '/../../../conexao.php';
+require_once __DIR__ . '/../../verificar.php';
+$empresa = (int)($_SESSION['empresa_admin'] ?? 0);
+$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+if (!$empresa || !$id) { http_response_code(400); exit('Compra inválida'); }
+try {
+    $pdo->beginTransaction();
+    $q = $pdo->prepare("SELECT produto, quantidade, pago FROM pagar WHERE id = ? AND empresa = ? AND tipo = 'Compra' FOR UPDATE");
+    $q->execute([$id,$empresa]);
+    $compra = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$compra || $compra['pago'] === 'Sim') throw new RuntimeException('Compra inexistente ou já paga; utilize o estorno.');
+    if ((float)$compra['quantidade'] <= 0) throw new RuntimeException('Quantidade inválida.');
+    $q = $pdo->prepare("UPDATE produtos SET estoque = estoque - ? WHERE id = ? AND empresa = ? AND estoque >= ?");
+    $q->execute([$compra['quantidade'],$compra['produto'],$empresa,$compra['quantidade']]);
+    if ($q->rowCount() !== 1) throw new RuntimeException('Estoque insuficiente para reverter a compra.');
+    $q = $pdo->prepare("DELETE FROM pagar WHERE id = ? AND empresa = ? AND tipo = 'Compra'");
+    $q->execute([$id,$empresa]);
+    $pdo->commit();
+    echo 'Excluído com Sucesso';
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    echo 'Não foi possível excluir a compra. Verifique o pagamento e o estoque.';
 }
-
-$query = $pdo->query("SELECT * FROM produtos where id = '$produto'");
-$res = $query->fetchAll(PDO::FETCH_ASSOC);
-$total_reg = @count($res);
-$estoque = $res[0]['estoque'];
-
-$total_estoque = $estoque - $quantidade;
-$pdo->query("UPDATE produtos SET estoque = '$total_estoque', valor_compra = '0' WHERE id = '$produto'");
-
-
-$pdo->query("DELETE from $tabela where id = '$id'");
-echo 'Excluído com Sucesso';
- ?>
