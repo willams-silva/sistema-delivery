@@ -59,6 +59,14 @@ $products=$stmt->fetchAll(PDO::FETCH_ASSOC);
 .bc-meat-details select,.bc-meat-details textarea{box-sizing:border-box;max-width:100%;border-radius:12px}
 .bc-meat-details .bc-add{border-radius:28px;margin-top:16px;padding:13px}
 @media(max-width:700px){.bc-meat-card[data-product]{grid-template-columns:minmax(0,1fr);padding:14px;gap:14px}.bc-meat-card[data-product]>img{aspect-ratio:1;max-height:300px}.bc-weight-row{grid-template-columns:minmax(0,1fr)}}
+
+.bc-meat-details h3,.bc-meat-details label{color:#161616}
+.bc-price-tag,.bc-weight-row .bc-meat-total{background:#fce5e5;color:#161616}
+.bc-meat-price,.bc-meat-details label i,.bc-weight-row .bc-meat-total i{color:#b50909}
+.bc-meat-card[data-product]>img{background:#fff}
+.bc-stepper button,.bc-meat-details .bc-add{background:#b50909!important;color:#fff}
+.bc-stepper button:hover,.bc-meat-details .bc-add:hover{background:#850707!important}
+.bc-meat-header{background:#151515}
 </style>
 <header class="bc-meat-header"><a href="/site/atacadaodascarnes" aria-label="Voltar">←</a><strong><?=bc_meat_escape($cat['nome'] ?? 'Catálogo')?></strong><a class="bc-cart-link" href="#bc-meat-cart"><i class="bi bi-bag"></i> Meu carrinho <span class="bc-cart-count"><?=count($_SESSION['bc_meat_test_cart'][$id_empresa] ?? [])?></span></a></header>
 <main class="bc-meat-page">
@@ -75,14 +83,14 @@ $price=(float)$p['valor_venda']; if ($p['promocao']==='Sim' && (float)$p['val_pr
 <p class="bc-price-tag"><strong class="bc-meat-price">R$ <?=number_format($price,2,',','.')?> <?= $isKg ? '/ KG' : ($isUn ? '/ UN' : '') ?></strong></p>
 <?php if ($isKg): ?>
 <div class="bc-weight-row"><div><label><i class="bi bi-speedometer2"></i> Informe o peso desejado:</label><div class="bc-stepper"><button type="button" data-step="-0.5" aria-label="Diminuir peso">−</button><input class="bc-weight" type="number" min="0.5" max="999" step="0.5" value="1" aria-label="Peso em quilogramas"><span>KG</span><button type="button" data-step="0.5" aria-label="Aumentar peso">+</button></div></div><div class="bc-meat-total"><i class="bi bi-calculator"></i> Valor estimado: <strong class="bc-meat-price bc-estimate">R$ <?=number_format($price,2,',','.')?></strong></div></div>
-<div class="bc-meat-options"><label>Preferência de corte<select class="bc-cut"><option>Corte original</option><option>Bifes</option><option>Cubos</option><option>Tiras</option></select></label>
-<label>Preferência de preparo<select class="bc-prep"><option>Sem alteração</option><option>Retirar excesso de gordura</option></select></label></div>
+<div class="bc-meat-options"><label><i class="bi bi-scissors"></i> Preferência de corte<select class="bc-cut"><option>Corte original</option><option>Bifes</option><option>Cubos</option><option>Tiras</option></select></label>
+<label><i class="bi bi-fire"></i> Preferência de preparo<select class="bc-prep"><option>Sem alteração</option><option>Retirar excesso de gordura</option></select></label></div>
 <?php elseif ($isUn): ?>
 <label>Quantidade<input class="bc-weight" type="number" min="1" max="999" step="1" value="1"></label>
 <?php else: ?>
 <p class="bc-meat-note">Configure a unidade de medida deste produto como KG ou UN no painel administrativo.</p>
 <?php endif; ?>
-<label>Observações (opcional)<textarea rows="2" maxlength="255" placeholder="Ex.: embalar separadamente"></textarea></label>
+<label><i class="bi bi-chat-dots"></i> Observações (opcional)<textarea rows="2" maxlength="255" placeholder="Ex.: embalar separadamente"></textarea></label>
 <?php if (!$isKg): ?><p class="bc-meat-total">Valor estimado: <strong class="bc-meat-price bc-estimate">R$ <?=number_format($price,2,',','.')?></strong></p><?php endif; ?>
 <button type="button" class="btn bc-add" style="background:#e30613;color:white" <?=($isKg!==$isUn && $price>0)?'':'disabled'?>><i class="bi bi-cart3"></i> Adicionar ao carrinho de teste</button><p class="bc-result" role="status"></p></div>
 </section>
