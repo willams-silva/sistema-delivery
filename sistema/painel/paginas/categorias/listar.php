@@ -73,6 +73,32 @@ html body #listar #tabela tbody tr td input[id^="posicao_"]{box-sizing:border-bo
 })();
 </script>
 BCVIEW;
+?>
+
+<?php if (in_array(strtolower(trim((string)($url_site ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true)): ?>
+<style>
+html body #listar.bc-category-cards #tabela tbody tr:not(.child),
+html body #listar.bc-category-cards #tabela tbody tr:not(.child):hover {background:#fff!important;border-color:#edcaca!important;color:#242424!important}
+html body #listar.bc-category-cards #tabela tbody tr:not(.child)>td,
+html body #listar.bc-category-cards #tabela tbody tr:not(.child):hover>td {background:transparent!important;color:#242424!important;--bs-table-color:#242424;--bs-table-color-state:#242424;--bs-table-color-type:#242424}
+html body #listar.bc-category-cards #tabela tbody tr:not(.child)>td:nth-child(4) {color:var(--ac-dark,#450909)!important;text-align:center;font-weight:700}
+html body #listar.bc-category-cards #tabela tbody tr:not(.child)>td:nth-child(2),
+html body #listar.bc-category-cards #tabela tbody tr:not(.child)>td:nth-child(8) {text-align:center}
+html body #listar.bc-category-cards #tabela tbody td::before {color:#595959!important}
+html body #listar.bc-category-cards #tabela tbody td:last-child {border-top-color:#edcaca!important}
+html body #listar #tabela tbody td input[id^="posicao_"] {color:#242424!important;border-bottom-color:var(--ac-red,#b50909)!important}
+html body #listar #bc-category-list-view {color:#450909!important}
+html body #listar #bc-category-list-view button,
+html body #listar #tabela_wrapper .dataTables_paginate .page-link {background:#fff!important;color:#a40808!important;border-color:#edcaca!important}
+html body #listar #bc-category-list-view button[aria-pressed=true],
+html body #listar #tabela_wrapper .dataTables_paginate .page-item.active .page-link,
+html body #listar #tabela_wrapper .dataTables_paginate .page-link:hover {background:var(--ac-red,#b50909)!important;color:#fff!important;border-color:var(--ac-red,#b50909)!important}
+html body #listar #tabela_wrapper .dataTables_paginate .page-item.disabled .page-link {background:#f5f5f5!important;color:#595959!important}
+html body #listar #tabela tbody td:last-child a.btn.btn-primary-light {--bc-action:#a40808;--bc-bg:#fbe4e4}
+</style>
+<?php endif; ?>
+
+<?php
 if ($total_reg > 0) {
 
 	echo <<<HTML
