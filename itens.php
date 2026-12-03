@@ -43,6 +43,7 @@ html body .bc-unified-header a.bc-unified-back:hover{background:#fff0dc!importan
 		<nav class="navbar bg-light fixed-top bc-unified-header" style="box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.20);">
 			<div class="container-fluid">
 				<div class="navbar-brand">
+<?php if (strtolower(trim((string)($url_site ?? $_SESSION['url_site'] ?? ''), '/')) === 'atacadaodascarnes') { ?><img class="bc-category-logo" src="/media-delivery.php?tipo=logos&amp;arquivo=<?php echo rawurlencode($logo_sistema) ?>" alt=""><?php } ?>
 					
 					<span style="margin-left: 15px; font-size:14px"><?php echo mb_strtoupper($nome) ?> <?php echo @$_SESSION['nome_mesa'] ?> <?php echo @$_SESSION['pedido_balcao'] ?></span>
 				</div>
@@ -277,7 +278,22 @@ html.bc-atacadao-selection body .header__info-cart button{position:relative!impo
 html.bc-atacadao-selection body .header__info-cart button i{display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;position:static!important}
 html.bc-atacadao-selection body .header__info-cart button img{width:23px!important;height:23px!important;filter:brightness(0) invert(1)}
 html.bc-atacadao-selection body #total-itens-carrinho{background:#fff!important;color:#9b111e!important;border-radius:50%!important}
-html.bc-atacadao-selection body .titulo-item span[style*="#b45b20"]{background:#e30613!important}
+html.bc-atacadao-selection body .titulo-item span[style*="#b45b20"]{background:#e30613!important} 
+html.bc-atacadao-selection body .bc-unified-header{padding:8px 0!important;background:#0b0b0b!important;border-bottom:1px solid #e30613!important}
+html.bc-atacadao-selection body .bc-unified-header > .container-fluid{max-width:1240px!important;margin:auto!important;padding:0 24px!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;min-height:56px}
+html.bc-atacadao-selection body .bc-unified-header .navbar-brand{margin:0!important;padding:0!important}
+html.bc-atacadao-selection body .bc-unified-header .navbar-brand > span{margin-left:0!important}
+html.bc-atacadao-selection body .bc-unified-header .bc-category-logo{width:48px;height:48px;object-fit:contain;flex-shrink:0}
+html.bc-atacadao-selection body .bc-unified-header > .container-fluid > .col-xl-3{width:auto!important;justify-self:end;margin:0!important}
+html.bc-atacadao-selection body .bc-unified-header .header__info-cart{margin:0!important}
+html.bc-atacadao-selection body .bc-unified-header a,html.bc-atacadao-selection body .bc-unified-header button{text-decoration:none!important}
+html.bc-atacadao-selection body .bc-unified-header a.bc-unified-back{background:#191919!important;color:#fff!important;border-color:#e30613!important}
+html.bc-atacadao-selection body .bc-unified-header .header__info-cart button{width:auto!important;min-width:172px;height:44px!important;padding:10px 14px!important;gap:8px;border-radius:24px!important}
+html.bc-atacadao-selection body .bc-unified-header .header__info-cart button i::after{content:"Meu carrinho";font-size:14px;font-weight:600;font-style:normal;margin-left:8px;color:#fff}
+html.bc-atacadao-selection body .bc-unified-header #total-itens-carrinho{position:static!important;inset:auto!important;transform:none!important;margin:0!important;min-width:20px;height:20px;line-height:20px;text-align:center}
+html.bc-atacadao-selection body .main-container .list-group{margin-top:82px!important}
+@media(max-width:767px){html.bc-atacadao-selection body .bc-unified-header > .container-fluid{padding:0 10px!important;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}html.bc-atacadao-selection body .bc-unified-header .bc-category-logo{width:40px;height:40px}html.bc-atacadao-selection body .bc-unified-header .header__info-cart button{min-width:44px;padding:8px!important;border-radius:15px!important}html.bc-atacadao-selection body .bc-unified-header .header__info-cart button i::after{content:none!important}}
+
 </style>
 <?php } ?>
 
