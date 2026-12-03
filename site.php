@@ -537,7 +537,7 @@ body.bc-atacadao.cardapio-unificado .category-area .tpbrandproduct__item h6{colo
 body.bc-atacadao .section-title,body.bc-atacadao .section-title span,body.bc-atacadao .tpsection__sub-title{font-family:Arial,sans-serif!important;font-weight:800!important}
 body.bc-atacadao .section-title:before,body.bc-atacadao .section-title:after{background:#e30613!important}
 body.bc-atacadao .bora-category-card{background:#fff!important;border:1px solid #ddd!important;box-shadow:0 6px 18px #0001!important}
-body.bc-atacadao .bora-category-photo{border-right-color:#e30613!important}
+body.bc-atacadao .bora-category-photo{border:0!important}
 body.bc-atacadao .bora-category-photo{background:#fff!important;border-radius:12px!important;overflow:hidden;box-sizing:border-box}
 body.bc-atacadao .bora-category-photo img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:0!important;padding:4px;box-sizing:border-box;display:block}
 body.bc-atacadao .bora-category-body h3{color:#0b0b0b!important}
@@ -1154,7 +1154,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
 .bora-category-card{display:flex;min-width:0;overflow:hidden;align-items:stretch;background:#fffaf5;border:1px solid #efd5bb;border-radius:20px;box-shadow:0 8px 24px rgba(100,53,20,.08);padding:6px}
 .bora-category-photo{flex:0 0 43%;min-width:0;position:relative;overflow:hidden;border-radius:14px 38% 38% 14px;border-right:4px solid #a85b24;min-height:148px}
 .bora-category-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-html body.bc-atacadao .bora-category-card .bora-category-photo{display:flex!important;align-items:center!important;justify-content:center!important;border-radius:12px!important;border-right:0!important;overflow:visible!important;padding:6px!important;min-height:0!important;align-self:center!important;aspect-ratio:1/1!important}
+html body.bc-atacadao .bora-category-card .bora-category-photo{display:flex!important;align-items:center!important;justify-content:center!important;border-radius:12px!important;border:0!important;overflow:hidden!important;padding:0!important;min-height:0!important;align-self:center!important;aspect-ratio:1/1!important}
 html body.bc-atacadao .bora-category-card .bora-category-photo img{position:static!important;inset:auto!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1/1!important;object-fit:contain!important;border-radius:8px!important;padding:0!important;clip-path:none!important;transform:none!important}
 .bora-category-body{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;padding:12px}
 .bora-category-body h3{font-size:18px;line-height:1.25;color:#71380f;margin:0 0 8px;text-transform:none;overflow-wrap:anywhere}
