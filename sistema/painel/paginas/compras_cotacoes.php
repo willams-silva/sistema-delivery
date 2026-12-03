@@ -101,6 +101,44 @@ try {
 <tr><td colspan="7" class="p-0 border-0"><div class="collapse" id="cotDet<?= (int)$c['id'] ?>"><div class="p-3">
 <h6>Fornecedores vinculados</h6>
 <?php $vinculados=$propostasCot[$c['id']] ?? []; $idsVinculados=array_map('intval',array_column($vinculados,'fornecedor')); ?>
+<?php
+$listaComparar=$itensCot[$c['id']] ?? [];
+$comparar=[];
+$hojeCot=date('Y-m-d');
+foreach ($vinculados as $prop) {
+ if (!in_array($prop['status'],['Recebida','Selecionada'],true) || $prop['nome']===null || !$listaComparar) continue;
+ $val=$precosCot[$prop['id']] ?? [];
+ $sub=0; $completa=true;
+ foreach ($listaComparar as $item) {
+  if (!isset($val[$item['id']])) { $completa=false; break; }
+  $sub+=(float)$item['quantidade']*(float)$val[$item['id']];
+ }
+ if (!$completa) continue;
+ $prop['subtotal']=round($sub,2);
+ $prop['total_centavos']=(int)round(($prop['subtotal']+(float)$prop['frete']-(float)$prop['desconto'])*100);
+ $prop['vencida']=!empty($prop['validade']) && $prop['validade']<$hojeCot;
+ $comparar[]=$prop;
+}
+usort($comparar,static function($a,$b){ return ((int)$a['vencida'] <=> (int)$b['vencida']) ?: ($a['total_centavos'] <=> $b['total_centavos']); });
+$validas=array_values(array_filter($comparar,static function($p){return !$p['vencida'];}));
+$menor=$validas ? $validas[0]['total_centavos'] : null;
+$maior=$validas ? $validas[count($validas)-1]['total_centavos'] : null;
+$brlCot=static function($v){return 'R$ '.number_format($v,2,',','.');};
+?>
+<div class="border rounded p-3 my-3">
+<h6><i class="fa-solid fa-scale-balanced me-2"></i>Comparativo de propostas</h6>
+<?php if (!$comparar) { ?><p class="text-muted mb-0">Aguardando propostas completas para comparação.</p><?php } else { ?>
+<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Fornecedor</th><th>Subtotal</th><th>Frete</th><th>Desconto</th><th>Total</th><th>Entrega</th><th>Pagamento</th><th>Validade</th></tr></thead><tbody>
+<?php foreach ($comparar as $prop) { $melhor=!$prop['vencida'] && $prop['total_centavos']===$menor; ?>
+<tr><td><?= $escCot($prop['nome']) ?> <?php if ($melhor) { ?><span class="badge bg-success">Menor custo</span><?php } ?><?php if ($prop['vencida']) { ?><span class="badge bg-warning text-dark">Vencida</span><?php } ?></td><td><?= $brlCot($prop['subtotal']) ?></td><td><?= $brlCot((float)$prop['frete']) ?></td><td><?= $brlCot((float)$prop['desconto']) ?></td><td><strong><?= $brlCot($prop['total_centavos']/100) ?></strong></td><td><?= $prop['prazo_entrega_dias']===null?'—':((int)$prop['prazo_entrega_dias'].' dia(s)') ?></td><td><?= $escCot($prop['condicao_pagamento'] ?: '—') ?></td><td><?= $escCot($prop['validade'] ?: 'Não informada') ?></td></tr>
+<?php } ?></tbody></table></div>
+<?php if (count($validas)>=2) { ?><p class="mb-1"><strong>Economia potencial frente à proposta válida mais cara:</strong> <?= $brlCot(($maior-$menor)/100) ?><?php if ($maior>0) { ?> (<?= number_format(100*($maior-$menor)/$maior,2,',','.') ?>%)<?php } ?></p><?php } ?>
+<?php if (!$validas) { ?><p class="text-warning">Nenhuma proposta dentro da validade.</p><?php } ?>
+<details><summary>Comparar preços unitários por produto</summary><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Produto</th><th>Quantidade</th><?php foreach ($comparar as $prop) { ?><th><?= $escCot($prop['nome']) ?></th><?php } ?></tr></thead><tbody>
+<?php foreach ($listaComparar as $item) { ?><tr><td><?= $escCot($item['nome'] ?? ('Produto #'.$item['produto'])) ?></td><td><?= $escCot($item['quantidade'].' '.$item['unidade']) ?></td><?php foreach ($comparar as $prop) { ?><td>R$ <?= number_format((float)$precosCot[$prop['id']][$item['id']],4,',','.') ?></td><?php } ?></tr><?php } ?>
+</tbody></table></div></details>
+<?php } ?>
+</div>
 <?php foreach ($vinculados as $p) { ?><div class="d-flex justify-content-between border-bottom py-2"><span><?= $escCot($p['nome'] ?? ('Fornecedor #'.$p['fornecedor'].' indisponível')) ?></span><span><?= $escCot($p['status']) ?></span></div>
 <?php $lista=$itensCot[$c['id']] ?? []; $valores=$precosCot[$p['id']] ?? []; $subtotal=0; foreach ($lista as $i) $subtotal+=(float)$i['quantidade']*(float)($valores[$i['id']] ?? 0); ?>
 <?php if ($p['status']!=='Pendente') { ?><p>Total: R$ <?= number_format(round($subtotal,2)+(float)$p['frete']-(float)$p['desconto'],2,',','.') ?></p><?php } ?>
