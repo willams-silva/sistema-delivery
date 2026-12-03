@@ -681,7 +681,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
                 $query2->execute([':id' => $categoria, ':empresa' => (int)$id_empresa]);
                 $categoriaBanner = $query2->fetch(PDO::FETCH_ASSOC);
                 if ($categoriaBanner && !empty($categoriaBanner['url'])) {
-                  $prefixo = $categoriaBanner['mais_sabores'] === 'Sim' ? 'categoria-sabores-' : 'categoria-';
+                  $prefixo = $bc_atacadao ? 'frigorifico.php?url=' : ($categoriaBanner['mais_sabores'] === 'Sim' ? 'categoria-sabores-' : 'categoria-');
                   $url = $prefixo . rawurlencode((string)$categoriaBanner['url']);
                 }
               }
@@ -885,9 +885,9 @@ if ($id_mesa == "" && $sessão_balcao == "") {
               $descricaoF = mb_strimwidth($descricao, 0, 23, "...");
 
               if ($mais_sabores == 'Sim') {
-                $link_cat =  "categoria-sabores-" . $url;
+                $link_cat = $bc_atacadao ? ('frigorifico.php?url=' . rawurlencode($url)) : "categoria-sabores-" . $url;
               } else {
-                $link_cat =  "categoria-" . $url;
+                $link_cat = $bc_atacadao ? ('frigorifico.php?url=' . rawurlencode($url)) : "categoria-" . $url;
               }
 
 
@@ -1104,9 +1104,9 @@ if ($id_mesa == "" && $sessão_balcao == "") {
                 $descricaoF = mb_strimwidth($descricao, 0, 50, "...");
 
                 if ($mais_sabores == 'Sim') {
-                  $link_cat =  "categoria-sabores-" . $url;
+                  $link_cat = $bc_atacadao ? ('frigorifico.php?url=' . rawurlencode($url)) : "categoria-sabores-" . $url;
                 } else {
-                  $link_cat =  "categoria-" . $url;
+                  $link_cat = $bc_atacadao ? ('frigorifico.php?url=' . rawurlencode($url)) : "categoria-" . $url;
                 }
 
 
