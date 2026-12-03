@@ -745,7 +745,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
         <ul class="nav nav-pills d-inline-flex justify-content-center border-bottom mb-5" style="width:100%;">
           <li class="nav-item" style="width:34%;">
             <a class="d-flex align-items-center text-start mx-3 ms-0 pb-3 " href="site/<?php echo $url_site ?>#categoria" onclick="return verificarDisponibilidade(event, 'Categorias', <?php echo $qtd_categorias_disponiveis ?>)">
-              <?php if ($url_site == 'rainhadastapiocas') { ?><span class="icone_mobile icone-tapioca-personalizado" aria-label="Tapioca">🫓</span><?php } elseif ($bc_atacadao) { ?><span class="bc-meat-icon"><i class="bi bi-grid"></i></span><?php } else { ?><img class="icone_mobile" src="img/acai.png" width="50px" height="50px"><?php } ?>
+              <?php if ($url_site == 'rainhadastapiocas') { ?><span class="icone_mobile icone-tapioca-personalizado" aria-label="Tapioca">🫓</span><?php } elseif ($bc_atacadao) { ?><span class="bc-meat-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><?php } else { ?><img class="icone_mobile" src="img/acai.png" width="50px" height="50px"><?php } ?>
               <div class="ps-1">
                 <small class="text-body titulo_icones">Categorias</small>
                 <h6 class="mt-n1 mb-0 subtitulo_icones" style="font-size: 12px">Produtos</h6>
@@ -754,7 +754,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
           </li>
           <li class="nav-item" style="width:34%;">
             <a class="d-flex align-items-center text-start mx-3 pb-3" href="site/<?php echo $url_site ?>#combo" onclick="return verificarDisponibilidade(event, 'Combos', <?php echo $qtd_combos_disponiveis ?>)">
-              <?php if ($url_site == 'rainhadastapiocas') { ?><span class="icone_mobile icone-combo-personalizado"><i class="bi bi-basket2-fill"></i></span><?php } elseif ($bc_atacadao) { ?><span class="bc-meat-icon"><i class="bi bi-basket2"></i></span><?php } else { ?><img class="icone_mobile" src="img/acai2.png" width="50px" height="50px"><?php } ?>
+              <?php if ($url_site == 'rainhadastapiocas') { ?><span class="icone_mobile icone-combo-personalizado"><i class="bi bi-basket2-fill"></i></span><?php } elseif ($bc_atacadao) { ?><span class="bc-meat-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7 12 2l9 5v10l-9 5-9-5Z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg></span><?php } else { ?><img class="icone_mobile" src="img/acai2.png" width="50px" height="50px"><?php } ?>
               <div class="ps-1">
                 <small class="text-body titulo_icones">Combos</small>
                 <h6 class="mt-n1 mb-0 subtitulo_icones" style="font-size: 12px">Diversos</h6>
@@ -763,7 +763,7 @@ if ($id_mesa == "" && $sessão_balcao == "") {
           </li>
           <li class="nav-item" style="width:32%;">
             <a class="d-flex align-items-center text-start mx-3 me-0 pb-3" href="site/<?php echo $url_site ?>#promocao" onclick="return verificarDisponibilidade(event, 'Promoções', <?php echo $qtd_promocoes_disponiveis ?>)">
-              <?php if ($url_site == 'rainhadastapiocas') { ?><span class="icone_mobile icone-promocao-personalizado"><i class="bi bi-tag-fill"></i></span><?php } elseif ($bc_atacadao) { ?><span class="bc-meat-icon"><i class="bi bi-tag"></i></span><?php } else { ?><img class="icone_mobile" src="img/icone3.png" width="50px" height="50px"><?php } ?>
+              <?php if ($url_site == 'rainhadastapiocas') { ?><span class="icone_mobile icone-promocao-personalizado"><i class="bi bi-tag-fill"></i></span><?php } elseif ($bc_atacadao) { ?><span class="bc-meat-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h8l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1"/><path d="m15 3 6 6"/></svg></span><?php } else { ?><img class="icone_mobile" src="img/icone3.png" width="50px" height="50px"><?php } ?>
               <div class="ps-1">
                 <small class="text-body titulo_icones">Promoções</small>
                 <h6 class="mt-n1 mb-0 subtitulo_icones" style="font-size: 12px">Ofertas</h6>
