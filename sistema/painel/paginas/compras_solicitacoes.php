@@ -7,7 +7,7 @@ $adminSolic = ($_SESSION['nivel'] ?? '') === 'Administrador';
 $permissoesSolic = [];
 if (!$adminSolic) {
  try {
-  $q = $pdo->prepare("SELECT DISTINCT a.chave FROM usuarios_permissoes up JOIN acessos a ON a.id=up.permissao WHERE up.usuario=? AND a.empresa=? AND a.chave IN ('compras_solic_criar','compras_solic_aprovar','compras_solic_cancelar')");
+  $q = $pdo->prepare("SELECT DISTINCT a.chave FROM usuarios_permissoes up JOIN acessos a ON a.id=up.permissao JOIN usuarios u ON u.id=up.usuario WHERE up.usuario=? AND u.empresa=? AND a.chave IN ('compras_solic_criar','compras_solic_aprovar','compras_solic_cancelar')");
   $q->execute([(int)($_SESSION['id'] ?? 0),$empresaCompras]);
   $permissoesSolic = $q->fetchAll(PDO::FETCH_COLUMN);
  } catch (Throwable $e) { echo 'Não foi possível verificar as permissões.'; return; }
