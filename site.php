@@ -1154,6 +1154,8 @@ if ($id_mesa == "" && $sessão_balcao == "") {
 .bora-category-card{display:flex;min-width:0;overflow:hidden;align-items:stretch;background:#fffaf5;border:1px solid #efd5bb;border-radius:20px;box-shadow:0 8px 24px rgba(100,53,20,.08);padding:6px}
 .bora-category-photo{flex:0 0 43%;min-width:0;position:relative;overflow:hidden;border-radius:14px 38% 38% 14px;border-right:4px solid #a85b24;min-height:148px}
 .bora-category-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+html body.bc-atacadao .bora-category-card .bora-category-photo{display:flex!important;align-items:center!important;justify-content:center!important;border-radius:12px!important;border-right:0!important;overflow:visible!important;padding:6px!important;min-height:0!important;align-self:center!important;aspect-ratio:1/1!important}
+html body.bc-atacadao .bora-category-card .bora-category-photo img{position:static!important;inset:auto!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1/1!important;object-fit:contain!important;border-radius:8px!important;padding:0!important;clip-path:none!important;transform:none!important}
 .bora-category-body{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;padding:12px}
 .bora-category-body h3{font-size:18px;line-height:1.25;color:#71380f;margin:0 0 8px;text-transform:none;overflow-wrap:anywhere}
 .bora-category-body p{font-size:14px;color:#75685e;margin:0 0 12px}
