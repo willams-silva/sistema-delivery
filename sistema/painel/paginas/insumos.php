@@ -50,6 +50,39 @@ try {
     $bcQ->execute([$bcEmpresa]);
     $bcItens=$bcQ->fetchAll(PDO::FETCH_ASSOC);
 ?>
+<?php
+try {
+if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['bc_materia_salvar'])) {
+ $nome=trim((string)($_POST['mp_nome']??'')); $compra=trim((string)($_POST['mp_compra']??'')); $un=(string)($_POST['mp_un']??'');
+ $nums=[]; foreach(['fator','custo','saldo','minimo'] as $k){$v=str_replace(',','.',trim((string)($_POST['mp_'.$k]??''))); $nums[$k]=preg_match('/^\d{1,12}(\.\d{1,6})?$/D',$v)?$v:null;}
+ if (!hash_equals($_SESSION['bc_insumo_csrf'],(string)($_POST['bc_token']??'')) || $nome==='' || strlen($nome)>150 || $compra==='' || strlen($compra)>30 || !in_array($un,['g','ml','un'],true) || in_array(null,$nums,true) || (float)$nums['fator']<=0) {
+ echo '<div class="alert alert-warning">Confira os campos do novo insumo.</div>';
+ } else {
+ $q=$pdo->prepare("INSERT INTO producao_materias_primas (empresa,nome,unidade_compra,unidade_base,quantidade_base_por_compra,custo_compra,estoque_base,estoque_minimo_base) VALUES (?,?,?,?,?,?,?,?)");
+ try {$q->execute([$bcEmpresa,$nome,$compra,$un,$nums['fator'],$nums['custo'],$nums['saldo'],$nums['minimo']]); echo '<div class="alert alert-success">Insumo cadastrado.</div>';} catch(PDOException $e){if($e->getCode()==='23000') echo '<div class="alert alert-warning">Já existe um insumo com esse nome.</div>'; else throw $e;}
+ }
+}
+$q=$pdo->prepare("SELECT * FROM producao_materias_primas WHERE empresa=? ORDER BY nome");$q->execute([$bcEmpresa]);$materias=$q->fetchAll(PDO::FETCH_ASSOC);
+?>
+<details class="mb-3"><summary class="btn btn-primary"><i class="fa fa-plus me-2"></i>Novo Insumo</summary>
+<form method="post" action="index.php?pagina=insumos" class="row g-3 mt-2">
+<input type="hidden" name="bc_token" value="<?= $bcEsc($_SESSION['bc_insumo_csrf']) ?>">
+<div class="col-md-6"><label>Nome</label><input class="form-control" name="mp_nome" maxlength="150" required></div>
+<div class="col-md-3"><label>Unidade de compra (kg, pacote, litro)</label><input class="form-control" name="mp_compra" maxlength="30" required></div>
+<div class="col-md-3"><label>Unidade de consumo</label><select class="form-select" name="mp_un"><option value="g">Grama</option><option value="ml">Mililitro</option><option value="un">Unidade</option></select></div>
+<?php foreach(['fator'=>'Quantidade de consumo por compra','custo'=>'Custo da compra (R$)','saldo'=>'Estoque inicial na unidade de consumo','minimo'=>'Estoque mínimo na unidade de consumo'] as $k=>$label): ?>
+<div class="col-md-3"><label><?= $bcEsc($label) ?></label><input class="form-control" name="mp_<?= $k ?>" type="number" step="0.000001" min="<?= $k==='fator'?'0.000001':'0' ?>" value="<?= $k==='fator'?'1000':'0' ?>" required></div>
+<?php endforeach; ?>
+<div class="col-12"><small>Exemplo: 1 kg = 1000 g; estoque de 2 kg = 2000 g.</small></div>
+<div class="col-12"><button class="btn btn-primary" name="bc_materia_salvar" value="1">Salvar insumo</button></div>
+</form></details>
+<h5>Matérias-primas cadastradas</h5>
+<div class="table-responsive mb-4"><table class="table table-bordered"><thead><tr><th>Nome</th><th>Compra</th><th>Custo de aquisição</th><th>Custo unitário</th><th>Estoque</th><th>Mínimo</th><th>Ativo</th></tr></thead><tbody>
+<?php foreach($materias as $mp): ?><tr><td><?= $bcEsc($mp['nome']) ?></td><td><?= $bcEsc($mp['unidade_compra']) ?> (<?= $bcEsc($mp['quantidade_base_por_compra']) ?> <?= $bcEsc($mp['unidade_base']) ?>)</td><td>R$ <?= number_format((float)$mp['custo_compra'],2,',','.') ?></td><td>R$ <?= number_format((float)$mp['custo_compra']/max(0.000001,(float)$mp['quantidade_base_por_compra']),6,',','.') ?></td><td><?= $bcEsc($mp['estoque_base']) ?> <?= $bcEsc($mp['unidade_base']) ?></td><td><?= $bcEsc($mp['estoque_minimo_base']) ?></td><td><?= $bcEsc($mp['ativo']) ?></td></tr><?php endforeach; ?>
+<?php if(!$materias): ?><tr><td colspan="7">Nenhuma matéria-prima cadastrada.</td></tr><?php endif; ?>
+</tbody></table></div>
+<?php } catch(PDOException $e){error_log('Materias primas: '.$e->getMessage());echo '<div class="alert alert-warning">Não foi possível acessar o cadastro de matérias-primas.</div>';} ?>
+<h5>Vínculos com produtos existentes</h5>
 <details class="mb-3"><summary class="btn btn-primary"><i class="fa fa-plus me-2"></i>Vincular ou editar insumo</summary>
 <form method="post" action="index.php?pagina=insumos" class="row g-3 mt-2">
 <input type="hidden" name="bc_token" value="<?= $bcEsc($_SESSION['bc_insumo_csrf']) ?>">
