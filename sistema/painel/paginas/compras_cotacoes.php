@@ -69,12 +69,38 @@ if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['salvar_proposta
   $pdo->commit(); $_SESSION['csrf_compras_cot']=bin2hex(random_bytes(32)); $msgCot='Proposta salva com sucesso.';
  } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); $erroCot=true; $msgCot='Não foi possível salvar a proposta. Confira os valores, prazo e itens.'; }
 }
+if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['selecionar_proposta']) && !isset($_POST['vincular_fornecedores']) && !isset($_POST['salvar_proposta'])) {
+ try {
+  if (!$adminCot || !hash_equals($_SESSION['csrf_compras_cot'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
+  $pid=filter_var($_POST['proposta_id'] ?? null,FILTER_VALIDATE_INT);
+  $cid=filter_var($_POST['cotacao_id'] ?? null,FILTER_VALIDATE_INT);
+  $uid=(int)($_SESSION['id'] ?? 0);
+  $motivo=trim((string)($_POST['motivo_decisao'] ?? ''));
+  if (!$pid || !$cid || !$uid || $motivo==='' || strlen($motivo)>1000) throw new RuntimeException('Dados inválidos.');
+  $pdo->beginTransaction();
+  $q=$pdo->prepare("SELECT c.solicitacao FROM compras_cotacoes c JOIN compras_solicitacoes s ON s.id=c.solicitacao AND s.empresa=c.empresa WHERE c.id=? AND c.empresa=? AND c.status='Aberta' AND s.status='Aprovada' FOR UPDATE");
+  $q->execute([$cid,$empresaCot]); $sid=$q->fetchColumn();
+  if (!$sid) throw new RuntimeException('Cotação indisponível.');
+  $q=$pdo->prepare("SELECT p.id FROM compras_cotacoes_propostas p JOIN fornecedores f ON f.id=p.fornecedor AND f.empresa=? WHERE p.id=? AND p.cotacao=? AND p.status='Recebida' AND (p.validade IS NULL OR p.validade>=?) FOR UPDATE");
+  $q->execute([$empresaCot,$pid,$cid,date('Y-m-d')]);
+  if (!$q->fetchColumn()) throw new RuntimeException('Proposta indisponível.');
+  $q=$pdo->prepare("SELECT COUNT(*) total,COUNT(i.id) preenchidos FROM compras_solicitacoes_itens s LEFT JOIN compras_cotacoes_itens i ON i.solicitacao_item=s.id AND i.proposta=? WHERE s.solicitacao=?");
+  $q->execute([$pid,$sid]); $cont=$q->fetch(PDO::FETCH_ASSOC);
+  if (!(int)$cont['total'] || (int)$cont['total']!==(int)$cont['preenchidos']) throw new RuntimeException('Proposta incompleta.');
+  $q=$pdo->prepare("UPDATE compras_cotacoes_propostas SET status=CASE WHEN id=? THEN 'Selecionada' ELSE 'Descartada' END WHERE cotacao=?");
+  $q->execute([$pid,$cid]);
+  $q=$pdo->prepare("UPDATE compras_cotacoes SET status='Encerrada',decidido_por=?,decidido_em=NOW(),motivo_decisao=? WHERE id=? AND empresa=? AND status='Aberta'");
+  $q->execute([$uid,$motivo,$cid,$empresaCot]);
+  if ($q->rowCount()!==1) throw new RuntimeException('Cotação indisponível.');
+  $pdo->commit(); $_SESSION['csrf_compras_cot']=bin2hex(random_bytes(32)); $msgCot='Fornecedor selecionado e cotação encerrada.';
+ } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); $erroCot=true; $msgCot='Não foi possível encerrar a cotação. Confira a proposta, a justificativa e a migração de decisão.'; }
+}
 $totaisCot = ['Aberta'=>0,'Encerrada'=>0,'Cancelada'=>0];
 try {
  $q=$pdo->prepare("SELECT c.status,COUNT(*) total FROM compras_cotacoes c JOIN compras_solicitacoes s ON s.id=c.solicitacao AND s.empresa=c.empresa WHERE c.empresa=? GROUP BY c.status");
  $q->execute([$empresaCot]);
  foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $totaisCot[$r['status']]=(int)$r['total'];
- $q=$pdo->prepare("SELECT c.id,c.solicitacao,c.status,c.criado_em,c.prazo_resposta,c.observacao,(SELECT COUNT(*) FROM compras_cotacoes_propostas p WHERE p.cotacao=c.id) fornecedores FROM compras_cotacoes c JOIN compras_solicitacoes s ON s.id=c.solicitacao AND s.empresa=c.empresa WHERE c.empresa=? ORDER BY c.id DESC LIMIT 100");
+ $q=$pdo->prepare("SELECT c.*,(SELECT COUNT(*) FROM compras_cotacoes_propostas p WHERE p.cotacao=c.id) fornecedores FROM compras_cotacoes c JOIN compras_solicitacoes s ON s.id=c.solicitacao AND s.empresa=c.empresa WHERE c.empresa=? ORDER BY c.id DESC LIMIT 100");
  $q->execute([$empresaCot]); $cotacoes=$q->fetchAll(PDO::FETCH_ASSOC);
  $fornecedoresCot=[]; $propostasCot=[];
  if ($adminCot) { $q=$pdo->prepare('SELECT id,nome FROM fornecedores WHERE empresa=? ORDER BY nome'); $q->execute([$empresaCot]); $fornecedoresCot=$q->fetchAll(PDO::FETCH_ASSOC); }
@@ -99,6 +125,7 @@ try {
 <?php foreach ($cotacoes as $c) { ?>
 <tr><td><?= $escCot($c['id']) ?></td><td><?= $escCot($c['solicitacao']) ?></td><td><?= $escCot($c['criado_em']) ?></td><td><?= $escCot($c['prazo_resposta'] ?? '—') ?></td><td><?= (int)$c['fornecedores'] ?></td><td><?= $escCot($c['status']) ?></td><td><button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#cotDet<?= (int)$c['id'] ?>"><i class="fa-solid fa-eye me-1"></i>Detalhes</button></td></tr>
 <tr><td colspan="7" class="p-0 border-0"><div class="collapse" id="cotDet<?= (int)$c['id'] ?>"><div class="p-3">
+<?php if ($c['status']==='Encerrada' && !empty($c['decidido_em'])) { ?><div class="alert alert-success"><strong>Cotação encerrada</strong><div>Responsável #<?= (int)$c['decidido_por'] ?> — <?= $escCot($c['decidido_em']) ?></div><div>Justificativa: <?= $escCot($c['motivo_decisao']) ?></div></div><?php } ?>
 <h6>Fornecedores vinculados</h6>
 <?php $vinculados=$propostasCot[$c['id']] ?? []; $idsVinculados=array_map('intval',array_column($vinculados,'fornecedor')); ?>
 <?php
@@ -106,7 +133,7 @@ $listaComparar=$itensCot[$c['id']] ?? [];
 $comparar=[];
 $hojeCot=date('Y-m-d');
 foreach ($vinculados as $prop) {
- if (!in_array($prop['status'],['Recebida','Selecionada'],true) || $prop['nome']===null || !$listaComparar) continue;
+ if (!in_array($prop['status'],['Recebida','Selecionada','Descartada'],true) || $prop['nome']===null || !$listaComparar) continue;
  $val=$precosCot[$prop['id']] ?? [];
  $sub=0; $completa=true;
  foreach ($listaComparar as $item) {
@@ -130,9 +157,14 @@ $brlCot=static function($v){return 'R$ '.number_format($v,2,',','.');};
 <?php if (!$comparar) { ?><p class="text-muted mb-0">Aguardando propostas completas para comparação.</p><?php } else { ?>
 <div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Fornecedor</th><th>Subtotal</th><th>Frete</th><th>Desconto</th><th>Total</th><th>Entrega</th><th>Pagamento</th><th>Validade</th></tr></thead><tbody>
 <?php foreach ($comparar as $prop) { $melhor=!$prop['vencida'] && $prop['total_centavos']===$menor; ?>
-<tr><td><?= $escCot($prop['nome']) ?> <?php if ($melhor) { ?><span class="badge bg-success">Menor custo</span><?php } ?><?php if ($prop['vencida']) { ?><span class="badge bg-warning text-dark">Vencida</span><?php } ?></td><td><?= $brlCot($prop['subtotal']) ?></td><td><?= $brlCot((float)$prop['frete']) ?></td><td><?= $brlCot((float)$prop['desconto']) ?></td><td><strong><?= $brlCot($prop['total_centavos']/100) ?></strong></td><td><?= $prop['prazo_entrega_dias']===null?'—':((int)$prop['prazo_entrega_dias'].' dia(s)') ?></td><td><?= $escCot($prop['condicao_pagamento'] ?: '—') ?></td><td><?= $escCot($prop['validade'] ?: 'Não informada') ?></td></tr>
+<tr><td><?= $escCot($prop['nome']) ?> <?php if ($prop['status']==='Selecionada') { ?><span class="badge bg-success">Selecionada</span><?php } ?><?php if ($melhor) { ?><span class="badge bg-success">Menor custo</span><?php } ?><?php if ($prop['vencida']) { ?><span class="badge bg-warning text-dark">Vencida</span><?php } ?></td><td><?= $brlCot($prop['subtotal']) ?></td><td><?= $brlCot((float)$prop['frete']) ?></td><td><?= $brlCot((float)$prop['desconto']) ?></td><td><strong><?= $brlCot($prop['total_centavos']/100) ?></strong></td><td><?= $prop['prazo_entrega_dias']===null?'—':((int)$prop['prazo_entrega_dias'].' dia(s)') ?></td><td><?= $escCot($prop['condicao_pagamento'] ?: '—') ?></td><td><?= $escCot($prop['validade'] ?: 'Não informada') ?></td></tr>
 <?php } ?></tbody></table></div>
 <?php if (count($validas)>=2) { ?><p class="mb-1"><strong>Economia potencial frente à proposta válida mais cara:</strong> <?= $brlCot(($maior-$menor)/100) ?><?php if ($maior>0) { ?> (<?= number_format(100*($maior-$menor)/$maior,2,',','.') ?>%)<?php } ?></p><?php } ?>
+<?php if ($adminCot && $c['status']==='Aberta' && $validas) { ?>
+<form method="post" action="index.php?pagina=compras_cotacoes" class="border rounded p-3 my-3" onsubmit="return confirm('Confirma a escolha e o encerramento da cotação?')">
+<input type="hidden" name="selecionar_proposta" value="1"><input type="hidden" name="cotacao_id" value="<?= (int)$c['id'] ?>"><input type="hidden" name="csrf" value="<?= $escCot($_SESSION['csrf_compras_cot']) ?>">
+<label class="form-label">Fornecedor vencedor</label><select name="proposta_id" class="form-select mb-2" required><option value="">Selecione</option><?php foreach ($validas as $prop) { if ($prop['status']!=='Recebida') continue; ?><option value="<?= (int)$prop['id'] ?>"><?= $escCot($prop['nome']) ?> — <?= $brlCot($prop['total_centavos']/100) ?></option><?php } ?></select>
+<label class="form-label">Justificativa da escolha</label><textarea name="motivo_decisao" class="form-control mb-2" required maxlength="1000"></textarea><button class="btn btn-success">Selecionar fornecedor e encerrar cotação</button></form><?php } ?>
 <?php if (!$validas) { ?><p class="text-warning">Nenhuma proposta dentro da validade.</p><?php } ?>
 <details><summary>Comparar preços unitários por produto</summary><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Produto</th><th>Quantidade</th><?php foreach ($comparar as $prop) { ?><th><?= $escCot($prop['nome']) ?></th><?php } ?></tr></thead><tbody>
 <?php foreach ($listaComparar as $item) { ?><tr><td><?= $escCot($item['nome'] ?? ('Produto #'.$item['produto'])) ?></td><td><?= $escCot($item['quantidade'].' '.$item['unidade']) ?></td><?php foreach ($comparar as $prop) { ?><td>R$ <?= number_format((float)$precosCot[$prop['id']][$item['id']],4,',','.') ?></td><?php } ?></tr><?php } ?>
