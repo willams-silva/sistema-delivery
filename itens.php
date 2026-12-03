@@ -253,6 +253,34 @@ li.list-group-item .valor-item-maior del{font-size:13px!important}
 .bora-photo-dialog button{display:block;margin:8px 0 8px auto;border:0;background:#a85b24;color:white;border-radius:20px;padding:8px 16px}
 @media(max-width:600px){li.list-group-item .row:has(img[src*="media-delivery.php?tipo=produtos"])>.col-2{flex-basis:100px;width:100px}li.list-group-item img[src*="media-delivery.php?tipo=produtos"]{width:100px!important;height:100px!important}li.list-group-item:has(img[src*="media-delivery.php?tipo=produtos"]){padding:12px!important}}
 </style>
+
+<?php if (strtolower(trim((string)($url_site ?? $_SESSION['url_site'] ?? ''), '/')) === 'atacadaodascarnes') { ?>
+<script>document.documentElement.classList.add('bc-atacadao-selection');</script>
+<style id="bc-atacadao-selection">
+html.bc-atacadao-selection body{background:#f5f5f5!important;color:#0b0b0b!important}
+html.bc-atacadao-selection body .navbar{background:#0b0b0b!important;border-bottom:3px solid #e30613!important}
+html.bc-atacadao-selection body .bc-unified-header .navbar-brand,html.bc-atacadao-selection body .bc-unified-header .navbar-brand > span{color:#fff!important}
+html.bc-atacadao-selection body .bc-unified-header a.bc-unified-back{background:#e30613!important;border-color:#e30613!important;color:#fff!important}
+html.bc-atacadao-selection body .titulo-itens,html.bc-atacadao-selection body .titulo-itens-pizza,html.bc-atacadao-selection body .titulo-itens-2{background:#fce8ea!important;color:#9b111e!important}
+html.bc-atacadao-selection body .list-group-item{background:#fff!important;border-color:#ddd!important}
+html.bc-atacadao-selection body .list-group-item:has(input:checked){border-color:#e30613!important}
+html.bc-atacadao-selection body .titulo-item,html.bc-atacadao-selection body .titulo-item small{color:#0b0b0b!important}
+html.bc-atacadao-selection body .subtitulo-item-menor{color:#555!important}
+html.bc-atacadao-selection body .form-check-input:checked{background-color:#e30613!important;border-color:#e30613!important}
+html.bc-atacadao-selection body input[type=radio],html.bc-atacadao-selection body input[type=checkbox]{accent-color:#e30613}
+html.bc-atacadao-selection body .btn-primary,html.bc-atacadao-selection body .btn-success,html.bc-atacadao-selection body .btn-warning,html.bc-atacadao-selection body .area-pedidos .btn,html.bc-atacadao-selection body .abaixo .btn,html.bc-atacadao-selection body .tpcheck-btn{background:#e30613!important;border-color:#e30613!important;color:#fff!important}
+html.bc-atacadao-selection body .btn-outline-success{color:#9b111e!important;border-color:#e30613!important}
+html.bc-atacadao-selection body .btn-outline-success:hover{background:#e30613!important;color:#fff!important}
+html.bc-atacadao-selection body .area-pedidos,html.bc-atacadao-selection body .tpcartinfo{background:#fff!important;border-color:#ddd!important}
+html.bc-atacadao-selection body .form-control,html.bc-atacadao-selection body textarea{background:#fff!important;border-color:#ddd!important;color:#0b0b0b!important}
+html.bc-atacadao-selection body .header__info-cart button{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;width:44px!important;height:44px!important;padding:0!important;background:#e30613!important;border:0!important;border-radius:12px!important}
+html.bc-atacadao-selection body .header__info-cart button i{display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;position:static!important}
+html.bc-atacadao-selection body .header__info-cart button img{width:23px!important;height:23px!important;filter:brightness(0) invert(1)}
+html.bc-atacadao-selection body #total-itens-carrinho{background:#fff!important;color:#9b111e!important;border-radius:50%!important}
+html.bc-atacadao-selection body .titulo-item span[style*="#b45b20"]{background:#e30613!important}
+</style>
+<?php } ?>
+
 <dialog class="bora-photo-dialog" id="bora-photo-dialog" aria-label="Foto do produto"><button type="button" aria-label="Fechar foto">Fechar ×</button><img alt="Foto ampliada do produto"></dialog>
 <script>
 (function(){
