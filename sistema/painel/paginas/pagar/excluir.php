@@ -14,6 +14,9 @@ try{
  $st=$pdo->prepare('SELECT id,arquivo,hash,descricao,valor,vencimento,data_pgto,forma_pgto,pago,subtotal,frequencia FROM pagar WHERE id=:id AND empresa=:empresa FOR UPDATE');
  $st->execute([':id'=>$id,':empresa'=>$id_empresa]);$conta=$st->fetch(PDO::FETCH_ASSOC);
  if(!$conta){$pdo->rollBack();http_response_code(404);exit('Conta não encontrada neste estabelecimento.');}
+$vinculoCompra=$pdo->prepare("SELECT recebimento FROM compras_recebimentos_financeiro WHERE pagar_id=? AND empresa=? LIMIT 1");
+$vinculoCompra->execute([(int)$id,(int)$id_empresa]);
+if ($vinculoCompra->fetchColumn()) { $pdo->rollBack(); http_response_code(409); exit('Conta vinculada a recebimento de compra. Utilize o fluxo de compras para correções.'); }
  $st=$pdo->prepare('DELETE FROM pagar WHERE id=:id AND empresa=:empresa');
  $st->execute([':id'=>$id,':empresa'=>$id_empresa]);
  if($st->rowCount()!==1)throw new RuntimeException('Exclusão não confirmada.');
