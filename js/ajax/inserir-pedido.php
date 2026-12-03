@@ -1,6 +1,7 @@
 <?php
 @session_start();
 require_once ('../../sistema/conexao.php');
+require_once __DIR__ . '/bc-loja-guard.php';
 require_once ('ApiConfig.php');
 
 $id_empresa = @$_SESSION['empresa'];
@@ -205,7 +206,7 @@ if ($total_reg > 0) {
 
     $total_carrinho += $total_item;
 
-    $query2 = $pdo->query("SELECT * FROM produtos where id = '$produto'");
+    $query2 = $pdo->query("SELECT * FROM produtos where id = '$produto' and empresa = '$id_empresa'");
     $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
     $id_categoria = $res2[0]['categoria'];
     $valor_produto = $res2[0]['valor_venda'];
@@ -217,7 +218,7 @@ if ($total_reg > 0) {
 
     if ($tem_estoque == 'Sim') {
       $total_produtos = $estoque - $quantidade;
-      $pdo->query("UPDATE produtos SET estoque = '$total_produtos' where id = '$produto'");
+      $pdo->query("UPDATE produtos SET estoque = '$total_produtos' where id = '$produto' and empresa = '$id_empresa'");
     }
 
   }
@@ -322,7 +323,7 @@ $mensagem .= '🧾 *_Detalhes do Pedido_* %0A%0A';
     }
 
 
-    $query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id_carrinho' and tabela = 'Variação' order by id asc limit 1");
+    $query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id_carrinho' and empresa = '$id_empresa' and tabela = 'Variação' order by id asc limit 1");
     $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
     $id_do_item = @$res2[0]['id_item'];
 
@@ -334,7 +335,7 @@ $mensagem .= '🧾 *_Detalhes do Pedido_* %0A%0A';
       $sigla_grade = '';
     }
 
-   $query2 = $pdo->query("SELECT * FROM produtos where id = '$id_produto'");
+   $query2 = $pdo->query("SELECT * FROM produtos where id = '$id_produto' and empresa = '$id_empresa'");
     $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
     if (@count(@$res2) > 0) {
       $nome_produto = $res2[0]['nome'];
@@ -348,7 +349,7 @@ $mensagem .= '🧾 *_Detalhes do Pedido_* %0A%0A';
 
 
 
-    $query3 = $pdo->query("SELECT * FROM unidade_medida where id = '$unidade'");
+    $query3 = $pdo->query("SELECT * FROM unidade_medida where id = '$unidade' and empresa = '$id_empresa'");
       $res3 = $query3->fetchAll(PDO::FETCH_ASSOC);
       if(@count($res3) > 0){
         $nome_unidade = $res3[0]['nome'];
@@ -410,7 +411,7 @@ $mensagem .= '🧾 *_Detalhes do Pedido_* %0A%0A';
     }
 
     //COMEÇAR VER OS ADICIONAIS E OUTROS DOS DEMAIS ITENS QUE NAO SAO PIZZA 2 SAB
-    $query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id_carrinho' and tabela = 'adicionais'");
+    $query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id_carrinho' and empresa = '$id_empresa' and tabela = 'adicionais'");
     $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
     $total_reg2 = @count($res2);
     if ($total_reg2 > 0) {
@@ -471,7 +472,7 @@ $mensagem .= '🧾 *_Detalhes do Pedido_* %0A%0A';
 
 
         //buscar os itens selecionados pela grade
-        $query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id_carrinho' and grade = '$id_da_grade'");
+        $query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id_carrinho' and empresa = '$id_empresa' and grade = '$id_da_grade'");
         $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
         $total_reg2 = @count($res2);
         if ($total_reg2 > 0) {
