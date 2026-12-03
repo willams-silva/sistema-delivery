@@ -20,6 +20,42 @@ if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['cancelar_pedido
   $_SESSION['csrf_compras_ped']=bin2hex(random_bytes(32)); $msgPed='Pedido cancelado com sucesso.';
  } catch (Throwable $e) { $erroPed=true; $msgPed='Não foi possível cancelar o pedido. Confira o status, a justificativa e a migração de cancelamento.'; }
 }
+// Quantidades em milésimos inteiros para evitar arredondamentos na validação.
+$milesPed=static function($v){$v=str_replace(',','.',trim((string)$v)); if (!preg_match('/^[0-9]{1,12}(?:\.[0-9]{1,3})?$/D',$v)) throw new RuntimeException('Quantidade inválida.'); $a=explode('.',$v); return (int)$a[0]*1000+(int)str_pad($a[1] ?? '',3,'0');};
+$decimalPed=static function($v){return intdiv($v,1000).'.'.str_pad((string)($v%1000),3,'0',STR_PAD_LEFT);};
+if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['receber_pedido']) && !isset($_POST['cancelar_pedido'])) {
+ try {
+  if (!$adminPed || !hash_equals($_SESSION['csrf_compras_ped'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
+  $pid=filter_var($_POST['pedido_id'] ?? null,FILTER_VALIDATE_INT); $uid=(int)($_SESSION['id'] ?? 0);
+  $quantidades=$_POST['quantidades'] ?? null;
+  $doc=is_string($_POST['documento'] ?? null)?trim($_POST['documento']):'';
+  $obs=is_string($_POST['observacao'] ?? null)?trim($_POST['observacao']):'';
+  if (!$pid || $pid<1 || !$uid || !is_array($quantidades) || count($quantidades)>100 || strlen($doc)>100 || strlen($obs)>4000) throw new RuntimeException('Dados inválidos.');
+  $pdo->beginTransaction();
+  $q=$pdo->prepare("SELECT id FROM compras_pedidos WHERE id=? AND empresa=? AND status IN ('Emitido','Parcial') FOR UPDATE");
+  $q->execute([$pid,$empresaPed]); if (!$q->fetchColumn()) throw new RuntimeException('Pedido indisponível.');
+  $q=$pdo->prepare("SELECT i.id,i.quantidade,i.unidade,COALESCE((SELECT SUM(ri.quantidade) FROM compras_recebimentos_itens ri JOIN compras_recebimentos rr ON rr.id=ri.recebimento WHERE ri.pedido_item=i.id AND rr.pedido=i.pedido AND rr.empresa=?),0) recebido FROM compras_pedidos_itens i WHERE i.pedido=?");
+  $q->execute([$empresaPed,$pid]); $linhas=$q->fetchAll(PDO::FETCH_ASSOC);
+  $validos=[]; $novos=[]; $completo=true;
+  foreach ($linhas as $i) {
+   $iid=$i['id']; $validos[$iid]=true;
+   $saldo=$milesPed($i['quantidade'])-$milesPed($i['recebido']);
+   $raw=$quantidades[$iid] ?? ''; if (!is_string($raw)) throw new RuntimeException('Quantidade inválida.');
+   $n=trim($raw)===''?0:$milesPed($raw);
+   if ($n>$saldo || $saldo<0 || (strtoupper(trim($i['unidade']))==='UN' && $n%1000!==0)) throw new RuntimeException('Quantidade excedente ou unidade inválida.');
+   if ($n>0) $novos[$iid]=$decimalPed($n);
+   if ($saldo>$n) $completo=false;
+  }
+  foreach ($quantidades as $iid=>$v) if (!isset($validos[$iid])) throw new RuntimeException('Item inválido.');
+  if (!$novos) throw new RuntimeException('Informe uma quantidade positiva.');
+  $q=$pdo->prepare("INSERT INTO compras_recebimentos (pedido,empresa,recebido_por,documento,observacao) VALUES (?,?,?,?,?)");
+  $q->execute([$pid,$empresaPed,$uid,$doc===''?null:$doc,$obs===''?null:$obs]); $rid=$pdo->lastInsertId();
+  $q=$pdo->prepare("INSERT INTO compras_recebimentos_itens (recebimento,pedido_item,quantidade) VALUES (?,?,?)");
+  foreach ($novos as $iid=>$n) $q->execute([$rid,$iid,$n]);
+  $q=$pdo->prepare("UPDATE compras_pedidos SET status=? WHERE id=? AND empresa=?"); $q->execute([$completo?'Recebido':'Parcial',$pid,$empresaPed]);
+  $pdo->commit(); $_SESSION['csrf_compras_ped']=bin2hex(random_bytes(32)); $msgPed='Recebimento #'.$rid.' registrado. Estoque e financeiro ainda não integrados.';
+ } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); $erroPed=true; $msgPed='Não foi possível registrar o recebimento. Confira as quantidades, unidades e saldo pendente.'; }
+}
 $totaisPed=['Emitido'=>0,'Parcial'=>0,'Recebido'=>0,'Cancelado'=>0];
 $statusPed=is_string($_GET['status_ped'] ?? null)?$_GET['status_ped']:'';
 if (!isset($totaisPed[$statusPed])) $statusPed='';
@@ -38,7 +74,7 @@ try {
  $q->execute($args); $pedidos=$q->fetchAll(PDO::FETCH_ASSOC); $itensPed=[];
  if ($pedidos) {
   $ids=array_column($pedidos,'id'); $marks=implode(',',array_fill(0,count($ids),'?'));
-  $q=$pdo->prepare("SELECT i.*,pr.nome FROM compras_pedidos_itens i JOIN compras_pedidos p ON p.id=i.pedido LEFT JOIN produtos pr ON pr.id=i.produto AND pr.empresa=p.empresa WHERE p.empresa=? AND p.id IN ($marks) ORDER BY i.id");
+  $q=$pdo->prepare("SELECT i.*,pr.nome,COALESCE((SELECT SUM(ri.quantidade) FROM compras_recebimentos_itens ri JOIN compras_recebimentos rr ON rr.id=ri.recebimento WHERE ri.pedido_item=i.id AND rr.pedido=p.id AND rr.empresa=p.empresa),0) recebido FROM compras_pedidos_itens i JOIN compras_pedidos p ON p.id=i.pedido LEFT JOIN produtos pr ON pr.id=i.produto AND pr.empresa=p.empresa WHERE p.empresa=? AND p.id IN ($marks) ORDER BY i.id");
   $q->execute(array_merge([$empresaPed],$ids)); foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $i) $itensPed[$i['pedido']][]=$i;
  }
 } catch (Throwable $e) { echo '<div class="alert alert-warning">Não foi possível consultar os pedidos de compra.</div>'; return; }
@@ -57,8 +93,9 @@ $linkPed=static function($pg) use ($statusPed,$buscaPed){return 'index.php?'.htt
 <tr><td>#<?= $id ?></td><td>#<?= (int)$p['cotacao'] ?></td><td><?= $escPed($p['fornecedor_nome'] ?? ('Fornecedor #'.$p['fornecedor'])) ?></td><td><?= $escPed($p['criado_em']) ?></td><td><?= $brlPed($total) ?></td><td><?= $escPed($p['status']) ?></td><td><button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#pedidoDet<?= $id ?>"><i class="fa-solid fa-eye me-1"></i>Detalhes</button> <a class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener" href="rel/compras_pedido_class.php?id=<?= $id ?>"><i class="fa-solid fa-file-pdf me-1"></i>PDF</a></td></tr>
 <tr><td colspan="7" class="p-0 border-0"><div class="collapse" id="pedidoDet<?= $id ?>"><div class="p-3"><?php if ($p['status']==='Cancelado') { ?><div class="alert alert-warning"><strong>Pedido cancelado</strong><div>Responsável #<?= (int)($p['cancelado_por'] ?? 0) ?> — <?= $escPed($p['cancelado_em'] ?? '—') ?></div><div>Motivo: <?= $escPed($p['motivo_cancelamento'] ?? 'Não informado') ?></div></div><?php } ?>
 <?php if ($adminPed && $p['status']==='Emitido') { ?><details class="mb-3"><summary class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-ban me-1"></i>Cancelar pedido</summary><form method="post" action="index.php?pagina=compras_pedidos" class="border rounded p-3 mt-2" onsubmit="return confirm('Confirma o cancelamento definitivo deste pedido?')"><input type="hidden" name="cancelar_pedido" value="1"><input type="hidden" name="pedido_id" value="<?= $id ?>"><input type="hidden" name="csrf" value="<?= $escPed($_SESSION['csrf_compras_ped']) ?>"><label class="form-label">Justificativa obrigatória</label><textarea name="motivo_cancelamento" class="form-control mb-2" required maxlength="1000"></textarea><button class="btn btn-danger">Confirmar cancelamento</button></form></details><?php } ?>
-<h6>Itens do pedido</h6><table class="table table-sm"><thead><tr><th>Produto</th><th>Quantidade</th><th>Valor unitário</th><th>Total</th></tr></thead><tbody>
-<?php foreach ($itensPed[$id] ?? [] as $i) { ?><tr><td><?= $escPed($i['nome'] ?? ('Produto #'.$i['produto'])) ?></td><td><?= $escPed($i['quantidade'].' '.$i['unidade']) ?></td><td>R$ <?= number_format((float)$i['valor_unitario'],4,',','.') ?></td><td><?= $brlPed((float)$i['quantidade']*(float)$i['valor_unitario']) ?></td></tr><?php } ?>
+<?php if ($adminPed && in_array($p['status'],['Emitido','Parcial'],true)) { ?><details class="mb-3"><summary class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-box-open me-1"></i>Registrar recebimento</summary><form method="post" action="index.php?pagina=compras_pedidos" class="border rounded p-3 mt-2" onsubmit="return confirm('Confirmar quantidades recebidas?')"><input type="hidden" name="receber_pedido" value="1"><input type="hidden" name="pedido_id" value="<?= $id ?>"><input type="hidden" name="csrf" value="<?= $escPed($_SESSION['csrf_compras_ped']) ?>"><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Produto</th><th>Pedido</th><th>Recebido</th><th>Pendente</th><th>Receber agora</th></tr></thead><tbody><?php foreach ($itensPed[$id] ?? [] as $i) { $saldo=$milesPed($i['quantidade'])-$milesPed($i['recebido']); ?><tr><td><?= $escPed($i['nome'] ?? ('Produto #'.$i['produto'])) ?></td><td><?= $escPed($i['quantidade'].' '.$i['unidade']) ?></td><td><?= $escPed($i['recebido']) ?></td><td><?= $escPed($decimalPed(max(0,$saldo))) ?></td><td><?php if ($saldo>0) { ?><input class="form-control" type="number" min="0" max="<?= $escPed($decimalPed($saldo)) ?>" step="<?= strtoupper(trim($i['unidade']))==='UN'?'1':'0.001' ?>" name="quantidades[<?= (int)$i['id'] ?>]" placeholder="0"><?php } else { ?>Completo<?php } ?></td></tr><?php } ?></tbody></table></div><label class="form-label">Nota fiscal / documento</label><input class="form-control mb-2" name="documento" maxlength="100"><label class="form-label">Observação</label><textarea class="form-control mb-2" name="observacao" maxlength="1000"></textarea><div class="alert alert-info">Registro de conferência: ainda não movimenta estoque ou financeiro.</div><button class="btn btn-primary">Confirmar recebimento</button></form></details><?php } ?>
+<h6>Itens do pedido</h6><table class="table table-sm"><thead><tr><th>Produto</th><th>Quantidade</th><th>Recebido</th><th>Pendente</th><th>Valor unitário</th><th>Total</th></tr></thead><tbody>
+<?php foreach ($itensPed[$id] ?? [] as $i) { ?><tr><td><?= $escPed($i['nome'] ?? ('Produto #'.$i['produto'])) ?></td><td><?= $escPed($i['quantidade'].' '.$i['unidade']) ?></td><td><?= $escPed($i['recebido']) ?></td><td><?= $escPed($decimalPed(max(0,$milesPed($i['quantidade'])-$milesPed($i['recebido'])))) ?></td><td>R$ <?= number_format((float)$i['valor_unitario'],4,',','.') ?></td><td><?= $brlPed((float)$i['quantidade']*(float)$i['valor_unitario']) ?></td></tr><?php } ?>
 </tbody></table><div>Subtotal: <?= $brlPed($p['subtotal']) ?> | Frete: <?= $brlPed($p['frete']) ?> | Desconto: <?= $brlPed($p['desconto']) ?></div><strong>Total: <?= $brlPed($total) ?></strong><div>Pagamento: <?= $escPed($p['condicao_pagamento'] ?: '—') ?> | Entrega: <?= $escPed($p['prazo_entrega_dias']===null?'—':$p['prazo_entrega_dias'].' dia(s)') ?></div></div></div></td></tr>
 <?php } if (!$pedidos) { ?><tr><td colspan="7" class="text-center">Nenhum pedido encontrado.</td></tr><?php } ?></tbody></table></div>
 <div class="d-flex justify-content-between align-items-center"><?php if ($paginaPed>1) { ?><a class="btn btn-outline-primary btn-sm" href="<?= $escPed($linkPed($paginaPed-1)) ?>">Anterior</a><?php } else { ?><span></span><?php } ?><span>Página <?= $paginaPed ?> de <?= $paginasPed ?></span><?php if ($paginaPed<$paginasPed) { ?><a class="btn btn-outline-primary btn-sm" href="<?= $escPed($linkPed($paginaPed+1)) ?>">Próxima</a><?php } else { ?><span></span><?php } ?></div>
