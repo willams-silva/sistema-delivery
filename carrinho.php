@@ -208,6 +208,17 @@ html.bc-atacadao-cart body .tpcartinfo,html.bc-atacadao-cart body .tpcart__check
 html.bc-atacadao-cart body .tpcart__title{background:#0b0b0b!important;color:#fff!important}
 html.bc-atacadao-cart body .tpcart__content-title,html.bc-atacadao-cart body .tpcart__total-price{color:#111!important}
 html.bc-atacadao-cart body:has(#listar-itens-carrinho [data-carrinho-vazio="1"]) .area-pedidos{display:none!important}
+
+/* Atacadao: override shared cart header and AJAX empty-state button. */
+html.bc-atacadao-cart body .main-container .navbar.bc-unified-header .navbar-brand,
+html.bc-atacadao-cart body .main-container .navbar.bc-unified-header .navbar-brand > span,
+html.bc-atacadao-cart body .bc-unified-header .navbar-brand > span{color:#fff!important}
+html.bc-atacadao-cart body #listar-itens-carrinho .bc-carrinho-vazio a.btn.btn-warning,
+html.bc-atacadao-cart body #listar-itens-carrinho .bc-carrinho-vazio a.btn.btn-warning:visited{background:#e30613!important;background-image:none!important;border-color:#e30613!important;color:#fff!important}
+html.bc-atacadao-cart body #listar-itens-carrinho .bc-carrinho-vazio a.btn.btn-warning:hover,
+html.bc-atacadao-cart body #listar-itens-carrinho .bc-carrinho-vazio a.btn.btn-warning:focus,
+html.bc-atacadao-cart body #listar-itens-carrinho .bc-carrinho-vazio a.btn.btn-warning:active{background:#9b111e!important;background-image:none!important;border-color:#9b111e!important;color:#fff!important}
+html.bc-atacadao-cart body #listar-itens-carrinho .bc-carrinho-vazio a.btn.btn-warning i{color:#fff!important}
 </style>
 <?php } ?>
 
