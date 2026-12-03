@@ -808,6 +808,36 @@ html body .main-header .main-header-message > a.new.nav-link:has(> .header-badge
 html body .main-header .main-header-message > a.new.nav-link > .header-badge{position:absolute!important;top:2px!important;right:1px!important;left:auto!important;bottom:auto!important;transform:none!important;margin:0!important;display:inline-flex!important;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 4px!important;border:1px solid #4e2d20;border-radius:12px!important;color:#fff!important;font-size:11px!important;line-height:1!important;box-sizing:border-box;z-index:1}
 @media(max-width:767px){html body .main-header .main-header-message > a.new.nav-link:has(> .header-badge){min-width:34px;padding:8px!important}html body .main-header .main-header-message > a.new.nav-link > .header-badge{right:0!important;top:2px!important;min-width:17px;height:17px;font-size:10px!important}}
 </style>
+<?php if (in_array(strtolower(trim((string)($config['url_site'] ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true)): ?>
+<style id="tema-atacadao-carnes">
+:root { --primary-color:#b50909; --primary-rgb:181,9,9; --ac-red:#b50909; --ac-dark:#450909; }
+html body .app-sidebar,html body .main-sidebar-header,html body .app-sidebar .main-sidemenu,html body .app-sidebar .side-menu,html body .app-sidebar .sidebar-scroll,html body .app-sidebar .ps-content,html body .app-sidebar .slide-menu {background:#151515!important;background-image:none!important}
+html body .app-sidebar .side-menu__item,html body .app-sidebar .side-menu__label,html body .app-sidebar .side-menu__icon,html body .app-sidebar .slide-item {color:#fff!important}
+html body .app-sidebar .side-menu__item:hover,html body .app-sidebar .side-menu__item.active,html body .app-sidebar .slide-item.active {background:#b50909!important;border-radius:9px}
+html body .main-header.side-header,html body .main-header .main-container,html body .main-footer {background:#350b0b!important;color:#fff!important;border-color:#450909!important}
+html body .main-header .ocultar_mobile,html body .main-header .ocultar_mobile > div,html body .main-header .nav-link,html body .main-header .nav-link > i,html body .main-header .header-icon,html body .main-header .header-icon-svgs,html body .main-header .app-sidebar__toggle i,html body .main-header #btn_ocultar_menu {color:#fff!important}
+html body .main-header .header-icon-svgs * {stroke:currentColor!important}
+html body .btn-primary,html body .bg-primary,html body .page-item.active .page-link {background:#b50909!important;border-color:#b50909!important;color:#fff!important}
+html body .btn-primary:hover {background:#850707!important;border-color:#850707!important}
+html body .btn-outline-primary,html body .btn-outline-secondary {color:#a40808!important;border-color:#a40808!important;background:#fff!important}
+html body .form-control:focus,html body .form-select:focus {border-color:#b50909!important;box-shadow:0 0 0 .18rem rgba(181,9,9,.16)!important}
+html body .bc-dashboard-mobile {color:#242424!important}
+html body .bc-dashboard-mobile .ux-home-intro {background:linear-gradient(115deg,#fbe4e4,#fff 80%)!important;border:1px solid #edcaca!important;color:#242424!important;border-radius:18px!important}
+html body .bc-dashboard-mobile .ux-home-intro h1,html body .bc-dashboard-mobile .ux-home-intro h2,html body .bc-dashboard-mobile .ux-home-intro p {color:#242424!important}
+html body .bc-dashboard-mobile .ux-home-eyebrow {color:#a40808!important}
+html body .bc-dashboard-mobile .ux-shortcut {background:#fff!important;color:#a40808!important;border:1px solid #b50909!important}
+html body .bc-dashboard-mobile .card {background:#fff!important;color:#242424!important;border:1px solid #eadada!important;border-radius:14px!important}
+html body .bc-dashboard-mobile .card .text-muted,html body .bc-dashboard-mobile > .text-muted {color:#595959!important}
+html body .bc-dashboard-mobile .row[aria-label="Resumo financeiro do período"] .card,html body .bc-dashboard-mobile .row[aria-label="Estornos e recebimento líquido"] .card {background:linear-gradient(125deg,#450909,#850707 85%,#b50909)!important;color:#fff!important;border:0!important;box-shadow:0 4px 12px #45090920!important;min-height:125px}
+html body .bc-dashboard-mobile .row[aria-label="Resumo financeiro do período"] .card > div,html body .bc-dashboard-mobile .row[aria-label="Estornos e recebimento líquido"] .card > div {color:#fff!important;opacity:1!important}
+html body .bc-dashboard-mobile .row[aria-label="Resumo financeiro do período"] .fs-5,html body .bc-dashboard-mobile .row[aria-label="Estornos e recebimento líquido"] .fs-5 {font-size:1.7rem!important}
+html body .bc-dashboard-filter label,html body .bc-dashboard-filter .text-muted {color:#333!important}
+html body .bc-dashboard-filter .form-control,html body .bc-dashboard-filter .form-select {background-color:#fff!important;color:#242424!important;border-color:#caa!important;color-scheme:light}
+html body .bc-dashboard-mobile .table th,html body .bc-dashboard-mobile .table td {background:#fff!important;color:#242424!important;border-color:#eadada!important}
+html body .bc-dashboard-mobile .table thead th {background:#fbe4e4!important;color:#750909!important}
+</style>
+<?php endif; ?>
+
 </head>
 
 <body class="ltr main-body app sidebar-mini">
