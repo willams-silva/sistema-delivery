@@ -70,6 +70,11 @@ try {
  $stmt=$pdo->prepare("INSERT INTO carrinho (sessao, cliente, produto, quantidade, total_item, obs, pedido, id_sabor, data, variacao, mesa, nome_cliente, sabores, nome_produto, borda, categoria, status, hora, empresa) VALUES (?,0,?,1,?,?,?,0,curDate(),0,?,'',?,?,0,?,?,curTime(),?)");
  $stmt->execute([$_SESSION['sessao_usuario'],$produto_id,$total,$obs_final,$pedido,$mesa,$limite,$nome_produto,(int)$p['categoria'],$status,$id_empresa]);
  $carrinho=(int)$pdo->lastInsertId();
+ $stmtProteina=$pdo->prepare("INSERT INTO producao_venda_proteinas (empresa,carrinho,adicional_cat,quantidade) VALUES (?,?,?,1)");
+ foreach ($ids as $idProteina) {
+    $stmtProteina->execute([$id_empresa,$carrinho,$idProteina]);
+ }
+
  $stmt=$pdo->prepare("INSERT INTO temp (sessao,tabela,id_item,id_sabor,carrinho,data,categoria,quantidade,valor_item,empresa) VALUES (?,'adicionais',?,0,?,curDate(),'Sim',?,?,?)");
  foreach ($extras_validados as $a) $stmt->execute([$_SESSION['sessao_usuario'],$a['id'],$carrinho,$a['quantidade'],$a['valor'],$id_empresa]);
  if ($pedido) {
