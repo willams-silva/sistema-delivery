@@ -6,6 +6,24 @@ if (@$categorias == 'ocultar') {
 }
 $pag = 'categorias';
 ?>
+
+<?php if (in_array(strtolower(trim((string)($url_site ?? $config['url_site'] ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true)): ?>
+<style>
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) .modal-content {background:#fff!important;color:#242424!important;border:1px solid #edcaca!important}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) .modal-header {background:var(--ac-red,#b50909)!important;color:#fff!important;border-color:#850707!important}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) .modal-header :is(h4,span,button) {color:#fff!important}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) .modal-header .btn-close {filter:brightness(0) invert(1);opacity:1}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) :is(.modal-body,.modal-footer) {background:#fff!important;color:#242424!important;border-color:#edcaca!important}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) label {color:#450909!important}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) :is(.form-control,.form-select) {background-color:#fff!important;color:#242424!important;border-color:#cbbbbb!important;color-scheme:light}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) .form-control::placeholder {color:#666!important;opacity:1}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) :is(.form-control,.form-select):focus {border-color:#b50909!important;box-shadow:0 0 0 .18rem rgba(181,9,9,.16)!important}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) .form-control::file-selector-button {background:#fbe4e4!important;color:#450909!important;border-color:#edcaca!important}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) .btn.btn-primary {background:var(--ac-red,#b50909)!important;color:#fff!important;border-color:#b50909!important}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) .btn.btn-primary:hover {background:#850707!important;border-color:#850707!important}
+</style>
+<?php endif; ?>
+
 <div class="card mb-3" style="margin-top:16px;border:1px solid #e2e8f0;border-radius:14px"><div class="card-body d-flex align-items-center flex-wrap gap-3"><h2 class="mb-0" style="font-size:21px;font-weight:600;color:#4e2d20"><i class="fa-solid fa-layer-group me-2"></i>Gestão de Categorias</h2><span style="font-size:12px;color:#795038">Organize as categorias, produtos e opções do cardápio.</span></div></div>
 <div class="breadcrumb-header justify-content-between ux-admin-register-toolbar">
 	<div class="left-content mt-2">
