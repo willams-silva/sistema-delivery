@@ -196,6 +196,12 @@ if ($filtro == 'Vencidas') {
 
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
+$bcCompras=[];
+try {
+ $st=$pdo->prepare('SELECT f.pagar_id,f.recebimento,r.pedido FROM compras_recebimentos_financeiro f JOIN compras_recebimentos r ON r.id=f.recebimento AND r.empresa=f.empresa WHERE f.empresa=? AND f.pagar_id IS NOT NULL');
+ $st->execute([(int)$id_empresa]); foreach($st->fetchAll(PDO::FETCH_ASSOC) as $v) $bcCompras[$v['pagar_id']]=$v;
+} catch(Throwable $e) { echo '<div class="alert alert-warning">Não foi possível verificar os vínculos de compras.</div>'; return; }
+
 echo <<<'BCVIEW'
 <style>
 html body #listar #tabela tbody td:last-child a.btn{display:inline-flex!important;align-items:center;justify-content:center;width:38px;height:38px;padding:0!important;margin:3px;border:1px solid currentColor!important;border-radius:9px!important;color:var(--bc-action,#795038)!important;background:var(--bc-bg,#fff0df)!important;transition:background .18s,color .18s,transform .18s}
@@ -260,6 +266,7 @@ html body #listar #tabela .bc-no-attachment,html body #listar #tabela .bc-attach
 html body #listar #tabela .bc-no-attachment{display:inline-flex}
 html body #listar #tabela .bc-attachment-fallback{display:none}
 html body #listar #tabela .bc-attachment-error .bc-attachment-fallback{display:inline-flex}
+#listar .bc-compra-origem{display:block;margin-top:6px;font-size:12px;font-weight:600;color:#795038;white-space:normal} #listar .bc-compra-lock{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;color:#795038;border:1px solid #d7c5b7;border-radius:9px;background:#f8efe6;vertical-align:middle;margin:3px}
 </style>
 <div id="bc-pay-list-view"><span>Visualização:</span><button type="button" data-view="cards" aria-pressed="true"><i class="fe fe-grid"></i> Cartões</button><button type="button" data-view="table" aria-pressed="false"><i class="fe fe-list"></i> Tabela</button></div>
 <script>
@@ -510,15 +517,20 @@ HTML;
 
 		$bcSemAnexo = '<span class="bc-no-attachment"><i class="fa fa-file-o" aria-hidden="true"></i> Sem anexo</span>';
 		$bcArquivoHtml = in_array(strtolower(trim((string)$arquivo)), ['', 'sem-foto.png', 'sem-foto.jpg', 'sem-arquivo.png'], true) ? $bcSemAnexo : '<a href="images/contas/'.htmlspecialchars($arquivo, ENT_QUOTES, 'UTF-8').'" target="_blank" rel="noopener"><img class="rounded-circle" src="images/contas/'.htmlspecialchars($tumb_arquivo, ENT_QUOTES, 'UTF-8').'" width="30" height="30" alt="Anexo" onerror="this.hidden=true;this.parentElement.classList.add(\'bc-attachment-error\')"><span class="bc-attachment-fallback"><i class="fa fa-file-o"></i> Ver arquivo</span></a>';
+        $bcVinculo=$bcCompras[$id] ?? null;
+        $bcOrigem=$bcVinculo ? '<span class="bc-compra-origem"><i class="fa fa-lock" aria-hidden="true"></i> Compra protegida · Pedido #'.(int)$bcVinculo['pedido'].' · Recebimento #'.(int)$bcVinculo['recebimento'].'</span>' : '';
+        $bcOcultarEdicao=$bcVinculo?'ocultar':$ocultar;
+        $bcSelecao=$bcVinculo?'disabled':'';
+        $bcCadeado=$bcVinculo?'<span class="bc-compra-lock" title="Conta vinculada: edição, exclusão e parcelamento indisponíveis" aria-label="Conta protegida"><i class="fa fa-lock"></i></span>':'';
 		echo <<<HTML
 <tr style="background: {$classe_pago2}">
 <td align="center">
 <div class="custom-checkbox custom-control">
-<input type="checkbox" class="custom-control-input" id="seletor-{$id}" onchange="selecionar('{$id}')">
+<input type="checkbox" class="custom-control-input" id="seletor-{$id}" {$bcSelecao} onchange="selecionar('{$id}')">
 <label for="seletor-{$id}" class="custom-control-label mt-1 text-dark"></label>
 </div>
 </td>
-<td><i class="fa fa-square {$classe_pago} mr-1"></i> {$descricao}</td>
+<td><i class="fa fa-square {$classe_pago} mr-1"></i> {$descricao}{$bcOrigem}</td>
 <td> {$nome_pessoa}</td>
 <td class="">R$ {$valor_finalF} <small><a href="#" onclick="mostrarResiduos('{$id}')" class="text-danger" title="Ver Resíduos">{$vlr_antigo_conta}</a></small></td>	
 <td class="esc {$classe_venc}">{$vencimentoF}</td>
@@ -527,18 +539,19 @@ HTML;
 <td class="text-center">{$bcArquivoHtml}</td>
 
 <td>
-	<big><a class="{$ocultar}" href="#" onclick="editar('{$id}','{$descricao}','{$valor}','{$fornecedor}','{$funcionario}','{$vencimento}','{$data_pgto}','{$forma_pgto}','{$frequencia}','{$obs}','{$tumb_arquivo}')" title="Editar Dados"><i class="fa fa-edit text-info"></i></a></big>
+    {$bcCadeado}
+	<big><a class="{$bcOcultarEdicao}" href="#" onclick="editar('{$id}','{$descricao}','{$valor}','{$fornecedor}','{$funcionario}','{$vencimento}','{$data_pgto}','{$forma_pgto}','{$frequencia}','{$obs}','{$tumb_arquivo}')" title="Editar Dados"><i class="fa fa-edit text-info"></i></a></big>
 
 
 
-	<big><a class="{$ocultar}" href="#" onclick="excluirConta('{$id}')" title="Excluir"><i class="fa fa-trash-can text-danger"></i></a></big>
+	<big><a class="{$bcOcultarEdicao}" href="#" onclick="excluirConta('{$id}')" title="Excluir"><i class="fa fa-trash-can text-danger"></i></a></big>
 
 <big><a href="#" onclick="mostrar('{$descricao}','{$valorF}','{$nome_pessoa}','{$vencimentoF}','{$data_pgtoF}','{$nome_pgto}','{$nome_frequencia}','{$obs}','{$tumb_arquivo}','{$multaF}','{$jurosF}','{$descontoF}','{$subtotalF}','{$nome_usu_lanc}','{$nome_usu_pgto}', '{$pago}', '{$arquivo}','{$telefone_pessoa}','{$pix_pessoa}','{$tipo_pessoa}')" title="Mostrar Dados"><i class="fa fa-info-circle text-primary"></i></a></big>
 
 
 <big><a class="{$ocultar}" href="#" onclick="baixar('{$id}', '{$valor}', '{$descricao}', '{$forma_pgto}', '{$valor_multa}', '{$valor_juros}')" title="Baixar Conta"><i class="fa fa-check-square" style="color:#079934"></i></a></big>
 
-	<big><a class="{$ocultar}" href="#" onclick="parcelar('{$id}', '{$valor}', '{$descricao}')" title="Parcelar Conta"><i class="fa fa-calendar-o" style="color:#7f7f7f"></i></a></big>
+	<big><a class="{$bcOcultarEdicao}" href="#" onclick="parcelar('{$id}', '{$valor}', '{$descricao}')" title="Parcelar Conta"><i class="fa fa-calendar-o" style="color:#7f7f7f"></i></a></big>
 
 		<big><a href="#" onclick="arquivo('{$id}', '{$descricao}')" title="Inserir / Ver Arquivos"><i class="fa fa-file-o taxt-danger"></i></a></big>
 
