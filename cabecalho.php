@@ -136,6 +136,23 @@ if ($config_contatos_loja) {
 </style>
 
 
+<script>
+(function(){
+  var loja = <?=json_encode($url_site, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)?>;
+  if(window.jQuery) jQuery.ajaxPrefilter(function(options, original, xhr){
+    try {
+      var target = new URL(options.url, document.baseURI);
+      if(target.origin === location.origin && /\/js\/ajax\/(add-carrinho|mudar-quant-carrinho|excluir-carrinho|excluir-adicionais|listar-itens-carrinho|add-carrinho-mista)\.php$/.test(target.pathname)) xhr.setRequestHeader('X-BC-Loja', loja);
+    } catch(e){}
+  });
+  if(window.jQuery) jQuery(document).ajaxError(function(event,xhr){
+    if(xhr.status===409 && (xhr.responseText||'').indexOf('A loja ativa mudou.')===0 && !window.bcLojaAvisada){
+      window.bcLojaAvisada=true;
+      alert('A loja ativa mudou. Atualize esta página antes de continuar.');
+    }
+  });
+})();
+</script>
 </head>
 
 <body>
