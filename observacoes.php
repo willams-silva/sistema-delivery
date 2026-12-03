@@ -301,7 +301,7 @@ body.selecao-cardapio { background:#fffaf5 !important; color:#503827; }
 		<div class="container-fluid">
 			<div class="navbar-brand">
 
-				<a href="categoria-<?php echo $url_cat ?>"><big><i class="bi bi-arrow-left"></i></big><small></small></a>
+				<a href="categoria-<?php echo $url_cat ?>?loja=<?php echo rawurlencode($url_site); ?>"><big><i class="bi bi-arrow-left"></i></big><small></small></a>
 
 				<span style="margin-left: 15px; font-size:14px">RESUMO DO ITEM <?php echo $nome_mesa ?> <?php echo @$_SESSION['pedido_balcao'] ?></span>
 			</div>
@@ -446,7 +446,7 @@ body.selecao-cardapio { background:#fffaf5 !important; color:#503827; }
 
 				if (mensagem.trim() == "Inserido com Sucesso") {
 
-					window.location = 'carrinho';
+					window.location = 'carrinho?loja=<?php echo rawurlencode($url_site); ?>';
 
 				} else {
 					alert(mensagem)
