@@ -871,7 +871,7 @@ d.querySelector('button').addEventListener('click',()=>d.close());d.addEventList
             fetch(endpointMista.href,{
                 method:'POST',
                 credentials:'same-origin',
-                headers:{'Content-Type':'application/x-www-form-urlencoded'},
+                headers:{'Content-Type':'application/x-www-form-urlencoded','X-BC-Loja':<?=json_encode($url_site, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT)?>},
                 body:new URLSearchParams({
                     produto:cardMista.dataset.mista,
                     inclusas:JSON.stringify(inclusasMista),
