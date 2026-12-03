@@ -27,12 +27,25 @@ $unidade = isset($_POST['unidade']) && $_POST['unidade'] !== '' ? $_POST['unidad
 $codigo = $_POST['codigo'];
 $bc_meat = in_array(strtolower(trim((string)($url_site ?? $config['url_site'] ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true);
 $bc_weight = false;
+$bc_options = null;
 if ($bc_meat) {
     $own = $pdo->prepare("SELECT id FROM produtos WHERE id = ? AND empresa = ?");
     if ($id !== '') { $own->execute([(int)$id, $id_empresa]); if (!$own->fetchColumn()) { echo 'Produto inválido'; exit; } }
     $u = $pdo->prepare("SELECT unidade FROM unidade_medida WHERE id = ? AND empresa = ?");
     $u->execute([(int)$unidade, $id_empresa]);
     $bc_weight = strtoupper(trim((string)$u->fetchColumn())) === 'KG';
+    if ($bc_weight && isset($_POST['bc_cortes'], $_POST['bc_preparos'])) {
+        $bc_options = [];
+        foreach (['corte'=>'bc_cortes','preparo'=>'bc_preparos'] as $tipo=>$campo) {
+            if (!is_string($_POST[$campo]) || strlen($_POST[$campo]) > 12000) { echo 'Opções inválidas.'; exit; }
+            $nomes = array_values(array_unique(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $_POST[$campo])), function($v){return $v !== ''; })));
+            if (count($nomes)>50) { echo 'Máximo de 50 opções por tipo.'; exit; }
+            foreach ($nomes as $ordem=>$nome_opcao) {
+                if (mb_strlen($nome_opcao,'UTF-8')>100) { echo 'Cada opção deve ter até 100 caracteres.'; exit; }
+                $bc_options[] = [$tipo,$nome_opcao,$ordem];
+            }
+        }
+    }
     if ($bc_weight && isset($_POST['bc_peso_minimo'])) {
         $bc_vals = [];
         foreach (['bc_peso_minimo','bc_incremento','bc_tolerancia'] as $k) {
@@ -178,6 +191,12 @@ $bc_saved_id = $id !== '' ? (int)$id : (int)$pdo->lastInsertId();
 if ($bc_meat && $bc_weight && isset($bc_vals)) {
     $st = $pdo->prepare("INSERT INTO frigorifico_produtos_config (empresa, produto, peso_minimo, incremento, tolerancia_percentual) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE peso_minimo=VALUES(peso_minimo), incremento=VALUES(incremento), tolerancia_percentual=VALUES(tolerancia_percentual), ativo=1");
     $st->execute(array_merge([$id_empresa, $bc_saved_id], $bc_vals));
+}
+if ($bc_meat && $bc_weight && $bc_options !== null) {
+    $st = $pdo->prepare("UPDATE frigorifico_produtos_opcoes SET ativo=0 WHERE empresa=? AND produto=?");
+    $st->execute([$id_empresa,$bc_saved_id]);
+    $st = $pdo->prepare("INSERT INTO frigorifico_produtos_opcoes (empresa,produto,tipo,nome,ordem,ativo) VALUES (?,?,?,?,?,1) ON DUPLICATE KEY UPDATE ordem=VALUES(ordem),ativo=1");
+    foreach ($bc_options as $op) $st->execute(array_merge([$id_empresa,$bc_saved_id],$op));
 }
 if ($bc_meat) $pdo->commit();
 } catch (Throwable $e) {
