@@ -9,7 +9,7 @@ if ($bc_categoria_id > 0) {
   $bc_cat_query->execute([$bc_categoria_id, $id_empresa]);
   $bc_cat = $bc_cat_query->fetch(PDO::FETCH_ASSOC);
   if ($bc_cat && !empty($bc_cat['url'])) {
-    $bc_voltar_url = ($bc_cat['mais_sabores'] === 'Sim' ? 'categoria-sabores-' : 'categoria-') . rawurlencode($bc_cat['url']);
+    $bc_voltar_url = ($bc_cat['mais_sabores'] === 'Sim' ? 'categoria-sabores-' : 'categoria-') . rawurlencode($bc_cat['url']) . '?loja=' . rawurlencode($url_site);
     $bc_voltar_label = 'Voltar à categoria';
   }
 }
@@ -386,7 +386,7 @@ html body .bc-unified-header a.bc-unified-back:hover{background:#fff0dc!importan
     <?php }else{ ?>
 
       <?php if ($nome_mesa == "") { ?>
-        <a href='finalizar' class="btn btn-warning btn-lg">Finalizar Pedido <i class="fal fa-long-arrow-right"></i></a>
+        <a href='finalizar?loja=<?php echo rawurlencode($url_site); ?>' class="btn btn-warning btn-lg">Finalizar Pedido <i class="fal fa-long-arrow-right"></i></a>
       <?php } else { ?>
         
       <?php } ?>
@@ -496,7 +496,7 @@ html body .bc-unified-header a.bc-unified-back:hover{background:#fff0dc!importan
         $("#listar-itens-carrinho").html(result);
         // Nao oferecer finalizacao enquanto nao houver produtos no carrinho.
         var vazio = $("#listar-itens-carrinho [data-carrinho-vazio='1']").length > 0;
-        $(".area-pedidos .abaixo a[href='finalizar']").toggle(!vazio);
+        $(".area-pedidos .abaixo a[href^='finalizar']").toggle(!vazio);
         $(".area-pedidos .total-pedido").toggle(!vazio);
 
       }
