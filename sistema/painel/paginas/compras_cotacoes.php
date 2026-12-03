@@ -7,13 +7,14 @@ $adminCot = ($_SESSION['nivel'] ?? '') === 'Administrador';
 $permissoesCot=[];
 if (!$adminCot) {
  try {
-  $q=$pdo->prepare("SELECT DISTINCT a.chave FROM usuarios_permissoes up JOIN acessos a ON a.id=up.permissao JOIN usuarios u ON u.id=up.usuario WHERE up.usuario=? AND u.empresa=? AND a.chave IN ('compras_cot_fornecedores','compras_cot_propostas','compras_cot_decidir')");
+  $q=$pdo->prepare("SELECT DISTINCT a.chave FROM usuarios_permissoes up JOIN acessos a ON a.id=up.permissao JOIN usuarios u ON u.id=up.usuario WHERE up.usuario=? AND u.empresa=? AND a.chave IN ('compras_cot_fornecedores','compras_cot_propostas','compras_cot_decidir','compras_ped_emitir')");
   $q->execute([(int)($_SESSION['id'] ?? 0),$empresaCot]); $permissoesCot=$q->fetchAll(PDO::FETCH_COLUMN);
  } catch (Throwable $e) { echo 'Não foi possível verificar as permissões.'; return; }
 }
 $podeVincularCot=$adminCot || in_array('compras_cot_fornecedores',$permissoesCot,true);
 $podePropostaCot=$adminCot || in_array('compras_cot_propostas',$permissoesCot,true);
 $podeDecidirCot=$adminCot || in_array('compras_cot_decidir',$permissoesCot,true);
+$podeEmitirPed=$adminCot || in_array('compras_ped_emitir',$permissoesCot,true);
 
 if (empty($_SESSION['csrf_compras_cot'])) $_SESSION['csrf_compras_cot']=bin2hex(random_bytes(32));
 $msgCot=''; $erroCot=false;
@@ -108,7 +109,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['selecionar_prop
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '')==='POST' && isset($_POST['gerar_pedido']) && !isset($_POST['vincular_fornecedores']) && !isset($_POST['salvar_proposta']) && !isset($_POST['selecionar_proposta'])) {
  try {
-  if (!$adminCot || !hash_equals($_SESSION['csrf_compras_cot'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
+  if (!$podeEmitirPed || !hash_equals($_SESSION['csrf_compras_cot'],(string)($_POST['csrf'] ?? ''))) throw new RuntimeException('Acesso inválido.');
   $cid=filter_var($_POST['cotacao_id'] ?? null,FILTER_VALIDATE_INT);
   $uid=(int)($_SESSION['id'] ?? 0);
   if (!$cid || $cid<1 || !$uid) throw new RuntimeException('Dados inválidos.');
@@ -171,7 +172,7 @@ try {
 <?php if ($c['status']==='Encerrada') { $pedidoExistente=$pedidosCot[$c['id']] ?? null; ?>
 <div class="border rounded p-3 mb-3"><h6>Pedido de compra</h6>
 <?php if ($pedidoExistente) { ?><strong>Pedido #<?= $escCot($pedidoExistente['id']) ?></strong> — <?= $escCot($pedidoExistente['status']) ?>
-<?php } elseif ($adminCot) { ?><form method="post" action="index.php?pagina=compras_cotacoes" onsubmit="return confirm('Emitir pedido de compra para o fornecedor selecionado?')">
+<?php } elseif ($podeEmitirPed) { ?><form method="post" action="index.php?pagina=compras_cotacoes" onsubmit="return confirm('Emitir pedido de compra para o fornecedor selecionado?')">
 <input type="hidden" name="gerar_pedido" value="1"><input type="hidden" name="cotacao_id" value="<?= (int)$c['id'] ?>"><input type="hidden" name="csrf" value="<?= $escCot($_SESSION['csrf_compras_cot']) ?>"><button class="btn btn-primary"><i class="fa-solid fa-file-invoice me-1"></i>Gerar Pedido de Compra</button></form><?php } else { ?><span class="text-muted">Aguardando emissão do pedido.</span><?php } ?></div><?php } ?>
 <h6>Fornecedores vinculados</h6>
 <?php $vinculados=$propostasCot[$c['id']] ?? []; $idsVinculados=array_map('intval',array_column($vinculados,'fornecedor')); ?>
