@@ -261,6 +261,9 @@ $pag = 'produtos';
 <div class="col-md-4"><label>Peso mínimo (KG)</label><input class="form-control" type="number" min="0.001" max="99999999.999" step="0.001" name="bc_peso_minimo" id="bc_peso_minimo" value="0.500" disabled></div>
 <div class="col-md-4"><label>Incremento (KG)</label><input class="form-control" type="number" min="0.001" max="99999999.999" step="0.001" name="bc_incremento" id="bc_incremento" value="0.500" disabled></div>
 <div class="col-md-4"><label>Tolerância (%)</label><input class="form-control" type="number" min="0" max="100" step="0.01" name="bc_tolerancia" id="bc_tolerancia" value="5.00" disabled></div>
+<div class="col-12 mt-3"><strong><i class="fa-solid fa-scissors"></i> Cortes e preparos</strong><small class="d-block">Informe uma opção por linha. Deixe vazio se não houver opções.</small></div>
+<div class="col-md-6"><label for="bc_cortes">Cortes</label><textarea class="form-control" name="bc_cortes" id="bc_cortes" rows="4" maxlength="12000" placeholder="Bife&#10;Cubos&#10;Peça inteira" disabled></textarea></div>
+<div class="col-md-6"><label for="bc_preparos">Preparos</label><textarea class="form-control" name="bc_preparos" id="bc_preparos" rows="4" maxlength="12000" placeholder="Limpa&#10;Sem gordura" disabled></textarea></div>
 </div>
 <script>
 window.bcLoadWeight = function(id) {
@@ -268,10 +271,14 @@ window.bcLoadWeight = function(id) {
  $('#bc_peso_minimo').val(c.peso_minimo||'0.500');
  $('#bc_incremento').val(c.incremento||'0.500');
  $('#bc_tolerancia').val(c.tolerancia_percentual ?? '5.00');
+ var o=(window.bcOptionsMap||{})[id]||{};
+ $('#bc_cortes').val((o.corte||[]).join('\n'));
+ $('#bc_preparos').val((o.preparo||[]).join('\n'));
 };
 $(document).on('change.bcWeight','#unidade',function(){
  var kg=String($(this).find(':selected').data('unit')||'').trim().toUpperCase()==='KG';
  $('#bc-weight-config').toggle(kg).find('input').prop('disabled',!kg).prop('required',kg);
+ $('#bc-weight-config textarea').prop('disabled',!kg);
 });
 </script>
 <?php endif; ?>
