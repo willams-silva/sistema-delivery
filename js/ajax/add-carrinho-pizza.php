@@ -27,7 +27,7 @@ if($mesa != ""){
     $status = 'Aguardando';
 }
 
-$ids = substr($ids, 0, -1);
+$ids = trim((string)$ids, "- \t\r\n");
 $separar = explode("-", $ids);
 $total_ids = count($separar);
 $id_empresa = (int)$id_empresa;
@@ -172,7 +172,7 @@ try {
 $pdo->beginTransaction();
 $id_edicao = 0;
 if (@$_SESSION['id_edicao'] != "") {
-	$id_edicao = $_SESSION['id_edicao'];
+	$id_edicao = (int)$_SESSION['id_edicao'];
 
 	//adicionar o total item na tabela de vendas
 	$query = $pdo->query("SELECT * FROM vendas where id = '$id_edicao' AND empresa = '$id_empresa' FOR UPDATE");
@@ -199,9 +199,19 @@ $query = $pdo->prepare("INSERT INTO carrinho SET sessao = '$sessao', cliente = '
 $query->bindValue(":obs", "$obs");
 $query->execute();
 $id_carrinho = $pdo->lastInsertId();
-$gravarSabor = $pdo->prepare("INSERT INTO producao_venda_sabores (empresa,carrinho,posicao,produto) VALUES (?,?,?,?)");
-foreach ($separar as $posicao => $saborId) {
-    $gravarSabor->execute([$id_empresa,$id_carrinho,$posicao+1,(int)$saborId]);
+// A coleta de produção ainda é diagnóstica e não deve impedir vendas.
+try {
+    $pdo->exec("SAVEPOINT bc_composicao");
+    $gravarSabor = $pdo->prepare("INSERT INTO producao_venda_sabores (empresa,carrinho,posicao,produto) VALUES (?,?,?,?)");
+    foreach ($separar as $posicao => $saborId) {
+        if (!$gravarSabor->execute([$id_empresa,$id_carrinho,$posicao+1,(int)$saborId])) throw new RuntimeException('Falha na gravação do sabor');
+    }
+    $pdo->exec("RELEASE SAVEPOINT bc_composicao");
+} catch (Throwable $erroComposicao) {
+    if (!$pdo->inTransaction()) throw $erroComposicao;
+    $pdo->exec("ROLLBACK TO SAVEPOINT bc_composicao");
+    $pdo->exec("RELEASE SAVEPOINT bc_composicao");
+    error_log('Composição não registrada para carrinho '.$id_carrinho.': '.$erroComposicao->getMessage());
 }
 
 
