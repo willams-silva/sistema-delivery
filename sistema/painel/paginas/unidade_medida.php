@@ -6,7 +6,29 @@ if(@$categorias == 'ocultar'){
     echo "<script>window.location='../index.php'</script>";
     exit();
 }
+
+$bc_unit_company = $pdo->prepare("SELECT 1 FROM config WHERE empresa = ? AND url_site = ? LIMIT 1");
+$bc_unit_company->execute([(int)($_SESSION['empresa'] ?? 0), 'atacadaodascarnes']);
+$bc_unit_meat = (bool)$bc_unit_company->fetchColumn();
  ?>
+<?php if ($bc_unit_meat): ?>
+<style>
+html body #bc-unit-meat .card,html body #bc-unit-meat .card-body{background:#fff!important;color:#171717!important;border-color:#e4dada!important}
+html body #bc-unit-meat h2,html body #bc-unit-meat h2+span,html body #bc-unit-meat #listar label,html body #bc-unit-meat #listar .dataTables_info,html body #bc-unit-meat #bc-unit-list-view{color:#171717!important}
+html body #bc-unit-meat h2 i{color:#b50909!important}
+html body #bc-unit-meat .btn-primary,html body #bc-unit-meat #bc-unit-list-view button[aria-pressed=true],html body #bc-unit-meat #listar #tabela_wrapper .dataTables_paginate .page-item.active .page-link,html body #bc-unit-meat #listar #tabela_wrapper .dataTables_paginate a.paginate_button.current{background:#b50909!important;border-color:#b50909!important;color:#fff!important}
+html body #bc-unit-meat #listar #bc-unit-list-view button:not([aria-pressed=true]),html body #bc-unit-meat #listar #tabela_wrapper .dataTables_paginate .page-link{color:#8b0909!important;border-color:#e4dada!important}
+html body #bc-unit-meat #listar #tabela_wrapper .dataTables_paginate .page-item.active .page-link{color:#fff!important}
+html body #bc-unit-meat #listar #tabela tbody tr,html body #bc-unit-meat #listar #tabela tbody td{--bs-table-color:#171717!important;--bs-table-bg:#fff!important;color:#171717!important;background:#fff!important;border-color:#e4dada!important}
+html body #bc-unit-meat #listar #tabela thead th{background:#171717!important;color:#fff!important}
+html body #bc-unit-meat #listar input,html body #bc-unit-meat #listar select,html body #bc-unit-meat #modalForm input{background:#fff!important;color:#171717!important;border-color:#d8caca!important}
+html body #bc-unit-meat #modalForm .modal-content,html body #bc-unit-meat #modalForm .modal-body{background:#fff!important;color:#171717!important}
+html body #bc-unit-meat #modalForm label{color:#171717!important}
+html body #bc-unit-meat #modalForm .modal-header{background:#171717!important;color:#fff!important}
+html body #bc-unit-meat #listar .dropdown-menu,html body #bc-unit-meat #listar .dropdown-item-text{background:#fff!important;color:#171717!important}
+</style>
+<?php endif; ?>
+<div id="<?= $bc_unit_meat ? 'bc-unit-meat' : 'bc-unit-default' ?>">
 
 <div class="card mb-3" style="margin-top:16px;border:1px solid #e2e8f0;border-radius:14px"><div class="card-body d-flex align-items-center flex-wrap gap-3"><h2 class="mb-0" style="font-size:21px;font-weight:600;color:#4e2d20"><i class="fa-solid fa-ruler me-2"></i>Gestão de Unidades de Medida</h2><span style="font-size:12px;color:#795038">Cadastre e gerencie as unidades utilizadas nos produtos.</span></div></div>
 <div class="justify-content-between">
@@ -91,6 +113,7 @@ if(@$categorias == 'ocultar'){
 
 
 
+</div>
 <script type="text/javascript">var pag = "<?=$pag?>"</script>
 <script src="js/ajax.js"></script>
 
