@@ -1,6 +1,7 @@
 <?php
 @session_start();
 require_once('../../sistema/conexao.php');
+require_once __DIR__ . '/bc-loja-guard.php';
 
 $id_empresa = @$_SESSION['empresa'];
 $sessao = (string)($_SESSION['sessao_usuario'] ?? '');
