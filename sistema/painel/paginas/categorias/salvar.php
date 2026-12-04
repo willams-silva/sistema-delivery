@@ -16,6 +16,8 @@ $nome = trim((string)($_POST['nome'] ?? ''));
 $descricao = (string)($_POST['descricao'] ?? '');
 $mais_sabores = $_POST['mais_sabores'] ?? '';
 $delivery = $_POST['delivery'] ?? '';
+$grupos = $_POST['grupos_adicionais'] ?? null;
+if ($grupos !== null && !in_array($grupos,['Sim','Não'],true)) exit('Configuração de grupos inválida.');
 if ($id !== '' && !filter_var($id,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])) exit('Categoria inválida.');
 if ($nome === '' || mb_strlen($descricao)>255 || !in_array($mais_sabores,['Sim','Não'],true) || !in_array($delivery,['Sim','Não'],true)) exit('Confira os campos da categoria.');
 
@@ -85,11 +87,11 @@ if (isset($_FILES['foto']) && $_FILES['foto']['error'] !== UPLOAD_ERR_NO_FILE) {
 
 
 if ($id === '') {
- $query=$pdo->prepare("INSERT INTO categorias SET nome=?,descricao=?,ativo='Sim',foto=?,url=?,mais_sabores=?,delivery=?,empresa=?");
- $params=[$nome,$descricao,$foto,$url,$mais_sabores,$delivery,$id_empresa];
+ $query=$pdo->prepare("INSERT INTO categorias SET nome=?,descricao=?,ativo='Sim',foto=?,url=?,mais_sabores=?,delivery=?,grupos_adicionais=?,empresa=?");
+ $params=[$nome,$descricao,$foto,$url,$mais_sabores,$delivery,$grupos,$id_empresa];
 } else {
- $query=$pdo->prepare("UPDATE categorias SET nome=?,descricao=?,foto=?,url=?,mais_sabores=?,delivery=? WHERE id=? AND empresa=?");
- $params=[$nome,$descricao,$foto,$url,$mais_sabores,$delivery,(int)$id,$id_empresa];
+ $query=$pdo->prepare("UPDATE categorias SET nome=?,descricao=?,foto=?,url=?,mais_sabores=?,delivery=?,grupos_adicionais=COALESCE(?,grupos_adicionais) WHERE id=? AND empresa=?");
+ $params=[$nome,$descricao,$foto,$url,$mais_sabores,$delivery,$grupos,(int)$id,$id_empresa];
 }
 if (!$query->execute($params)) exit('Não foi possível salvar a categoria.');
 echo 'Salvo com Sucesso';
