@@ -1,12 +1,14 @@
 <?php
-require_once ("../../../conexao.php");
-$tabela = 'variacoes_cat';
-
-$id = $_POST['id'];
-
-$query = $pdo->query("SELECT * FROM $tabela where categoria = '$id' order by id desc");
-$res = $query->fetchAll(PDO::FETCH_ASSOC);
-$total_reg = @count($res);
+@session_start();
+$empresa=(int)($_SESSION['empresa'] ?? 0);
+if ($empresa<=0 || (int)($_SESSION['id'] ?? 0)<=0) exit('Sessão inválida.');
+require_once("../../../conexao.php");
+$id=filter_var($_POST['id'] ?? null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+if (!$id) exit('Categoria inválida.');
+$query=$pdo->prepare("SELECT v.* FROM variacoes_cat v JOIN categorias c ON c.id=v.categoria AND c.empresa=v.empresa WHERE v.categoria=? AND v.empresa=? ORDER BY v.id DESC");
+$query->execute([$id,$empresa]);
+$res=$query->fetchAll(PDO::FETCH_ASSOC);
+$total_reg=count($res);
 if ($total_reg > 0) {
 
 	echo <<<HTML
@@ -32,6 +34,11 @@ HTML;
 		$sigla = $res[$i]['sigla'];
 		$descricao = $res[$i]['descricao'];
 		$sabores = $res[$i]['sabores'];
+        $h=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+        $js=static fn($v)=>htmlspecialchars(json_encode((string)$v,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+        $nomeJs=$js($nome); $siglaJs=$js($sigla); $descricaoJs=$js($descricao); $saboresJs=$js($sabores);
+        $nome=$h($nome); $sigla=$h($sigla); $descricao=$h($descricao); $sabores=$h($sabores);
+
 
 
 		echo <<<HTML
@@ -50,13 +57,13 @@ HTML;
 	</a>
 		<div  class="dropdown-menu tx-13">
 			<div class="dropdown-item-text botao_excluir_listar">
-			<p>Confirmar Exclusão? <a href="#" onclick="excluirVar('{$id}', '{$nome}')"><span class="botao_excluir_listar_sim">Sim</span></a></p>
+			<p>Confirmar Exclusão? <a href="#" onclick="excluirVar('{$id}')"><span class="botao_excluir_listar_sim">Sim</span></a></p>
 			</div>
 		</div>
 </div>
 
 
-		<a class="btn btn-info-light btn-sm" href="#" onclick="editarVar('{$id}', '{$nome}', '{$sigla}', '{$descricao}', '{$sabores}')" title="Editar Variações"><i class="fa fa-edit"></i></a>
+		<a class="btn btn-info-light btn-sm" href="#" onclick="editarVar('{$id}', {$nomeJs}, {$siglaJs}, {$descricaoJs}, {$saboresJs})" title="Editar Variações"><i class="fa fa-edit"></i></a>
 
 		
 
