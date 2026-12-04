@@ -158,6 +158,10 @@ HTML;
         $js = static fn($v) => htmlspecialchars(json_encode((string)$v, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $nomeF = $js(rawurlencode($nome));
         $nomeJs = $js($nome);
+        $botaoBordas = strtolower(trim((string)($url_site ?? ''))) === 'rainhadastapiocas' ? '' : <<<HTML
+<a class="{$ocultar_ad} btn btn-warning-light btn-sm" href="#" onclick="bordas('{$id}',{$nomeJs})" title="Opções de Bordas"><i class="fa fa-plus-circle"></i></a>
+HTML;
+
         $descricaoJs = $js($descricao);
         $fotoJs = $js($foto);
         $saboresJs = $js($mais_sabores);
@@ -200,7 +204,7 @@ HTML;
 
 		<a class="{$ocultar_ad} btn btn-success-light btn-sm" href="#" onclick="adicionais('{$id}',{$nomeJs})" title="Adicionais da Categoria"><i class="fa fa-plus "></i></a>
 
-		<a class="{$ocultar_ad} btn btn-warning-light btn-sm" href="#" onclick="bordas('{$id}',{$nomeJs})" title="Opções de Bordas"><i class="fa fa-plus-circle"></i></a>
+		{$botaoBordas}
 
 
 </td>
