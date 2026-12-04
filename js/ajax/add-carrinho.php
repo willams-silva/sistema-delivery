@@ -47,6 +47,15 @@ if($quantidade > $estoque and $tem_estoque == 'Sim'){
 }
 
 
+// Descartar referência de edição inexistente ou de outra loja.
+$bcEdicao = (int)($_SESSION['id_edicao'] ?? 0);
+if ($bcEdicao > 0) {
+    $bcVenda = $pdo->prepare("SELECT id FROM vendas WHERE id=? AND empresa=?");
+    $bcVenda->execute([$bcEdicao,(int)$id_empresa]);
+    if (!$bcVenda->fetchColumn()) unset($_SESSION['id_edicao']);
+} else {
+    unset($_SESSION['id_edicao']);
+}
 $id_edicao = 0;
 if (@$_SESSION['id_edicao'] != "") {
 	$id_edicao = (int)$_SESSION['id_edicao'];
