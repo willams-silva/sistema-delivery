@@ -157,12 +157,12 @@ html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) .btn.btn
 
 <?php if (!in_array(strtolower(trim((string)($url_site ?? $config['url_site'] ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true)): ?>
 <style>
-html body :is(#modalVariacoes,#modalAdicionais) .modal-content {border-radius:14px!important;overflow:hidden}
-html body :is(#modalVariacoes,#modalAdicionais) .modal-header {background:#543126!important;color:#fff!important;border-color:#543126!important;border-radius:13px 13px 0 0!important}
-html body :is(#modalVariacoes,#modalAdicionais) .modal-body {border-radius:0 0 13px 13px!important}
-html body :is(#modalVariacoes,#modalAdicionais) .modal-header :is(h4,span,button) {color:#fff!important}
-html body :is(#modalVariacoes,#modalAdicionais) .modal-header .btn-close {filter:brightness(0) invert(1);opacity:1}
-html body :is(#modalVariacoes,#modalAdicionais) .form-control::placeholder {color:#88766a!important;opacity:1}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais) .modal-content {border-radius:14px!important;overflow:hidden}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais) .modal-header {background:#543126!important;color:#fff!important;border-color:#543126!important;border-radius:13px 13px 0 0!important}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais) .modal-body {border-radius:0 0 13px 13px!important}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais) .modal-header :is(h4,span,button) {color:#fff!important}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais) .modal-header .btn-close {filter:brightness(0) invert(1);opacity:1}
+html body :is(#modalForm,#modalVariacoes,#modalAdicionais) .form-control::placeholder {color:#88766a!important;opacity:1}
 </style>
 <?php endif; ?>
 <!-- Modal Variações-->
@@ -558,6 +558,10 @@ html body :is(#modalVariacoes,#modalAdicionais) .form-control::placeholder {colo
 
 			success: function(result) {
 				$("#listar-adc").html(result);
+                var grupos = $('#listar-adc [data-grupos-adicionais]').attr('data-grupos-adicionais');
+                window.categoriaSalgadaRainha = grupos === 'Sim';
+                $('#grupo-tipo-adc').toggle(window.categoriaSalgadaRainha);
+                if (!window.categoriaSalgadaRainha) $('#tipo_adc').val('adicional').trigger('change');
 				$('#mensagem-excluir-adc').text('');
 			}
 		});
