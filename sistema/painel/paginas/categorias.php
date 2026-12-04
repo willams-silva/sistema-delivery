@@ -530,6 +530,8 @@ html body :is(#modalForm,#modalVariacoes,#modalAdicionais) .form-control::placeh
 	function limparCamposAdc() {
 
 		$('#nome_adc').val('');
+        $('#id_adc_editar').val('');
+        $('#btn_editar_adc').text('Salvar');
 		$('#valor_adc').val('');
 		$('#tipo_adc').val('adicional').trigger('change');
 
