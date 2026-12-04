@@ -19,7 +19,7 @@ if ($total_reg > 0) {
 
 	echo <<<HTML
 	<small>
-	<table class="table table-hover table-bordered text-nowrap border-bottom dt-responsive">
+	<div class="table-responsive"><table class="table table-hover table-bordered text-nowrap border-bottom dt-responsive">
 	<thead> 
 	<tr> 
 	<th>Nome</th>
@@ -37,9 +37,10 @@ HTML;
 		$id = $res[$i]['id'];
 		$nome = $res[$i]['nome'];
 		$valor = $res[$i]['valor'];
+        $valorF = 'R$ '.number_format((float)$valor,2,',','.');
 		$tipo = $res[$i]['tipo'] ?? 'adicional';
-		$tipoF = ['adicional' => 'Adicional', 'opcional' => 'Opcional', 'proteina' => 'Proteína'][$tipo] ?? 'Adicional';
-		$parametrosEditar = htmlspecialchars(json_encode([(int)$id, $nome, (string)$valor, $tipo], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8');
+		$tipoF = ['adicional' => 'Adicional', 'opcional' => 'Opcional', 'proteina' => 'Proteína'][$tipo] ?? 'Tipo desconhecido';
+		$parametrosEditar = htmlspecialchars(json_encode([(int)$id, $nome, (string)$valor, $tipo], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 		$ativo = $res[$i]['ativo'];
         $nome=htmlspecialchars((string)$nome,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
 
@@ -63,7 +64,7 @@ HTML;
 <tr>
 <td style="color:{$classe_linha}">{$nome}</td>
 <td>{$tipoF}</td>
-<td style="color:{$classe_linha}">{$valor}</td>
+<td style="color:{$classe_linha}">{$valorF}</td>
 <td>
 	
 
@@ -81,7 +82,7 @@ HTML;
 
 		<a class="btn btn-success-light btn-sm" href="#" onclick="ativarAdc('{$id}', '{$acao}')" title="{$titulo_link}"><i class="fa {$icone}"></i></a>
 
-		<a class="btn btn-info-light btn-sm" href="#" onclick="editarAdc(...JSON.parse(this.dataset.dados))" data-dados='{$parametrosEditar}' title="{$titulo_link}"><i class="fa fa-edit"></i></a>
+		<a class="btn btn-info-light btn-sm" href="#" onclick="editarAdc(...JSON.parse(this.dataset.dados))" data-dados='{$parametrosEditar}' title="Editar item" aria-label="Editar item"><i class="fa fa-edit"></i></a>
 
 </td>
 </tr>
@@ -90,10 +91,10 @@ HTML;
 
 	echo <<<HTML
 	</tbody>
-	<small><div align="center" id="mensagem-excluir-ing"></div></small>
-	</table>
+	</table></div>
+	<div class="text-center" id="mensagem-excluir-ing"></div>
 	</small>
 HTML;
 } else {
-	echo '<small>Não possui nenhum Adicional cadastrado!</small>';
+	echo '<small>Nenhum adicional, opcional ou proteína cadastrado.</small>';
 }
