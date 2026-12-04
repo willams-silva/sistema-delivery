@@ -27,6 +27,16 @@ $pag = 'adicionais';
 <input type="hidden" id="ids">
 
 
+<?php if (!in_array(strtolower(trim((string)($url_site ?? $config['url_site'] ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true)): ?>
+<style>
+html body #modalForm .modal-content {border-radius:14px!important;overflow:hidden}
+html body #modalForm .modal-header {background:#543126!important;color:#fff!important;border-color:#543126!important;border-radius:13px 13px 0 0!important}
+html body #modalForm .modal-header :is(h4,span,button) {color:#fff!important}
+html body #modalForm .modal-header .btn-close {filter:brightness(0) invert(1);opacity:1}
+html body #modalForm .form-control::placeholder {color:#88766a!important;opacity:1}
+html body #modalForm .modal-footer {border-radius:0 0 13px 13px!important}
+</style>
+<?php endif; ?>
 <!-- Modal Inserir-->
 <div class="modal fade" id="modalForm" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
 	<div class="modal-dialog" role="document">
