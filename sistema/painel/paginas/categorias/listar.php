@@ -1,11 +1,13 @@
 <?php
 @session_start();
-$id_empresa = $_SESSION['empresa'];
+$id_empresa = (int)($_SESSION['empresa'] ?? 0);
+if ($id_empresa <= 0 || (int)($_SESSION['id'] ?? 0) <= 0) exit('Sessão inválida.');
 require_once("../../../conexao.php");
 require_once("../../buscar_config.php");
 $tabela = 'categorias';
 
-$query = $pdo->query("SELECT * FROM $tabela where empresa = '$id_empresa' order by id desc");
+$query = $pdo->prepare("SELECT c.*, (SELECT COUNT(*) FROM produtos p WHERE p.categoria=c.id AND p.empresa=c.empresa) AS total_produtos FROM categorias c WHERE c.empresa=? ORDER BY c.id DESC");
+$query->execute([$id_empresa]);
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $total_reg = @count($res);
 echo <<<'BCVIEW'
@@ -151,11 +153,21 @@ HTML;
 			$classe_linha = '#c4c4c4';
 		}
 
-		$query2 = $pdo->query("SELECT * from produtos where categoria = '$id'");
-		$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
-		$produtos = @count($res2);
-
-		$nomeF = rawurlencode($nome);
+		$produtos = (int)$res[$i]['total_produtos'];
+        $h = static fn($v) => htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $js = static fn($v) => htmlspecialchars(json_encode((string)$v, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $nomeF = $js(rawurlencode($nome));
+        $nomeJs = $js($nome);
+        $descricaoJs = $js($descricao);
+        $fotoJs = $js($foto);
+        $saboresJs = $js($mais_sabores);
+        $deliveryJs = $js($delivery);
+        $nome = $h($nome);
+        $descricaoF = $h($descricaoF);
+        $foto = $h(rawurlencode($foto));
+        $posicao = $h($posicao);
+        $mais_sabores = $h($mais_sabores);
+        $delivery = $h($delivery);
 
 
 		echo <<<HTML
@@ -176,7 +188,7 @@ HTML;
 <td style="color:{$classe_linha}">{$delivery}</td>
 <td align="center" style="color:{$classe_linha}">{$produtos}</td>
 <td>
-	<a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}','{$nomeF}', '{$descricao}', '{$foto}', '{$mais_sabores}', '{$delivery}')" title="Editar Dados"><i class="fa fa-edit"></i></a>
+	<a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}',{$nomeF}, {$descricaoJs}, {$fotoJs}, {$saboresJs}, {$deliveryJs})" title="Editar Dados"><i class="fa fa-edit"></i></a>
 
 	
 <big><a href="#" class="btn btn-danger-light btn-sm" onclick="excluir('{$id}')" title="Excluir"><i class="fa fa-trash-can text-danger"></i></a></big>
@@ -184,11 +196,11 @@ HTML;
 
 		<a class="btn btn-success-light btn-sm" href="#" onclick="ativar('{$id}', '{$acao}')" title="{$titulo_link}"><i class="fa {$icone}"></i></a>
 
-		<a class="$ocultar_ad btn btn-primary-light btn-sm" href="#" onclick="variacoes('{$id}','{$nome}')" title="Variações do Produto"><i class="fa fa-list"></i></a>
+		<a class="$ocultar_ad btn btn-primary-light btn-sm" href="#" onclick="variacoes('{$id}',{$nomeJs})" title="Variações do Produto"><i class="fa fa-list"></i></a>
 
-		<a class="{$ocultar_ad} btn btn-success-light btn-sm" href="#" onclick="adicionais('{$id}','{$nome}')" title="Adicionais da Categoria"><i class="fa fa-plus "></i></a>
+		<a class="{$ocultar_ad} btn btn-success-light btn-sm" href="#" onclick="adicionais('{$id}',{$nomeJs})" title="Adicionais da Categoria"><i class="fa fa-plus "></i></a>
 
-		<a class="{$ocultar_ad} btn btn-warning-light btn-sm" href="#" onclick="bordas('{$id}','{$nome}')" title="Opções de Bordas"><i class="fa fa-plus-circle"></i></a>
+		<a class="{$ocultar_ad} btn btn-warning-light btn-sm" href="#" onclick="bordas('{$id}',{$nomeJs})" title="Opções de Bordas"><i class="fa fa-plus-circle"></i></a>
 
 
 </td>
