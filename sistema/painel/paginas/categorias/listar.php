@@ -158,6 +158,8 @@ HTML;
         $js = static fn($v) => htmlspecialchars(json_encode((string)$v, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $nomeF = $js(rawurlencode($nome));
         $nomeJs = $js($nome);
+        $grupos = $res[$i]['grupos_adicionais'] ?? ((($url_site ?? '') === 'rainhadastapiocas' && strtolower(trim($nome)) === 'tapiocas salgadas') ? 'Sim' : 'Não');
+        $gruposJs = $js($grupos);
         $botaoBordas = strtolower(trim((string)($url_site ?? ''))) === 'rainhadastapiocas' ? '' : <<<HTML
 <a class="{$ocultar_ad} btn btn-warning-light btn-sm" href="#" onclick="bordas('{$id}',{$nomeJs})" title="Opções de Bordas"><i class="fa fa-plus-circle"></i></a>
 HTML;
@@ -192,7 +194,7 @@ HTML;
 <td style="color:{$classe_linha}">{$delivery}</td>
 <td align="center" style="color:{$classe_linha}">{$produtos}</td>
 <td>
-	<a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}',{$nomeF}, {$descricaoJs}, {$fotoJs}, {$saboresJs}, {$deliveryJs})" title="Editar Dados"><i class="fa fa-edit"></i></a>
+	<a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}',{$nomeF}, {$descricaoJs}, {$fotoJs}, {$saboresJs}, {$deliveryJs}, {$gruposJs})" title="Editar Dados"><i class="fa fa-edit"></i></a>
 
 	
 <big><a href="#" class="btn btn-danger-light btn-sm" onclick="excluir('{$id}')" title="Excluir"><i class="fa fa-trash-can text-danger"></i></a></big>
@@ -202,7 +204,7 @@ HTML;
 
 		<a class="$ocultar_ad btn btn-primary-light btn-sm" href="#" onclick="variacoes('{$id}',{$nomeJs})" title="Variações do Produto"><i class="fa fa-list"></i></a>
 
-		<a class="{$ocultar_ad} btn btn-success-light btn-sm" href="#" onclick="adicionais('{$id}',{$nomeJs})" title="Adicionais da Categoria"><i class="fa fa-plus "></i></a>
+		<a class="{$ocultar_ad} btn btn-success-light btn-sm" href="#" onclick="adicionais('{$id}',{$nomeJs},{$gruposJs})" title="Adicionais da Categoria"><i class="fa fa-plus "></i></a>
 
 		{$botaoBordas}
 
@@ -240,12 +242,13 @@ HTML;
 
 
 <script type="text/javascript">
-	function editar(id, nome, descricao, foto, mais_sabores, delivery) {
+	function editar(id, nome, descricao, foto, mais_sabores, delivery, grupos) {
 		$('#id').val(id);
 		$('#nome').val(decodeURIComponent(nome));
 		$('#descricao').val(descricao);
 		$('#mais_sabores').val(mais_sabores).change();
 		$('#delivery').val(delivery).change();
+        $('#grupos_adicionais').val(grupos || 'Não').change();
 
 		$('#titulo_inserir').text('Editar Registro');
 		$('#modalForm').modal('show');
@@ -261,7 +264,8 @@ HTML;
 		$('#nome').val('');
 		$('#descricao').val('');
 		$('#foto').val('');
-		$('#delivery').val('Sim').change()
+		$('#delivery').val('Sim').change();
+        $('#grupos_adicionais').val('Não').change();
 		$('#target').attr('src', 'images/categorias/sem-foto.jpg');
 	}
 </script>
@@ -283,9 +287,9 @@ HTML;
 
 
 <script type="text/javascript">
-	function adicionais(id, nome) {
+	function adicionais(id, nome, grupos) {
 
-		window.categoriaSalgadaRainha = window.lojaRainhaTapiocas === true && nome.trim().toLowerCase() === 'tapiocas salgadas';
+		window.categoriaSalgadaRainha = grupos === 'Sim';
 		$('#titulo_nome_adc').text(nome);
 		$('#id_adc').val(id);
 
