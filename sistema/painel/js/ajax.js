@@ -125,6 +125,9 @@ function excluir(id) {
                     } else {
                         $('#mensagem-excluir').addClass('text-danger')
                         $('#mensagem-excluir').text(mensagem)
+                        if (pag === 'categorias') {
+                            Swal.fire({title:'Não foi possível excluir',text:mensagem.trim(),icon:'warning',confirmButtonColor:'#914a29',confirmButtonText:'OK'});
+                        }
                     }
                 }
             });
