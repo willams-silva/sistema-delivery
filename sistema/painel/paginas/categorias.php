@@ -129,7 +129,8 @@ html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) .btn.btn
 
 
 
-					<input type="hidden" name="id" id="id">
+					<div class="row"><div class="col-md-6"><div class="form-group"><label for="grupos_adicionais">Habilitar grupos de adicionais?</label><select class="form-select" name="grupos_adicionais" id="grupos_adicionais"><option value="Não">Não</option><option value="Sim">Sim</option></select></div></div></div>
+<input type="hidden" name="id" id="id">
 
 					<br>
 					<small>
