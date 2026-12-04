@@ -1,6 +1,7 @@
 <?php
 @session_start();
-$id_empresa = $_SESSION['empresa'];
+$id_empresa = (int)($_SESSION['empresa'] ?? 0);
+if ($id_empresa <= 0 || (int)($_SESSION['id'] ?? 0) <= 0) exit('Sessão inválida. Faça login novamente.');
 require_once("../../../conexao.php");
 require_once("../../buscar_config.php");
 if($id_empresa == ""){
@@ -10,11 +11,13 @@ if($id_empresa == ""){
 
 $tabela = 'categorias';
 
-$id = $_POST['id'];
-$nome = $_POST['nome'];
-$descricao = $_POST['descricao'];
-$mais_sabores = $_POST['mais_sabores'];
-$delivery = $_POST['delivery'];
+$id = $_POST['id'] ?? '';
+$nome = trim((string)($_POST['nome'] ?? ''));
+$descricao = (string)($_POST['descricao'] ?? '');
+$mais_sabores = $_POST['mais_sabores'] ?? '';
+$delivery = $_POST['delivery'] ?? '';
+if ($id !== '' && !filter_var($id,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])) exit('Categoria inválida.');
+if ($nome === '' || mb_strlen($descricao)>255 || !in_array($mais_sabores,['Sim','Não'],true) || !in_array($delivery,['Sim','Não'],true)) exit('Confira os campos da categoria.');
 
 $nome_novo = @strtolower( @preg_replace("[^a-zA-Z0-9-]", "-", 
         strtr(@utf8_decode(trim($nome)), @utf8_decode("áàãâéêíóôõúüñçÁÀÃÂÉÊÍÓÔÕÚÜÑÇ"),
@@ -26,9 +29,10 @@ $url = @str_replace('"', '-', $url);
 $url = @str_replace('%', '', $url);
 
 //validar nome
-$query = $pdo->query("SELECT * from $tabela where nome = '$nome' and empresa = '$id_empresa' ");
+$query = $pdo->prepare("SELECT id FROM categorias WHERE nome=? AND empresa=? AND id<>?");
+$query->execute([$nome,$id_empresa,(int)$id]);
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
-if(@count($res) > 0 and $id != $res[0]['id']){
+if(count($res) > 0){
 	echo 'Categoria já Cadastrado, escolha outro nome!!';
 	exit();
 }
@@ -36,9 +40,11 @@ if(@count($res) > 0 and $id != $res[0]['id']){
 
 
 //validar troca da foto
-$query = $pdo->query("SELECT * FROM $tabela where id = '$id'");
+$query = $pdo->prepare("SELECT foto FROM categorias WHERE id=? AND empresa=?");
+$query->execute([(int)$id,$id_empresa]);
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
-$total_reg = @count($res);
+$total_reg = count($res);
+if ($id !== '' && !$total_reg) exit('Categoria não localizada neste estabelecimento.');
 if($total_reg > 0){
 	$foto = $res[0]['foto'];
 }else{
@@ -78,16 +84,12 @@ if (isset($_FILES['foto']) && $_FILES['foto']['error'] !== UPLOAD_ERR_NO_FILE) {
 
 
 
-if($id == ""){
-	$query = $pdo->prepare("INSERT INTO $tabela SET nome = :nome, descricao = :descricao,  ativo = 'Sim', foto = '$foto', url = '$url', mais_sabores = '$mais_sabores', delivery = '$delivery', empresa = '$id_empresa' ");
-}else{
-	$query = $pdo->prepare("UPDATE $tabela SET nome = :nome, descricao = :descricao,  ativo = 'Sim', foto = '$foto', url = '$url', mais_sabores = '$mais_sabores', delivery = '$delivery' WHERE id = '$id'");
+if ($id === '') {
+ $query=$pdo->prepare("INSERT INTO categorias SET nome=?,descricao=?,ativo='Sim',foto=?,url=?,mais_sabores=?,delivery=?,empresa=?");
+ $params=[$nome,$descricao,$foto,$url,$mais_sabores,$delivery,$id_empresa];
+} else {
+ $query=$pdo->prepare("UPDATE categorias SET nome=?,descricao=?,foto=?,url=?,mais_sabores=?,delivery=? WHERE id=? AND empresa=?");
+ $params=[$nome,$descricao,$foto,$url,$mais_sabores,$delivery,(int)$id,$id_empresa];
 }
-
-$query->bindValue(":nome", "$nome");
-$query->bindValue(":descricao", "$descricao");
-$query->execute();
-
+if (!$query->execute($params)) exit('Não foi possível salvar a categoria.');
 echo 'Salvo com Sucesso';
-
-?>
