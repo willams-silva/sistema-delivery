@@ -154,6 +154,14 @@ html body :is(#modalForm,#modalVariacoes,#modalAdicionais,#modalBordas) .btn.btn
 
 
 
+<?php if (!in_array(strtolower(trim((string)($url_site ?? $config['url_site'] ?? ''))), ['atacadaodascarnes','atacadao-das-carnes'], true)): ?>
+<style>
+html body #modalVariacoes .modal-header {background:#543126!important;color:#fff!important;border-color:#543126!important}
+html body #modalVariacoes .modal-header :is(h4,span,button) {color:#fff!important}
+html body #modalVariacoes .modal-header .btn-close {filter:brightness(0) invert(1);opacity:1}
+html body #modalVariacoes .form-control::placeholder {color:#88766a!important;opacity:1}
+</style>
+<?php endif; ?>
 <!-- Modal Variações-->
 <div class="modal fade" id="modalVariacoes" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
 	<div class="modal-dialog modal-lg" role="document">
