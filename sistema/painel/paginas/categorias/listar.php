@@ -322,7 +322,7 @@ HTML;
 				if(result.trim() == "Editado com Sucesso"){
 					listar();
 				}else{
-					alert(result)
+					Swal.fire({title:'Posição inválida', text:result.trim(), icon:'warning', confirmButtonColor:'#914a29', confirmButtonText:'OK'}).then(function(){ listar(); });
 				}
 				
 			}
