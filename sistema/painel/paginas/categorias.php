@@ -245,7 +245,7 @@ html body :is(#modalForm,#modalVariacoes,#modalAdicionais) .form-control::placeh
 
 <!-- Modal Adicionais-->
 <div class="modal fade" id="modalAdicionais" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-	<div class="modal-dialog" role="document">
+	<div class="modal-dialog modal-lg" role="document">
 		<div class="modal-content">
 			<div class="modal-header bg-primary text-white">
 				<h4 class="modal-title" id="exampleModalLabel"><span id="titulo_nome_adc"></span> - Adicionais</h4>
@@ -253,32 +253,36 @@ html body :is(#modalForm,#modalVariacoes,#modalAdicionais) .form-control::placeh
 			</div>
 
 			<div class="modal-body">
-				<form id="form-adc">
+				<style>#modalAdicionais .bc-adc-fields .form-group{margin-bottom:0!important} #modalAdicionais .bc-adc-fields :is(.form-control,.form-select,#btn_editar_adc){height:48px!important;min-height:48px!important} #modalAdicionais .bc-adc-fields label{display:block;margin-bottom:6px} @media(max-width:767px){#modalAdicionais #btn_editar_adc{width:100%}}</style>
+<form id="form-adc">
 
-					<div class="row">
+					<div class="row g-3 align-items-end bc-adc-fields">
 
-						<div class="col-md-5">
+						<div class="col-12 col-md">
 							<div class="form-group">
-								<input maxlength="50" type="text" class="form-control" id="nome_adc" name="nome" placeholder="Nome" required>
+								<label for="nome_adc">Nome</label>
+<input maxlength="50" type="text" class="form-control" id="nome_adc" name="nome" placeholder="Nome" required>
 							</div>
 						</div>
 
-						<div class="col-md-4">
+						<div class="col-6 col-md-3">
 							<div class="form-group">
-								<input maxlength="50" type="text" class="form-control" id="valor_adc" name="valor" placeholder="Valor" required>
+								<label for="valor_adc">Valor</label>
+<input maxlength="50" type="text" class="form-control" id="valor_adc" name="valor" placeholder="Valor" required>
 							</div>
 						</div>
 
-						<div class="col-md-3">
-							<div class="form-group" id="grupo-tipo-adc" style="display:none">
+						<div class="col-6 col-md-3" id="grupo-tipo-adc" style="display:none">
+							<div class="form-group">
 								<label for="tipo_adc">Tipo</label>
 								<select class="form-select" name="tipo" id="tipo_adc">
 									<option value="adicional">Adicional</option>
-									<option value="opcional">Opcional (retirar, grátis)</option>
+									<option value="opcional">Opcional</option>
 									<option value="proteina">Proteína</option>
 								</select>
 							</div>
-							<button id="btn_editar_adc" type="submit" class="btn btn-primary">Salvar</button>
+							</div><div class="col-12 col-md-auto">
+<button id="btn_editar_adc" type="submit" class="btn btn-primary">Salvar</button>
 
 						</div>
 					</div>
