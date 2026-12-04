@@ -12,12 +12,13 @@ $id_editar = (int)$editar_raw;
 $valor = str_replace(',', '.', trim((string)($_POST['valor'] ?? '0')));
 $tipo = (string)($_POST['tipo'] ?? 'adicional');
 if ($nome === '' || $categoria <= 0 || mb_strlen($nome)>50 || !preg_match('/^\d{1,9}(\.\d{1,2})?$/D', $valor)) { echo 'Confira nome, categoria e valor.'; exit(); }
-$stmt = $pdo->prepare("SELECT nome FROM categorias WHERE id = ? AND empresa = ? LIMIT 1");
+$stmt = $pdo->prepare("SELECT nome,grupos_adicionais FROM categorias WHERE id = ? AND empresa = ? LIMIT 1");
 $stmt->execute([$categoria, $id_empresa]);
-$nome_categoria = strtolower(trim((string)$stmt->fetchColumn()));
+$cat = $stmt->fetch(PDO::FETCH_ASSOC);
+$nome_categoria = strtolower(trim((string)($cat['nome'] ?? '')));
 if ($nome_categoria === '') { echo 'Categoria inválida.'; exit(); }
-$permite_grupos = (($url_site ?? '') === 'rainhadastapiocas' && $nome_categoria === 'tapiocas salgadas');
-if (!$permite_grupos) $tipo = 'adicional';
+$permite_grupos = ($cat['grupos_adicionais'] ?? null) === null ? (($url_site ?? '') === 'rainhadastapiocas' && $nome_categoria === 'tapiocas salgadas') : $cat['grupos_adicionais'] === 'Sim';
+if (!$permite_grupos && $tipo !== 'adicional') exit('Grupos de adicionais não habilitados nesta categoria.');
 if (!in_array($tipo, ['adicional', 'opcional', 'proteina'], true)) { echo 'Tipo inválido.'; exit(); }
 if ($tipo === 'opcional') $valor = '0';
 // Na Rainha, TAPIOCAS SALGADAS pode ter o mesmo ingrediente em grupos distintos.
