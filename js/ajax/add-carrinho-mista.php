@@ -62,6 +62,15 @@ $obs_final='Inclusas: '.implode(', ', $nomes_inclusas).($obs!==''?' | '.$obs:'')
 $obs_final=mb_substr($obs_final,0,255,'UTF-8');
 $nome_produto=mb_substr($nome_produto,0,255,'UTF-8');
 $status=$p['preparado']!=='Não'?'Aguardando':'';
+// Descartar referência de edição inexistente ou de outra loja.
+$bcEdicao = (int)($_SESSION['id_edicao'] ?? 0);
+if ($bcEdicao > 0) {
+    $bcVenda = $pdo->prepare("SELECT id FROM vendas WHERE id=? AND empresa=?");
+    $bcVenda->execute([$bcEdicao,(int)$id_empresa]);
+    if (!$bcVenda->fetchColumn()) unset($_SESSION['id_edicao']);
+} else {
+    unset($_SESSION['id_edicao']);
+}
 $pedido=(int)($_SESSION['id_edicao'] ?? 0);
 $mesa=(int)($_SESSION['id_ab_mesa'] ?? 0);
 if ($mesa) $status='Aguardando';
