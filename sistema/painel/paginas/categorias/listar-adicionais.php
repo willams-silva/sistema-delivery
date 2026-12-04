@@ -1,10 +1,18 @@
 <?php
 require_once("../../../conexao.php");
-$tabela = 'adicionais_cat';
-
-$id = (int)($_POST['id'] ?? 0);
-
-$query = $pdo->query("SELECT * FROM $tabela where categoria = '$id' order by id desc");
+@session_start();
+require_once("../../buscar_config.php");
+$empresa=(int)($_SESSION['empresa'] ?? 0);
+$id=filter_var($_POST['id'] ?? null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+if (!$id || $empresa<=0 || (int)($_SESSION['id'] ?? 0)<=0) exit('Sessão ou categoria inválida.');
+$q=$pdo->prepare("SELECT nome,grupos_adicionais FROM categorias WHERE id=? AND empresa=?");
+$q->execute([$id,$empresa]);
+$cat=$q->fetch(PDO::FETCH_ASSOC);
+if (!$cat) exit('Categoria não localizada.');
+$grupos=$cat['grupos_adicionais'] ?? ((($url_site ?? '')==='rainhadastapiocas' && strtolower(trim($cat['nome']))==='tapiocas salgadas')?'Sim':'Não');
+echo '<span hidden data-grupos-adicionais="'.($grupos==='Sim'?'Sim':'Não').'"></span>';
+$query=$pdo->prepare("SELECT * FROM adicionais_cat WHERE categoria=? AND empresa=? ORDER BY id DESC");
+$query->execute([$id,$empresa]);
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $total_reg = @count($res);
 if ($total_reg > 0) {
@@ -33,6 +41,7 @@ HTML;
 		$tipoF = ['adicional' => 'Adicional', 'opcional' => 'Opcional', 'proteina' => 'Proteína'][$tipo] ?? 'Adicional';
 		$parametrosEditar = htmlspecialchars(json_encode([(int)$id, $nome, (string)$valor, $tipo], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8');
 		$ativo = $res[$i]['ativo'];
+        $nome=htmlspecialchars((string)$nome,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
 
 
 
@@ -64,7 +73,7 @@ HTML;
 	</a>
 		<div class="dropdown-menu tx-13">
 			<div class="dropdown-item-text botao_excluir_listar">
-			<p>Confirmar Exclusão? <a href="#" onclick="excluirAdc('{$id}', '{$nome}')"><span class="botao_excluir_listar_sim">Sim</span></a></p>
+			<p>Confirmar Exclusão? <a href="#" onclick="excluirAdc('{$id}')"><span class="botao_excluir_listar_sim">Sim</span></a></p>
 			</div>
 		</div>
 </div>
