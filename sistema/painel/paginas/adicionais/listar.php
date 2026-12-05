@@ -83,7 +83,7 @@ $acao=$item['ativo']==='Sim'?'Não':'Sim'; $icone=$item['ativo']==='Sim'?'fa-che
 echo '<a href="#" class="btn btn-info-light btn-sm" data-dados="'.$dados.'" onclick="editar(...JSON.parse(this.dataset.dados));return false" title="Editar"><i class="fa fa-edit"></i></a>';
 echo '<a href="#" class="btn btn-danger-light btn-sm" onclick="excluir('.$id.');return false" title="Excluir"><i class="fa fa-trash-can"></i></a>';
 echo '<a href="#" class="btn btn-success-light btn-sm" data-acao="'.$acao.'" onclick="ativar('.$id.',this.dataset.acao);return false" title="Alterar status"><i class="fa '.$icone.'"></i></a>';
-}else{echo '<span class="text-muted">Gerenciar na categoria</span>';}
+}else{echo '<a class="btn btn-info-light btn-sm" href="index.php?pagina=categorias" title="Gerenciar na categoria" aria-label="Gerenciar na categoria"><i class="fa fa-list"></i></a><span class="text-muted">Ficha técnica:</span>';}
 $origemFichaLink=$item['origem']==='geral'?'adicional':'adicional_cat';
 echo '<a class="btn btn-primary-light btn-sm" href="index.php?pagina=fichas_tecnicas&amp;origem_ficha='.$origemFichaLink.'&amp;produto_ficha='.$id.'" title="Ficha Técnica" aria-label="Ficha Técnica"><i class="fa fa-clipboard-list"></i></a>';
 echo '</td></tr>';
