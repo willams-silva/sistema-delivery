@@ -254,6 +254,14 @@ html body :is(#modalForm,#modalVariacoes,#modalAdicionais) .form-control::placeh
 
 			<div class="modal-body">
 				<style>#modalAdicionais .bc-adc-fields .form-group{margin-bottom:0!important} #modalAdicionais .bc-adc-fields :is(.form-control,.form-select,#btn_editar_adc){height:48px!important;min-height:48px!important} #modalAdicionais .bc-adc-fields label{display:block;margin-bottom:6px} @media(max-width:767px){#modalAdicionais #btn_editar_adc{width:100%}}</style>
+<form id="bc-regras-grupos" class="border rounded-3 p-3 mb-3" style="display:none">
+<h5>Limites de seleção por grupo</h5>
+<p class="small">Mínimo 0 = opcional. Máximo vazio = sem limite adicional. Regras específicas do produto continuam válidas.</p>
+<div class="row g-2 mb-2 align-items-center"><div class="col-12 col-md-4"><strong>Adicionais</strong></div><div class="col-6 col-md-4"><label for="bc_adicional_min">Mínimo</label><input class="form-control" type="number" min="0" max="65535" required value="0" name="adicional_min" id="bc_adicional_min"></div><div class="col-6 col-md-4"><label for="bc_adicional_max">Máximo</label><input class="form-control" type="number" min="0" max="65535" placeholder="Sem limite" name="adicional_max" id="bc_adicional_max"></div></div>
+<div class="row g-2 mb-2 align-items-center"><div class="col-12 col-md-4"><strong>Opcionais</strong></div><div class="col-6 col-md-4"><label for="bc_opcional_min">Mínimo</label><input class="form-control" type="number" min="0" max="65535" required value="0" name="opcional_min" id="bc_opcional_min"></div><div class="col-6 col-md-4"><label for="bc_opcional_max">Máximo</label><input class="form-control" type="number" min="0" max="65535" placeholder="Sem limite" name="opcional_max" id="bc_opcional_max"></div></div>
+<div class="row g-2 mb-2 align-items-center"><div class="col-12 col-md-4"><strong>Proteínas</strong></div><div class="col-6 col-md-4"><label for="bc_proteina_min">Mínimo</label><input class="form-control" type="number" min="0" max="65535" required value="0" name="proteina_min" id="bc_proteina_min"></div><div class="col-6 col-md-4"><label for="bc_proteina_max">Máximo</label><input class="form-control" type="number" min="0" max="65535" placeholder="Sem limite" name="proteina_max" id="bc_proteina_max"></div></div>
+<button class="btn btn-primary mt-2" type="submit" disabled>Salvar limites</button><div id="bc-regras-msg" role="status" class="mt-2"></div>
+</form>
 <form id="form-adc">
 
 					<div class="row g-3 align-items-end bc-adc-fields">
@@ -552,7 +560,27 @@ html body :is(#modalForm,#modalVariacoes,#modalAdicionais) .form-control::placeh
 
 
 
-	function listarAdicionais(id) {
+	function bcCarregarRegras(id, habilitado){
+ var form=$('#bc-regras-grupos');
+ form.hide().find('button').prop('disabled',true);
+ form.removeData('token').data('categoria',String(id));
+ if(!habilitado)return;
+ form.show();$('#bc-regras-msg').text('Carregando...');
+ $.post('paginas/categorias/regras-grupos.php',{id:id},null,'json').done(function(r){
+ if(String($('#id_adc').val())!==String(id)||form.data('categoria')!==String(id))return;
+ Object.keys(r.regras).forEach(function(t){$('#bc_'+t+'_min').val(r.regras[t].quantidade_minima);$('#bc_'+t+'_max').val(r.regras[t].quantidade_maxima===null?'':r.regras[t].quantidade_maxima);});
+ form.data('token',r.token).find('button').prop('disabled',false);$('#bc-regras-msg').text('');
+ }).fail(function(x){if(form.data('categoria')===String(id))$('#bc-regras-msg').text(x.responseJSON?.erro||'Erro ao carregar regras.');});
+}
+$('#bc-regras-grupos').on('submit',function(e){
+ e.preventDefault();var form=$(this),id=form.data('categoria');
+ if(!form.data('token')||String($('#id_adc').val())!==id)return;
+ var dados=form.serializeArray();dados.push({name:'id',value:id},{name:'acao',value:'salvar'},{name:'token',value:form.data('token')});
+ form.find('button').prop('disabled',true);
+ $.post('paginas/categorias/regras-grupos.php',dados,null,'json').done(function(){if(form.data('categoria')===id)$('#bc-regras-msg').text('Limites salvos com sucesso.');}).fail(function(x){if(form.data('categoria')===id)$('#bc-regras-msg').text(x.responseJSON?.erro||'Erro ao salvar regras.');}).always(function(){if(form.data('categoria')===id)form.find('button').prop('disabled',false);});
+});
+function listarAdicionais(id) {
+        $('#bc-regras-grupos').hide().removeData('token').find('button').prop('disabled',true);
 		$('#grupo-tipo-adc').toggle(window.categoriaSalgadaRainha === true);
 		$.ajax({
 			url: 'paginas/' + pag + "/listar-adicionais.php",
@@ -566,6 +594,7 @@ html body :is(#modalForm,#modalVariacoes,#modalAdicionais) .form-control::placeh
 				$("#listar-adc").html(result);
                 var grupos = $('#listar-adc [data-grupos-adicionais]').attr('data-grupos-adicionais');
                 window.categoriaSalgadaRainha = grupos === 'Sim';
+                bcCarregarRegras(id, window.categoriaSalgadaRainha);
                 $('#grupo-tipo-adc').toggle(window.categoriaSalgadaRainha);
                 if (!window.categoriaSalgadaRainha) $('#tipo_adc').val('adicional').trigger('change');
 				$('#mensagem-excluir-adc').text('');
