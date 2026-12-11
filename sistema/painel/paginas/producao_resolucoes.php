@@ -11,6 +11,33 @@ try{
  $q=$pdo->prepare("SELECT empresa FROM config WHERE empresa=? AND url_site='rainhadastapiocas'");
  $q->execute([$empresa]);
  if(!$q->fetchColumn()){echo 'Consulta indisponível para este estabelecimento.';return;}
+ $u=$pdo->prepare("SELECT id FROM usuarios WHERE id=? AND empresa=? AND nivel='Administrador'");
+ $u->execute([(int)($_SESSION['id']??0),$empresa]);
+ $adminResolucao=(bool)$u->fetchColumn();
+ if(empty($_SESSION['bc_resolucao_token']))$_SESSION['bc_resolucao_token']=bin2hex(random_bytes(32));
+ $mensagemResolucao='';
+ if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['bc_simular'])){
+  if(!$adminResolucao || !hash_equals($_SESSION['bc_resolucao_token'],(string)($_POST['token_resolucao']??''))){
+   $mensagemResolucao='Operação não autorizada.';
+  }else{
+   $tipo=(string)($_POST['tipo_resolucao']??'');
+   $origem=(string)($_POST['origem_resolucao']??'');
+   $ref=(string)($_POST['venda_resolucao']??'');
+   $motivo=trim((string)($_POST['motivo_resolucao']??''));
+   if(!in_array($tipo,['estorno','perda'],true)||!in_array($origem,['delivery','pdv'],true)||!preg_match('/^[0-9]{1,18}$/D',$ref)||$motivo===''||strlen($motivo)>255){
+    $mensagemResolucao='Dados da resolução inválidos.';
+   }else{
+    $r=$pdo->prepare("SELECT tipo FROM producao_consumos_resolucoes WHERE empresa=? AND origem_venda=? AND referencia_venda=?");
+    $r->execute([$empresa,$origem,$ref]);
+    if($r->fetchColumn()!==false){$mensagemResolucao='Venda já resolvida.';}
+    else{
+     require_once __DIR__.'/../includes/producao_estorno.php';
+     $previa=simularEstornoProducao($pdo,$empresa,$origem,$ref);
+     $mensagemResolucao=$previa['possui_consumo_registrado']?'Simulação validada no servidor: '.count($previa['insumos']).' insumo(s). Nenhuma alteração gravada.':'Venda sem consumo registrado.';
+    }
+   }
+  }
+ }
  $canal=(string)($_GET['canal']??'');
  $situacao=(string)($_GET['situacao']??'');
  $venda=trim((string)($_GET['venda']??''));
@@ -32,6 +59,7 @@ try{
 ?>
 <div class="card"><div class="card-body">
 <h4>Consumos, estornos e perdas</h4>
+<?php if($mensagemResolucao!==''): ?><div class="alert alert-info"><?= $esc($mensagemResolucao) ?></div><?php endif; ?>
 <p class="text-muted">Consulta de até 100 registros, ordenados pela data da resolução e referência de venda. Operações de estoque ainda desativadas.</p>
 <form method="get" action="index.php" class="row g-2 mb-3">
 <input type="hidden" name="pagina" value="producao_resolucoes">
@@ -50,7 +78,7 @@ try{
 <div class="table-responsive"><table class="table table-bordered" id="bc-tabela-consumos">
 <thead><tr><th>Canal</th><th>Venda</th><th>Insumos (registros)</th><th>Custo histórico</th><th>Resolução</th><th>Motivo</th><th>Responsável</th><th>Data</th><th class="bc-acao-resolucao">Ações</th></tr></thead><tbody>
 <?php foreach($linhas as $l): ?>
-<tr><td><?= $esc($l['origem_venda']) ?></td><td><?= $esc($l['referencia_venda']) ?></td><td><?= (int)$l['insumos'] ?></td><td>R$ <?= number_format((float)$l['custo'],2,',','.') ?></td><td><?= $esc($l['tipo']??'Sem resolução') ?></td><td><?= $esc($l['motivo']??'—') ?></td><td><?= $esc($l['usuario_id']??'—') ?></td><td><?= $esc($l['criado_em']??'—') ?></td><td class="bc-acao-resolucao"><?php if(!$l['tipo'] && in_array($l['origem_venda'],['delivery','pdv'],true)): ?><button type="button" class="btn btn-sm btn-outline-success bc-simular-resolucao" data-tipo="estorno" data-venda="<?= $esc($l['referencia_venda']) ?>">Estorno</button> <button type="button" class="btn btn-sm btn-outline-danger bc-simular-resolucao" data-tipo="perda" data-venda="<?= $esc($l['referencia_venda']) ?>">Perda</button><?php else: ?>—<?php endif; ?></td></tr>
+<tr><td><?= $esc($l['origem_venda']) ?></td><td><?= $esc($l['referencia_venda']) ?></td><td><?= (int)$l['insumos'] ?></td><td>R$ <?= number_format((float)$l['custo'],2,',','.') ?></td><td><?= $esc($l['tipo']??'Sem resolução') ?></td><td><?= $esc($l['motivo']??'—') ?></td><td><?= $esc($l['usuario_id']??'—') ?></td><td><?= $esc($l['criado_em']??'—') ?></td><td class="bc-acao-resolucao"><?php if($adminResolucao && !$l['tipo'] && in_array($l['origem_venda'],['delivery','pdv'],true)): ?><button type="button" class="btn btn-sm btn-outline-success bc-simular-resolucao" data-tipo="estorno" data-origem="<?= $esc($l['origem_venda']) ?>" data-venda="<?= $esc($l['referencia_venda']) ?>">Estorno</button> <button type="button" class="btn btn-sm btn-outline-danger bc-simular-resolucao" data-tipo="perda" data-origem="<?= $esc($l['origem_venda']) ?>" data-venda="<?= $esc($l['referencia_venda']) ?>">Perda</button><?php else: ?>—<?php endif; ?></td></tr>
 <?php endforeach; if(!$linhas): ?><tr><td colspan="9">Nenhum consumo registrado.</td></tr><?php endif; ?>
 </tbody></table></div></div></div>
 <script>
@@ -63,7 +91,10 @@ try{
  if(!motivo.trim()||motivo.trim().length>255){alert('Informe um motivo válido.');return;}
  const efeito=tipo==='estorno'?'devolver os insumos originalmente consumidos':'registrar perda sem devolver insumos';
  if(!window.confirm('Simular '+efeito+'? Nenhuma alteração será gravada.'))return;
- alert('Prévia confirmada. Nenhum dado foi gravado. A operação definitiva depende de autorização e homologação.');
+ const form=document.createElement('form');form.method='POST';form.action=location.href;
+ const campos={bc_simular:'1',token_resolucao:<?= json_encode($_SESSION['bc_resolucao_token']) ?>,tipo_resolucao:tipo,origem_resolucao:btn.dataset.origem,venda_resolucao:btn.dataset.venda,motivo_resolucao:motivo.trim()};
+ Object.entries(campos).forEach(([k,v])=>{const el=document.createElement('input');el.type='hidden';el.name=k;el.value=v;form.appendChild(el);});
+ document.body.appendChild(form);form.submit();
  });
  });
  const imprimir=document.getElementById('bc-imprimir-consumos');
@@ -101,4 +132,4 @@ try{
 })();
 </script>
 <?php
-}catch(PDOException $e){error_log('Consulta de resoluções: '.$e->getMessage());echo '<div class="alert alert-warning">Não foi possível consultar os consumos.</div>';}
+}catch(Exception $e){error_log('Consulta de resoluções: '.$e->getMessage());echo '<div class="alert alert-warning">Não foi possível consultar os consumos.</div>';}
