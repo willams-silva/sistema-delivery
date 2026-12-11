@@ -155,4 +155,27 @@ if ($config_contatos_loja) {
 </script>
 </head>
 
-<body>
+<body<?php if ($url_site === 'rainhadastapiocas') echo ' class="bc-rainha-responsive"'; ?>>
+<?php if ($url_site === 'rainhadastapiocas') { ?>
+<style>
+body.bc-rainha-responsive .titulo-item,
+body.bc-rainha-responsive .subtitulo-item-menor,
+body.bc-rainha-responsive .bora-category-body h3,
+body.bc-rainha-responsive .bora-offer-body h3,
+body.bc-rainha-responsive .tpbrandproduct__product-title,
+body.bc-rainha-responsive .tpcart__content {overflow-wrap:anywhere;min-width:0}
+body.bc-rainha-responsive .bora-offer-body,
+body.bc-rainha-responsive .bora-category-body,
+body.bc-rainha-responsive .tpbrandproduct__contact,
+body.bc-rainha-responsive .bc-carrinho-fixo__dados {min-width:0}
+@media(max-width:600px){
+body.bc-rainha-responsive li.list-group-item > .row:has(> .col-10 + .col-2 img[src*="media-delivery.php?tipo=produtos"]){
+display:grid!important;grid-template-columns:minmax(0,1fr) minmax(64px,100px);gap:10px;margin:0!important;max-width:100%}
+body.bc-rainha-responsive li.list-group-item > .row:has(> .col-10 + .col-2 img[src*="media-delivery.php?tipo=produtos"]) > .col-10,
+body.bc-rainha-responsive li.list-group-item > .row:has(> .col-10 + .col-2 img[src*="media-delivery.php?tipo=produtos"]) > .col-2{width:100%!important;max-width:100%;min-width:0;padding:0!important}
+body.bc-rainha-responsive li.list-group-item > .row > .col-2 img[src*="media-delivery.php?tipo=produtos"]{max-width:100%;object-fit:cover}
+body.bc-rainha-responsive .bc-carrinho-fixo__link{white-space:normal;flex-shrink:0;max-width:55%;text-align:center}
+body.bc-rainha-responsive .bc-carrinho-fixo__dados{overflow-wrap:anywhere}
+}
+</style>
+<?php } ?>
