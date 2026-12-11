@@ -22,13 +22,22 @@ function simularEstornoProducao(PDO $pdo,int $empresa,string $origemVenda,string
  * controlar a transação e efetuar rollback em qualquer exceção.
  * Desativado por padrão; não conectado ao fluxo de cancelamento.
  */
-function resolverConsumoProducao(PDO $pdo,int $empresa,string $origemVenda,string $referenciaVenda,string $tipo,string $motivo,int $usuario,bool $ativado=false): bool
+function resolverConsumoProducao(PDO $pdo,int $empresa,string $origemVenda,string $referenciaVenda,string $tipo,string $motivo,int $usuario,bool $ativado=false,bool $retornoFisicoConfirmado=false): bool
 {
  if(!$ativado)return false;
  if(!$pdo->inTransaction())throw new LogicException('Resolução exige transação ativa.');
  $motivo=trim($motivo);
  if(!in_array($tipo,['estorno','perda'],true)||$usuario<=0||$motivo===''||strlen($motivo)>255)throw new InvalidArgumentException('Resolução inválida.');
  $previa=simularEstornoProducao($pdo,$empresa,$origemVenda,$referenciaVenda);
+ $admin=$pdo->prepare("SELECT id FROM usuarios WHERE id=? AND empresa=? AND nivel='Administrador'");
+ $admin->execute([$usuario,$empresa]);
+ if(!$admin->fetchColumn())throw new RuntimeException('Administrador não autorizado.');
+ $venda=$pdo->prepare("SELECT status,entrega,tipo_pedido FROM vendas WHERE empresa=? AND id=? FOR UPDATE");
+ $venda->execute([$empresa,$referenciaVenda]);
+ $pedido=$venda->fetch(PDO::FETCH_ASSOC);
+ if(!$pedido || ($origemVenda==='pdv' ? $pedido['tipo_pedido']!=='Balcão' : (!in_array($pedido['entrega'],['Delivery','Retirar'],true)||$pedido['tipo_pedido']==='Balcão')))throw new RuntimeException('Venda não localizada no canal informado.');
+ if(!in_array($pedido['status'],['Cancelado','Cancelada'],true))throw new RuntimeException('A venda precisa estar cancelada.');
+ if($tipo==='estorno'&&!$retornoFisicoConfirmado)throw new RuntimeException('Confirme o retorno físico dos insumos antes do estorno.');
  $q=$pdo->prepare("SELECT referencia_venda FROM producao_consumos_eventos WHERE empresa=? AND origem_venda=? AND referencia_venda=? FOR UPDATE");
  $q->execute([$empresa,$origemVenda,$referenciaVenda]);
  if($q->fetchColumn()===false)return false;
