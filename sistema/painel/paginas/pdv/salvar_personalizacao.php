@@ -35,6 +35,28 @@ foreach($extras as $key=>$value){
  $total+=$qtd*$valor;
  $selecionados[]=['id'=>(int)$key,'qtd'=>$qtd,'valor'=>$valor];
 }
+try {
+// Aplicar limites somente à Rainha das Tapiocas.
+$lojaCheck = $pdo->prepare("SELECT 1 FROM config WHERE empresa = ? AND url_site = 'rainhadastapiocas' LIMIT 1");
+$lojaCheck->execute([$empresa]);
+if ($lojaCheck->fetchColumn()) {
+    $regrasCheck = $pdo->prepare("SELECT tipo, quantidade_minima, quantidade_maxima FROM categorias_grupos_regras WHERE empresa = ? AND categoria = ?");
+    $regrasCheck->execute([$empresa, (int)$p['categoria']]);
+    $contagem = ['adicional'=>0,'opcional'=>0,'proteina'=>0];
+    foreach ($selecionados as $extra) {
+        $contagem[$catalogo[$extra['id']]['tipo']] += $extra['qtd'];
+    }
+    $rotulos = ['adicional'=>'adicionais','opcional'=>'opcionais','proteina'=>'proteínas'];
+    foreach ($regrasCheck->fetchAll(PDO::FETCH_ASSOC) as $regra) {
+        $tipo = $regra['tipo'];
+        if (!isset($contagem[$tipo])) continue;
+        $min = (int)$regra['quantidade_minima'];
+        $max = $regra['quantidade_maxima'] === null ? null : (int)$regra['quantidade_maxima'];
+        if ($contagem[$tipo] < $min) exit('Selecione pelo menos '.$min.' '.$rotulos[$tipo].'.');
+        if ($max !== null && $contagem[$tipo] > $max) exit('Selecione no máximo '.$max.' '.$rotulos[$tipo].'.');
+    }
+}
+} catch (PDOException $e) { http_response_code(500); exit('Não foi possível validar os limites da categoria.'); }
 $pedido=(int)($_SESSION['id_edicao']??0);
 // Manter o mesmo identificador de mesa usado pelo fluxo normal do PDV.
 // Sem mesa, o carrinho utiliza string vazia (nao zero).
