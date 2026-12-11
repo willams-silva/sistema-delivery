@@ -8,6 +8,12 @@ $produtos_mistos = $stmt_mistas->fetchAll(PDO::FETCH_ASSOC);
 $stmt_extras = $pdo->prepare("SELECT id, nome, valor, tipo FROM adicionais_cat WHERE categoria = ? AND empresa = ? AND ativo = 'Sim' ORDER BY tipo, nome");
 $stmt_extras->execute([(int)$id, $id_empresa]);
 $extras_mistos = $stmt_extras->fetchAll(PDO::FETCH_ASSOC);
+$regras_mistas = [];
+if ($produtos_mistos) {
+    $stmt_regras = $pdo->prepare("SELECT tipo, quantidade_minima, quantidade_maxima FROM categorias_grupos_regras WHERE empresa = ? AND categoria = ?");
+    $stmt_regras->execute([$id_empresa, (int)$id]);
+    foreach ($stmt_regras->fetchAll(PDO::FETCH_ASSOC) as $regra) $regras_mistas[$regra['tipo']] = $regra;
+}
 $proteinas_mistas = array_values(array_filter($extras_mistos, function($a){return ($a['tipo'] ?? '') === 'proteina';}));
 if (!function_exists('escMista')) { function escMista($x) { return htmlspecialchars((string)$x, ENT_QUOTES, 'UTF-8'); } }
 ?>
@@ -55,9 +61,12 @@ if (!function_exists('escMista')) { function escMista($x) { return htmlspecialch
     </div>
   <?php foreach (['proteina'=>'Proteínas extras (pagas)', 'adicional'=>'Adicionais', 'opcional'=>'Opcionais (retirar sem custo)'] as $tipo=>$titulo):
     $itens = array_values(array_filter($extras_mistos, function($a) use ($tipo){return ($a['tipo'] ?? 'adicional') === $tipo;}));
-    if (!$itens) continue; ?>
-  <details class="mb-3 mista-grupo" data-tipo="<?= escMista($tipo) ?>" style="background:#fff8e8;border-radius:8px;padding:10px">
+    $min_grupo = (int)($regras_mistas[$tipo]['quantidade_minima'] ?? 0);
+    $max_grupo = $regras_mistas[$tipo]['quantidade_maxima'] ?? '';
+    if (!$itens && !$min_grupo) continue; ?>
+  <details class="mb-3 mista-grupo" data-tipo="<?= escMista($tipo) ?>" data-min="<?= $min_grupo ?>" data-max="<?= escMista($max_grupo) ?>" style="background:#fff8e8;border-radius:8px;padding:10px">
    <summary style="display:none" aria-hidden="true"><?= escMista($titulo) ?></summary>
+   <div class="text-muted small contador-grupo" aria-live="polite"></div>
    <div class="mt-2">
     <?php foreach ($itens as $a): ?>
      <div class="mista-item-quantidade">
@@ -207,40 +216,36 @@ li[data-mista] .mista-foto img{display:block!important;width:100%!important;heig
    // O evento change abaixo reverte somente a selecao excedente.
    // Mesma interface +/- dos adicionais tradicionais. O estado real
    // continua nos inputs usados pelo envio do carrinho.
-   card.querySelectorAll('.mista-item-quantidade:not(.mista-item-incluso)').forEach(function(linha){
-     var input=linha.querySelector('input');
-     var valor=linha.querySelector('.mista-valor');
-     var mais=linha.querySelector('.mista-mais');
-     var menos=linha.querySelector('.mista-menos');
-     function sincronizar(){
-       var qtd=input.type==='checkbox'?(input.checked?1:0):Math.max(0,Math.min(20,Number(input.value)||0));
-       valor.textContent=String(qtd);
-       mais.disabled=input.classList.contains('proteina-inclusa') ?
-         (!input.checked && checks.filter(function(x){return x.checked}).length>=limite) :
-         (input.type==='checkbox' ? input.checked : qtd>=20);
-     }
-     mais.addEventListener('click',function(){
-       if(input.type==='checkbox') {
-         if(input.checked)return;
-         if(input.classList.contains('proteina-inclusa') && checks.filter(function(x){return x.checked}).length>=limite)return;
-         input.checked=true;
-       }else{input.value=Math.min(20,(Number(input.value)||0)+1);}
-       atualizar();atualizarQuantidades();
-     });
-     menos.addEventListener('click',function(){
-       if(input.type==='checkbox')input.checked=false;
-       else input.value=Math.max(0,(Number(input.value)||0)-1);
-       atualizar();atualizarQuantidades();
-     });
-     input.addEventListener('change',sincronizar);
-     linha.atualizarQuantidade=sincronizar;
-     sincronizar();
-   });
+   function quantidadeExtra(x){return x.type==='checkbox'?(x.checked?1:0):Number(x.value)||0;}
+   function totalGrupo(g){return Array.from(g.querySelectorAll('.extra-mista')).reduce(function(s,x){return s+quantidadeExtra(x);},0);}
+   function maxGrupo(g){return g.dataset.max===''?Infinity:Number(g.dataset.max);}
    function atualizarQuantidades(){
-     card.querySelectorAll('.mista-item-quantidade').forEach(function(linha){
-       if(linha.atualizarQuantidade)linha.atualizarQuantidade();
+     grupos.forEach(function(g){
+       var total=totalGrupo(g), max=maxGrupo(g), min=Number(g.dataset.min);
+       g.querySelector('.contador-grupo').textContent=total+' selecionados · mínimo '+min+(Number.isFinite(max)?' · máximo '+max:' · sem limite de grupo');
+       g.querySelectorAll('.extra-mista').forEach(function(x){
+         var linha=x.closest('.mista-item-quantidade'), qtd=quantidadeExtra(x);
+         if(x.type==='checkbox'){x.disabled=!x.checked&&total>=max;return;}
+         linha.querySelector('.mista-valor').textContent=String(qtd);
+         linha.querySelector('.mista-mais').disabled=qtd>=20||total>=max;
+         linha.querySelector('.mista-menos').disabled=qtd<=0;
+       });
      });
    }
+   card.querySelectorAll('.extra-mista').forEach(function(x){
+     var g=x.closest('.mista-grupo'), linha=x.closest('.mista-item-quantidade');
+     if(x.type==='checkbox'){
+       x.addEventListener('change',function(){if(totalGrupo(g)>maxGrupo(g))x.checked=false;atualizarQuantidades();});
+       return;
+     }
+     linha.querySelector('.mista-mais').addEventListener('click',function(){
+       if(totalGrupo(g)<maxGrupo(g)&&quantidadeExtra(x)<20)x.value=quantidadeExtra(x)+1;
+       atualizarQuantidades();
+     });
+     linha.querySelector('.mista-menos').addEventListener('click',function(){
+       x.value=Math.max(0,quantidadeExtra(x)-1);atualizarQuantidades();
+     });
+   });
    // Uma unica validacao por change. Sem preventDefault nem captura
    // do clique: o checkbox marcado sempre pode ser desmarcado.
    checks.forEach(function(x){
@@ -260,6 +265,12 @@ li[data-mista] .mista-foto img{display:block!important;width:100%!important;heig
      if(incl.length!==limite){
        msg.textContent='Escolha exatamente '+limite+' proteínas inclusas.';
        mostrarGrupo('inclusas');
+       return true;
+     }
+     var invalido=grupos.find(function(g){return totalGrupo(g)<Number(g.dataset.min)||totalGrupo(g)>maxGrupo(g);});
+     if(invalido){
+       if(painel.hidden||invalido.hidden)mostrarGrupo(invalido.dataset.tipo);
+       msg.textContent='Confira os limites do grupo: '+invalido.querySelector('summary').textContent;
        return true;
      }
      var extras={};
