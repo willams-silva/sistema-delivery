@@ -124,6 +124,42 @@ $eh_tapiocas_doces = $dados_categoria && strtolower(trim($dados_categoria['nome'
 $eh_tapiocas_salgadas = ($url_site === 'rainhadastapiocas' && $dados_categoria && strtolower(trim($dados_categoria['nome'])) === 'tapiocas salgadas');
 $eh_tapiocas_com_adicionais_por_sabor = ($eh_tapiocas_doces || $eh_tapiocas_salgadas);
 
+// Rainha: limites por sabor nas categorias com grupos configurados.
+if ($eh_tapiocas_salgadas) {
+    try {
+        $stmt = $pdo->prepare("SELECT tipo, quantidade_minima, quantidade_maxima FROM categorias_grupos_regras WHERE empresa = ? AND categoria = ?");
+        $stmt->execute([$id_empresa, (int)$categoria]);
+        $regras = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $produtoCheck = $pdo->prepare("SELECT id FROM produtos WHERE id = ? AND empresa = ? AND categoria = ? AND ativo = 'Sim'");
+        $extrasCheck = $pdo->prepare("SELECT t.quantidade, a.tipo, a.id AS adicional_id FROM temp t LEFT JOIN adicionais_cat a ON a.id = t.id_item AND a.empresa = t.empresa AND a.categoria = ? AND a.ativo = 'Sim' WHERE t.empresa = ? AND t.sessao = ? AND t.carrinho = 0 AND t.tabela = 'adicionais' AND t.id_sabor = ?");
+        if (count(array_unique(array_map('intval', $separar))) !== count($separar)) exit('Sabores duplicados');
+        foreach ($separar as $saborId) {
+            $produtoCheck->execute([(int)$saborId, $id_empresa, (int)$categoria]);
+            if (!$produtoCheck->fetchColumn()) exit('Sabor inválido para esta categoria');
+            $extrasCheck->execute([(int)$categoria, $id_empresa, $sessao, (int)$saborId]);
+            $contagem = ['adicional'=>0, 'opcional'=>0, 'proteina'=>0];
+            foreach ($extrasCheck->fetchAll(PDO::FETCH_ASSOC) as $extra) {
+                $tipo = $extra['tipo'];
+                $qtd = (int)$extra['quantidade'];
+                if (!$extra['adicional_id'] || !isset($contagem[$tipo]) || $qtd <= 0 || ($tipo === 'opcional' && $qtd !== 1)) exit('Adicional inválido para este sabor');
+                $contagem[$tipo] += $qtd;
+            }
+            $rotulos = ['adicional'=>'adicionais', 'opcional'=>'opcionais', 'proteina'=>'proteínas'];
+            foreach ($regras as $regra) {
+                $tipo = $regra['tipo'];
+                if (!isset($contagem[$tipo])) continue;
+                $min = (int)$regra['quantidade_minima'];
+                $max = $regra['quantidade_maxima'] === null ? null : (int)$regra['quantidade_maxima'];
+                if ($contagem[$tipo] < $min) exit('Selecione pelo menos '.$min.' '.$rotulos[$tipo].' por sabor.');
+                if ($max !== null && $contagem[$tipo] > $max) exit('Selecione no máximo '.$max.' '.$rotulos[$tipo].' por sabor.');
+            }
+        }
+    } catch (PDOException $e) {
+        http_response_code(500);
+        exit('Não foi possível validar os limites da categoria.');
+    }
+}
+
 // Somar somente os adicionais vinculados aos sabores selecionados.
 // Nas demais categorias, manter o comportamento antigo (id_sabor = 0).
 $total_adicionais = 0;
