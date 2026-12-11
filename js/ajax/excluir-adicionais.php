@@ -32,6 +32,28 @@ try {
         exit();
     }
 
+    // Não permitir que a exclusão burle o mínimo configurado na Rainha.
+    $loja = $pdo->prepare("SELECT 1 FROM config WHERE empresa=? AND url_site='rainhadastapiocas' LIMIT 1");
+    $loja->execute([$id_empresa]);
+    if ($loja->fetchColumn()) {
+        $st = $pdo->prepare("SELECT t.id_sabor, t.quantidade, a.tipo, a.categoria FROM temp t JOIN adicionais_cat a ON a.id=t.id_item AND a.empresa=t.empresa JOIN carrinho c ON c.id=t.carrinho AND c.empresa=t.empresa AND c.categoria=a.categoria WHERE t.id=? AND t.carrinho=? AND t.empresa=? AND t.categoria='Sim' LIMIT 1");
+        $st->execute([$id_temp,$id_carrinho,$id_empresa]);
+        $extra = $st->fetch(PDO::FETCH_ASSOC);
+        if ($extra) {
+            $st = $pdo->prepare("SELECT quantidade_minima FROM categorias_grupos_regras WHERE empresa=? AND categoria=? AND tipo=? LIMIT 1");
+            $st->execute([$id_empresa,$extra['categoria'],$extra['tipo']]);
+            $min = (int)$st->fetchColumn();
+            if ($min > 0) {
+                $st = $pdo->prepare("SELECT COALESCE(SUM(t.quantidade),0) FROM temp t JOIN adicionais_cat a ON a.id=t.id_item AND a.empresa=t.empresa WHERE t.carrinho=? AND t.empresa=? AND t.tabela='adicionais' AND t.categoria='Sim' AND t.id_sabor=? AND a.categoria=? AND a.tipo=? AND a.ativo='Sim' AND t.id<>?");
+                $st->execute([$id_carrinho,$id_empresa,$extra['id_sabor'],$extra['categoria'],$extra['tipo'],$id_temp]);
+                if ((int)$st->fetchColumn() < $min) {
+                    $pdo->rollBack();
+                    exit('Não é possível remover: mantenha pelo menos '.$min.' itens deste grupo.');
+                }
+            }
+        }
+    }
+
     $valor_por_unidade = max(0, (float)$dados['valor_item'] * (float)$dados['quantidade']);
     $stmt = $pdo->prepare("DELETE FROM temp WHERE id = ? AND carrinho = ? AND empresa = ? AND tabela = 'adicionais'");
     $stmt->execute([$id_temp, $id_carrinho, $id_empresa]);
