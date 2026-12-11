@@ -1,18 +1,19 @@
 <?php
 @session_start();
+header('Cache-Control: no-store, private');
 $bc_mp_loja = (string)($_GET['loja'] ?? $_SESSION['url_site'] ?? '');
 if (!preg_match('/^[a-zA-Z0-9_-]+$/D', $bc_mp_loja)) { http_response_code(400); exit('Loja inválida.'); }
 if (empty($_SESSION['bc_mp_csrf'][$bc_mp_loja])) $_SESSION['bc_mp_csrf'][$bc_mp_loja] = bin2hex(random_bytes(32));
 $bc_mp_csrf = $_SESSION['bc_mp_csrf'][$bc_mp_loja];
-if (isset($_GET['sair'])) {
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['sair'])) {
   require_once __DIR__ . '/sistema/conexao.php';
   $q = $pdo->prepare('SELECT empresa FROM config WHERE url_site=? LIMIT 1');
   $q->execute([$bc_mp_loja]);
   $empresa = (int)$q->fetchColumn();
-  if ($empresa && hash_equals($bc_mp_csrf, (string)($_GET['csrf'] ?? ''))) {
+  if ($empresa && hash_equals($bc_mp_csrf, (string)($_POST['csrf'] ?? ''))) {
     unset($_SESSION['bc_meus_pedidos'][$empresa], $_SESSION['bc_mp_csrf'][$bc_mp_loja]);
-  }
-  header('Location: /meus-pedidos?loja=' . rawurlencode($bc_mp_loja));
+  } else { http_response_code(403); exit('Não foi possível encerrar a sessão.'); }
+  header('Location: /meus-pedidos?loja=' . rawurlencode($bc_mp_loja), true, 303);
   exit;
 }
 require_once("cabecalho.php");
@@ -126,7 +127,11 @@ $autenticado = (
       ?>
       <div class="d-flex justify-content-between align-items-center flex-wrap mb-3 px-1">
         <span class="mp-muted"><i class="bi bi-check-circle-fill text-success"></i> Telefone confirmado: <?php echo htmlspecialchars($telefone_autenticado) ?></span>
-        <a href="meus-pedidos?sair=1&loja=<?php echo rawurlencode($url_site); ?>&amp;csrf=<?php echo rawurlencode($bc_mp_csrf); ?>" class="mp-btn mp-btn-outline"><i class="bi bi-box-arrow-right"></i> Sair</a>
+        <form method="post" action="/meus-pedidos?loja=<?php echo rawurlencode($bc_mp_loja); ?>" class="m-0">
+          <input type="hidden" name="sair" value="1">
+          <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($bc_mp_csrf, ENT_QUOTES, 'UTF-8'); ?>">
+          <button type="submit" class="mp-btn mp-btn-outline"><i class="bi bi-box-arrow-right"></i> SAIR</button>
+        </form>
       </div>
       <?php if (!$pedidos) { ?>
         <div class="mp-panel text-center">
@@ -162,7 +167,7 @@ $autenticado = (
             <div class="mp-line">
               <div class="mp-product"><?php if(!empty($item['foto'])){ ?><img loading="lazy" src="/media-delivery.php?tipo=produtos&amp;arquivo=<?php echo rawurlencode($item['foto']) ?>" alt="" onerror="this.hidden=true"><?php } ?><div><strong><?php echo htmlspecialchars($item['quantidade']) ?>x <?php echo htmlspecialchars($item['nome_produto']) ?></strong>
 <?php
-$extrasQ=$pdo->prepare("SELECT t.quantidade, t.valor_item, a.nome, p.nome AS sabor FROM temp t LEFT JOIN adicionais_cat a ON a.id=t.id_item LEFT JOIN produtos p ON p.id=t.id_sabor AND p.empresa=:empresa WHERE t.carrinho=:carrinho AND t.tabela='adicionais' ORDER BY t.id_sabor,t.id");
+$extrasQ=$pdo->prepare("SELECT t.quantidade, t.valor_item, a.nome, p.nome AS sabor FROM temp t LEFT JOIN adicionais_cat a ON a.id=t.id_item AND a.empresa=t.empresa LEFT JOIN produtos p ON p.id=t.id_sabor AND p.empresa=t.empresa WHERE t.empresa=:empresa AND t.carrinho=:carrinho AND t.tabela='adicionais' ORDER BY t.id_sabor,t.id");
 $extrasQ->execute([':empresa'=>$id_empresa,':carrinho'=>$item['id']]);
 foreach($extrasQ->fetchAll(PDO::FETCH_ASSOC) as $extra){ ?>
 <div class="mp-extra">+ <?php echo htmlspecialchars($extra['quantidade']) ?>x <?php echo htmlspecialchars($extra['nome'] ?? 'Adicional') ?><?php if(!empty($extra['sabor'])) echo ' ('.htmlspecialchars($extra['sabor']).')'; ?></div>
