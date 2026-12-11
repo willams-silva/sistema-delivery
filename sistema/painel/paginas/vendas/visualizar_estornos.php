@@ -91,5 +91,7 @@ async function carregar(){
 el('filtros').addEventListener('submit',e=>{e.preventDefault();pagina=1;carregar()});
 el('anterior').addEventListener('click',()=>{if(pagina>1){pagina--;carregar()}});
 el('proximo').addEventListener('click',()=>{if(pagina<totalPaginas){pagina++;carregar()}});
+const vendaInicial=new URLSearchParams(location.search).get('venda_id');
+if(vendaInicial && /^[0-9]{1,18}$/.test(vendaInicial))el('venda').value=vendaInicial;
 carregar();
 </script></body></html>
