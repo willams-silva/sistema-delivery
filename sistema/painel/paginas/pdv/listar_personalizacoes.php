@@ -44,4 +44,14 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $item) {
         'valor' => $item['tipo'] === 'opcional' ? 0 : (float)$item['valor']
     ];
 }
-echo json_encode(['produto' => (int)$p['id'], 'personalizavel' => true, 'itens' => $itens], JSON_UNESCAPED_UNICODE);
+$regras = [];
+$loja = $pdo->prepare("SELECT 1 FROM config WHERE empresa=? AND url_site='rainhadastapiocas' LIMIT 1");
+$loja->execute([$empresa]);
+if ($loja->fetchColumn()) {
+    $stRegras = $pdo->prepare("SELECT tipo, quantidade_minima, quantidade_maxima FROM categorias_grupos_regras WHERE empresa=? AND categoria=?");
+    $stRegras->execute([$empresa, (int)$p['categoria']]);
+    foreach ($stRegras->fetchAll(PDO::FETCH_ASSOC) as $regra) {
+        $regras[$regra['tipo']] = ['min'=>(int)$regra['quantidade_minima'],'max'=>$regra['quantidade_maxima']===null?null:(int)$regra['quantidade_maxima']];
+    }
+}
+echo json_encode(['regras'=>$regras,'produto' => (int)$p['id'], 'personalizavel' => true, 'itens' => $itens], JSON_UNESCAPED_UNICODE);
