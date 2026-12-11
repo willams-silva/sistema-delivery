@@ -44,6 +44,7 @@ try{
 </form>
 <p class="text-muted">O período considera a data da resolução; consumos sem resolução não aparecem quando há filtro de data.</p>
 <div class="row g-2 mb-3"><?php foreach(['estorno'=>'Estornos','perda'=>'Perdas','pendente'=>'Sem resolução'] as $k=>$v): ?><div class="col-md-4"><div class="border rounded p-3"><?= $esc($v) ?> (registros exibidos)<br><strong>R$ <?= number_format($totais[$k],2,',','.') ?></strong></div></div><?php endforeach; ?></div>
+<button type="button" class="btn btn-outline-primary mb-2" id="bc-imprimir-consumos">Imprimir / Salvar PDF</button>
 <button type="button" class="btn btn-outline-primary mb-2" id="bc-exportar-consumos">Exportar CSV exibido</button>
 <div class="table-responsive"><table class="table table-bordered" id="bc-tabela-consumos">
 <thead><tr><th>Canal</th><th>Venda</th><th>Insumos (registros)</th><th>Custo histórico</th><th>Resolução</th><th>Motivo</th><th>Responsável</th><th>Data</th></tr></thead><tbody>
@@ -53,6 +54,27 @@ try{
 </tbody></table></div></div></div>
 <script>
 (function(){
+ const imprimir=document.getElementById('bc-imprimir-consumos');
+ if(imprimir)imprimir.addEventListener('click',function(){
+ const w=window.open('','_blank');
+ if(!w){alert('Permita pop-ups para imprimir o relatório.');return;}
+ const d=w.document;
+ d.title='Rainha das Tapiocas - Consumos e Perdas';
+ const style=d.createElement('style');
+ style.textContent='@page{size:A4 landscape;margin:12mm}body{font:12px Arial,sans-serif;color:#222}h1{color:#70482e;font-size:22px}table{width:100%;border-collapse:collapse;table-layout:auto}th,td{border:1px solid #bbb;padding:6px;overflow-wrap:anywhere}th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}p{margin:8px 0}';
+ d.head.appendChild(style);
+ function add(tag,value){const el=d.createElement(tag);el.textContent=value;d.body.appendChild(el);}
+ add('h1','Rainha das Tapiocas');
+ add('h2','Relatório de Consumos, Estornos e Perdas');
+ const filtros=new URLSearchParams(location.search);
+ add('p','Venda: '+(filtros.get('venda')||'Todas')+' | Canal: '+(filtros.get('canal')||'Todos')+' | Situação: '+(filtros.get('situacao')||'Todas'));
+ add('p','Data da resolução: '+(filtros.get('inicio')||'Sem início')+' até '+(filtros.get('fim')||'Sem fim'));
+ add('p','Emitido em: '+new Date().toLocaleString('pt-BR')+' | Até 100 registros exibidos.');
+ add('p',<?= json_encode('Estornos: R$ '.number_format($totais['estorno'],2,',','.').' | Perdas: R$ '.number_format($totais['perda'],2,',','.').' | Sem resolução: R$ '.number_format($totais['pendente'],2,',','.'),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>);
+ const tabela=document.getElementById('bc-tabela-consumos');
+ if(tabela)d.body.appendChild(d.importNode(tabela,true));
+ w.focus();w.print();
+ });
  const b=document.getElementById('bc-exportar-consumos');
  if(!b)return;
  b.addEventListener('click',function(){
