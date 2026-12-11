@@ -1664,42 +1664,69 @@ html body .bc-unified-header a.bc-unified-back:hover{background:#fff0dc!importan
   };
 
 
-  document.getElementById('cep').addEventListener('input', function(event) {
+  var cepCampo = document.getElementById('cep');
+  var cepConsulta = 0;
+  var cepStatus = document.createElement('small');
+  cepStatus.setAttribute('role', 'status');
+  cepStatus.style.display = 'block';
+  cepCampo.closest('.group').appendChild(cepStatus);
+  cepCampo.addEventListener('input', function(event) {
     var cep = event.target.value.replace(/\D/g, '').slice(0, 8);
     event.target.value = cep.length > 5 ? cep.slice(0, 5) + '-' + cep.slice(5) : cep;
+    cepConsulta++;
+    cepStatus.textContent = '';
     if (cep.length === 8) fetchAddressData(cep);
   });
 
   function calcularFreteDistancia() { calcularFrete(); }
 
   function fetchAddressData(cep) {
-    fetch('https://viacep.com.br/ws/' + cep + '/json/')
+    var consulta = ++cepConsulta;
+    var rua = document.getElementById('rua');
+    var bairro = document.getElementById('bairro');
+    var cidade = document.getElementById('cidade');
+    var anterior = [rua.value, bairro.value, cidade ? cidade.value : ''];
+    var atual = function() {
+      return consulta === cepConsulta && cepCampo.value.replace(/\D/g, '') === cep;
+    };
+    var normalizar = function(v) {
+      return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    };
+    cepStatus.textContent = 'Consultando CEP...';
+    var controller = new AbortController();
+    var timeout = setTimeout(function(){ controller.abort(); }, 8000);
+    fetch('https://viacep.com.br/ws/' + cep + '/json/', {signal:controller.signal})
       .then(function(response) {
+        if (!response.ok) throw new Error('CEP indisponível');
         return response.json();
       })
       .then(function(data) {
-        if (!data.erro) {
-          if (document.getElementById('cep').value.replace(/\D/g, '') !== cep) return;
-          if (data.logradouro) document.getElementById('rua').value = data.logradouro;
-          var bairroInput = document.getElementById('bairro');
-          if (bairroInput.tagName === 'SELECT') {
-            // A taxa permanece vinculada ao bairro cadastrado, não ao CEP.
-            var opcao = Array.from(bairroInput.options).find(function(item) {
-              return item.value.trim().toLocaleLowerCase('pt-BR') === (data.bairro || '').trim().toLocaleLowerCase('pt-BR');
-            });
-            if (opcao) { bairroInput.value = opcao.value; $(bairroInput).trigger('change'); }
-          } else {
-            bairroInput.value = data.bairro || '';
-          }
-          var cidadeInput = document.getElementById('cidade');
-          if (cidadeInput) cidadeInput.value = data.localidade || '';
-          document.getElementById('numero').focus();
-
+        if (!atual()) return;
+        if (data.erro) {
+          cepStatus.textContent = 'CEP não encontrado. Confira ou preencha o endereço manualmente.';
+          return;
         }
+        if (rua.value === anterior[0] && data.logradouro) rua.value = data.logradouro;
+        if (cidade && cidade.value === anterior[2] && data.localidade) cidade.value = data.localidade;
+        var bairroPendente = false;
+        if (bairro.value === anterior[1]) {
+          if (bairro.tagName === 'SELECT') {
+            var opcao = Array.from(bairro.options).find(function(item) {
+              return item.value && normalizar(item.value) === normalizar(data.bairro);
+            });
+            bairro.value = opcao ? opcao.value : '';
+            bairroPendente = !opcao;
+          } else if (data.bairro) {
+            bairro.value = data.bairro;
+          }
+        }
+        cepStatus.textContent = bairroPendente ? 'Selecione o bairro de entrega.' : (!data.logradouro ? 'Informe a rua e o número.' : 'Confira o endereço e informe o número.');
+        if ($('#entrega').val() === 'Delivery') calcularFrete();
       })
-      .catch(function(error) {
-        console.error(error);
-      });
+      .catch(function() {
+        if (atual()) cepStatus.textContent = 'Consulta indisponível. Preencha o endereço manualmente.';
+      })
+      .finally(function(){ clearTimeout(timeout); });
   }
 
   function calculateDistance(coord1, coord2) {
