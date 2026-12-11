@@ -77,6 +77,7 @@ function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
   $id=(int)$item['id'];$n=(float)$item['quantidade'];
   if(!$item['composicao_completa']||$n<=0){$alertas[]="Item #$id: composição ou quantidade inválida.";continue;}
   $divisor=count($item['composicao']);
+  if($item['proteinas_inclusas'])$alertas[]="Item #$id: porções de proteínas inclusas pendentes de homologação.";
   if($divisor>1)$alertas[]="Item #$id: proporção igualitária provisória.";
   foreach($item['composicao'] as $s){
    if(!$s['ficha_tecnica'])$alertas[]="Item #$id: sabor/produto #".$s['produto']." sem ficha.";
@@ -90,6 +91,7 @@ function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
   }
   if((int)$item['borda']>0)$alertas[]="Item #$id: borda não interpretada.";
   foreach($item['selecoes'] as $s){
+   $alertas[]="Item #$id: multiplicador de adicionais pendente de homologação.";
    if($s['tabela']!=='adicionais'){$alertas[]="Item #$id: seleção ".$s['tabela']." não interpretada.";continue;}
    if($s['origem_ficha']==='adicional_cat'){
     $tipo->execute([$empresa,$s['id_item']]);$t=$tipo->fetchColumn();
