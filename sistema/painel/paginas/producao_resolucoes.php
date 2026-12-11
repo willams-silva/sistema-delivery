@@ -46,14 +46,26 @@ try{
 <div class="row g-2 mb-3"><?php foreach(['estorno'=>'Estornos','perda'=>'Perdas','pendente'=>'Sem resolução'] as $k=>$v): ?><div class="col-md-4"><div class="border rounded p-3"><?= $esc($v) ?> (registros exibidos)<br><strong>R$ <?= number_format($totais[$k],2,',','.') ?></strong></div></div><?php endforeach; ?></div>
 <button type="button" class="btn btn-outline-primary mb-2" id="bc-imprimir-consumos">Imprimir / Salvar PDF</button>
 <button type="button" class="btn btn-outline-primary mb-2" id="bc-exportar-consumos">Exportar CSV exibido</button>
+<div class="alert alert-info">Modo de homologação: as ações abaixo apenas simulam a resolução. Nenhum estoque será alterado.</div>
 <div class="table-responsive"><table class="table table-bordered" id="bc-tabela-consumos">
-<thead><tr><th>Canal</th><th>Venda</th><th>Insumos (registros)</th><th>Custo histórico</th><th>Resolução</th><th>Motivo</th><th>Responsável</th><th>Data</th></tr></thead><tbody>
+<thead><tr><th>Canal</th><th>Venda</th><th>Insumos (registros)</th><th>Custo histórico</th><th>Resolução</th><th>Motivo</th><th>Responsável</th><th>Data</th><th class="bc-acao-resolucao">Ações</th></tr></thead><tbody>
 <?php foreach($linhas as $l): ?>
-<tr><td><?= $esc($l['origem_venda']) ?></td><td><?= $esc($l['referencia_venda']) ?></td><td><?= (int)$l['insumos'] ?></td><td>R$ <?= number_format((float)$l['custo'],2,',','.') ?></td><td><?= $esc($l['tipo']??'Sem resolução') ?></td><td><?= $esc($l['motivo']??'—') ?></td><td><?= $esc($l['usuario_id']??'—') ?></td><td><?= $esc($l['criado_em']??'—') ?></td></tr>
-<?php endforeach; if(!$linhas): ?><tr><td colspan="8">Nenhum consumo registrado.</td></tr><?php endif; ?>
+<tr><td><?= $esc($l['origem_venda']) ?></td><td><?= $esc($l['referencia_venda']) ?></td><td><?= (int)$l['insumos'] ?></td><td>R$ <?= number_format((float)$l['custo'],2,',','.') ?></td><td><?= $esc($l['tipo']??'Sem resolução') ?></td><td><?= $esc($l['motivo']??'—') ?></td><td><?= $esc($l['usuario_id']??'—') ?></td><td><?= $esc($l['criado_em']??'—') ?></td><td class="bc-acao-resolucao"><?php if(!$l['tipo'] && in_array($l['origem_venda'],['delivery','pdv'],true)): ?><button type="button" class="btn btn-sm btn-outline-success bc-simular-resolucao" data-tipo="estorno" data-venda="<?= $esc($l['referencia_venda']) ?>">Estorno</button> <button type="button" class="btn btn-sm btn-outline-danger bc-simular-resolucao" data-tipo="perda" data-venda="<?= $esc($l['referencia_venda']) ?>">Perda</button><?php else: ?>—<?php endif; ?></td></tr>
+<?php endforeach; if(!$linhas): ?><tr><td colspan="9">Nenhum consumo registrado.</td></tr><?php endif; ?>
 </tbody></table></div></div></div>
 <script>
 (function(){
+ document.querySelectorAll('.bc-simular-resolucao').forEach(function(btn){
+ btn.addEventListener('click',function(){
+ const tipo=btn.dataset.tipo;
+ const motivo=window.prompt('Simulação de '+tipo+' da venda '+btn.dataset.venda+'. Informe o motivo (obrigatório, até 255 caracteres):');
+ if(motivo===null)return;
+ if(!motivo.trim()||motivo.trim().length>255){alert('Informe um motivo válido.');return;}
+ const efeito=tipo==='estorno'?'devolver os insumos originalmente consumidos':'registrar perda sem devolver insumos';
+ if(!window.confirm('Simular '+efeito+'? Nenhuma alteração será gravada.'))return;
+ alert('Prévia confirmada. Nenhum dado foi gravado. A operação definitiva depende de autorização e homologação.');
+ });
+ });
  const imprimir=document.getElementById('bc-imprimir-consumos');
  if(imprimir)imprimir.addEventListener('click',function(){
  const w=window.open('','_blank');
@@ -72,13 +84,13 @@ try{
  add('p','Emitido em: '+new Date().toLocaleString('pt-BR')+' | Até 100 registros exibidos.');
  add('p',<?= json_encode('Estornos: R$ '.number_format($totais['estorno'],2,',','.').' | Perdas: R$ '.number_format($totais['perda'],2,',','.').' | Sem resolução: R$ '.number_format($totais['pendente'],2,',','.'),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>);
  const tabela=document.getElementById('bc-tabela-consumos');
- if(tabela)d.body.appendChild(d.importNode(tabela,true));
+ if(tabela){const copia=d.importNode(tabela,true);copia.querySelectorAll('.bc-acao-resolucao').forEach(el=>el.remove());d.body.appendChild(copia);}
  w.focus();w.print();
  });
  const b=document.getElementById('bc-exportar-consumos');
  if(!b)return;
  b.addEventListener('click',function(){
- const csv=Array.from(document.querySelectorAll('#bc-tabela-consumos tr')).map(tr=>Array.from(tr.cells).map(td=>{
+ const csv=Array.from(document.querySelectorAll('#bc-tabela-consumos tr')).map(tr=>Array.from(tr.cells).filter(td=>!td.classList.contains("bc-acao-resolucao")).map(td=>{
  let v=td.textContent.trim();
  if(/^[=+@-]/.test(v))v="'"+v;
  return '"'+v.replace(/"/g,'""')+'"';
