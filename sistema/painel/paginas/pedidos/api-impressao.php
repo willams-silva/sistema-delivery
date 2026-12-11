@@ -17,17 +17,26 @@ try {
   $id=filter_var($_POST['venda_id']??null,FILTER_VALIDATE_INT);
   $reserva=$_POST['reserva']??'';
   if (!$id || !preg_match('/^[a-f0-9]{64}$/D',$reserva)) { http_response_code(422); exit(json_encode(['erro'=>'Reserva invalida'])); }
+  $pdo->beginTransaction();
   $estado=$acao==='confirmar'?'impresso':'pendente';
   $q=$pdo->prepare("UPDATE automacao_impressao_jobs SET estado=?, impresso_em=IF(?='impresso',NOW(),NULL),reserva_token=NULL,reservado_ate=NULL WHERE empresa=? AND venda_id=? AND estado='reservado' AND reserva_token=?");
   $q->execute([$estado,$estado,$empresa,$id,$reserva]);
-  echo json_encode(['ok'=>$q->rowCount()===1]); exit;
+  $ok=$q->rowCount()===1;
+  if ($ok && $acao==='confirmar') {
+   $q=$pdo->prepare("UPDATE vendas SET impressao='Sim' WHERE empresa=? AND id=?");
+   $q->execute([$empresa,$id]);
+   $q=$pdo->prepare("UPDATE automacao_pedidos_estado SET imprimir_pendente=0,impresso_em=COALESCE(impresso_em,NOW()) WHERE empresa=? AND venda_id=?");
+   $q->execute([$empresa,$id]);
+  }
+  $pdo->commit();
+  echo json_encode(['ok'=>$ok]); exit;
  }
  if ($acao!=='proximo') { http_response_code(422); exit(json_encode(['erro'=>'Acao invalida'])); }
  // Adiciona apenas pedidos com aceite automatico e impressao habilitada.
  $q=$pdo->prepare("INSERT IGNORE INTO automacao_impressao_jobs (empresa,venda_id) SELECT e.empresa,e.venda_id FROM automacao_pedidos_estado e JOIN automacao_pedidos_config c ON c.empresa=e.empresa WHERE e.empresa=? AND e.imprimir_pendente=1 AND c.imprimir_ao_aceitar=1");
  $q->execute([$empresa]);
  $pdo->beginTransaction();
- $q=$pdo->prepare("SELECT j.venda_id FROM automacao_impressao_jobs j JOIN vendas v ON v.id=j.venda_id AND v.empresa=j.empresa WHERE j.empresa=? AND (j.estado='pendente' OR (j.estado='reservado' AND j.reservado_ate<NOW())) AND v.status NOT IN ('Cancelado') ORDER BY j.venda_id ASC LIMIT 1 FOR UPDATE");
+ $q=$pdo->prepare("SELECT j.venda_id FROM automacao_impressao_jobs j JOIN vendas v ON v.id=j.venda_id AND v.empresa=j.empresa WHERE j.empresa=? AND (j.estado='pendente' OR (j.estado='reservado' AND j.reservado_ate<NOW())) AND v.status NOT IN ('Cancelado') AND COALESCE(v.impressao,'Não')<>'Sim' ORDER BY j.venda_id ASC LIMIT 1 FOR UPDATE");
  $q->execute([$empresa]);
  $id=$q->fetchColumn();
  if (!$id) { $pdo->commit(); echo json_encode(['ok'=>true,'pedido'=>null]); exit; }
@@ -37,8 +46,8 @@ try {
  $q=$pdo->prepare("SELECT id,pedido,nome_cliente,valor,data,hora,entrega,obs FROM vendas WHERE empresa=? AND id=?");
  $q->execute([$empresa,$id]);
  $v=$q->fetch(PDO::FETCH_ASSOC);
- $q=$pdo->prepare("SELECT nome_produto,quantidade,total_item,obs FROM carrinho WHERE pedido=?");
- $q->execute([$id]);
+ $q=$pdo->prepare("SELECT nome_produto,quantidade,total_item,obs FROM carrinho WHERE pedido=? AND empresa=?");
+ $q->execute([$id,$empresa]);
  $itens=$q->fetchAll(PDO::FETCH_ASSOC);
  $pdo->commit();
  echo json_encode(['ok'=>true,'pedido'=>['venda'=>$v,'itens'=>$itens,'reserva'=>$reserva]],JSON_UNESCAPED_UNICODE);
