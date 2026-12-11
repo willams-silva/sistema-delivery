@@ -373,41 +373,34 @@ if ($entrega == 'Consumir Local') {
 			}
 
 
-			$query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id_carrinho' and tabela = 'adicionais'");
-			$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
-			$total_reg2 = @count($res2);
-			if ($total_reg2 > 0) {
-				if ($total_reg2 > 1) {
-					$texto_adicional = '(' . $total_reg2 . ') Tipos de Adicionais';
-				} else {
-					$texto_adicional = '(' . $total_reg2 . ') Tipo de Adicional';
-				}
-			?>
+            $empresaItem = (int)$dados[$i]['empresa'];
+            $stExtras = $pdo->prepare("SELECT t.id_item,t.id_sabor,t.quantidade,t.categoria FROM temp t WHERE t.carrinho=? AND t.empresa=? AND t.tabela='adicionais' ORDER BY t.id_sabor,t.id");
+            $stExtras->execute([$id_carrinho,$empresaItem]);
+            $gruposExtras = [];
+            foreach ($stExtras->fetchAll(PDO::FETCH_ASSOC) as $extra) {
+                $catalogo = ($extra['categoria']==='Sim' || $sabores>0) ? 'adicionais_cat' : 'adicionais';
+                $stNome = $pdo->prepare("SELECT * FROM $catalogo WHERE id=? AND empresa=? LIMIT 1");
+                $stNome->execute([$extra['id_item'],$empresaItem]);
+                $adc = $stNome->fetch(PDO::FETCH_ASSOC);
+                $sabor = (int)$extra['id_sabor'];
+                $tipo = $adc['tipo'] ?? 'adicional';
+                $gruposExtras[$sabor][$tipo][] = '(' . $extra['quantidade'] . ') ' . ($adc['nome'] ?? 'Adicional #'.$extra['id_item']);
+            }
+            $rotulos = ['adicional'=>'Adicionais','opcional'=>'Opcionais','proteina'=>'Proteínas'];
+            foreach ($gruposExtras as $sabor=>$tipos) {
+                echo '<div style="margin-left:15px"><small>';
+                if ($sabor>0) {
+                    $stSabor=$pdo->prepare("SELECT nome FROM produtos WHERE id=? AND empresa=? LIMIT 1");
+                    $stSabor->execute([$sabor,$empresaItem]);
+                    echo '<b>Sabor: '.htmlspecialchars((string)($stSabor->fetchColumn() ?: '#'.$sabor),ENT_QUOTES,'UTF-8').'</b><br>';
+                }
+                foreach ($tipos as $tipo=>$itens) {
+                    echo '<b>'.htmlspecialchars($rotulos[$tipo] ?? 'Adicionais',ENT_QUOTES,'UTF-8').':</b> '.htmlspecialchars(implode(', ',$itens),ENT_QUOTES,'UTF-8').'<br>';
+                }
+                echo '</small></div>';
+            }
+            ?>
 
-				<div align="left" style="margin-left: 15px">
-					<small><b><?php echo $texto_adicional ?> : </b>
-						<?php
-						for ($i2 = 0; $i2 < $total_reg2; $i2++) {
-							foreach ($res2[$i2] as $key => $value) {
-							}
-							$id_temp = $res2[$i2]['id'];
-							$id_item = $res2[$i2]['id_item'];
-							$quantidade_temp = $res2[$i2]['quantidade'];
-
-							$query3 = $pdo->query("SELECT * FROM $tabela_ad where id = '$id_item'");
-							$res3 = $query3->fetchAll(PDO::FETCH_ASSOC);
-							$total_reg3 = @count($res3);
-							$nome_adc = $res3[0]['nome'];
-							echo '(' . $quantidade_temp . ') ' . $nome_adc;
-							if ($i2 < ($total_reg2 - 1)) {
-								echo ', ';
-							}
-						}
-						?>
-					</small>
-				</div>
-
-			<?php } ?>
 
 
 
