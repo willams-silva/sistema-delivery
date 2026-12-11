@@ -27,7 +27,10 @@ if($selecionado && $_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['ficha_ac
  }elseif($_POST['ficha_acao']==='salvar'){
  $quant=str_replace(',','.',trim((string)($_POST['quant_ficha']??'')));
  if(!preg_match('/^\d{1,12}(\.\d{1,6})?$/D',$quant)||(float)$quant<=0) throw new RuntimeException('Quantidade inválida.');
- $q=$pdo->prepare("INSERT INTO producao_fichas_materias (empresa,origem,referencia,materia_prima,quantidade_base) SELECT empresa,?,?,id,? FROM producao_materias_primas WHERE empresa=? AND id=? AND ativo='Sim' ON DUPLICATE KEY UPDATE quantidade_base=VALUES(quantidade_base)");$q->execute([$origemFicha,$refFicha,$quant,$empresaFicha,$mid]);
+ $q=$pdo->prepare("INSERT INTO producao_fichas_materias (empresa,origem,referencia,materia_prima,quantidade_base) SELECT empresa,?,?,id,? FROM producao_materias_primas WHERE empresa=? AND id=? AND ativo='Sim' ON DUPLICATE KEY UPDATE quantidade_base=VALUES(quantidade_base)");$validarMateria=$pdo->prepare("SELECT id FROM producao_materias_primas WHERE empresa=? AND id=? AND ativo='Sim'");
+ $validarMateria->execute([$empresaFicha,$mid]);
+ if(!$validarMateria->fetchColumn()) throw new RuntimeException('Insumo inválido ou inativo.');
+ $q->execute([$origemFicha,$refFicha,$quant,$empresaFicha,$mid]);
  }
 }
 $q=$pdo->prepare("SELECT id,nome,unidade_base FROM producao_materias_primas WHERE empresa=? AND ativo='Sim' ORDER BY nome");$q->execute([$empresaFicha]);$materiasFicha=$q->fetchAll(PDO::FETCH_ASSOC);
@@ -38,6 +41,9 @@ $q=$pdo->prepare("SELECT f.materia_prima,f.quantidade_base,m.nome,m.unidade_base
 <form method="get" action="index.php" class="row g-2 mb-3"><input type="hidden" name="origem_ficha" value="<?= $escFicha($origemFicha) ?>"><input type="hidden" name="pagina" value="fichas_tecnicas"><div class="col-md-8"><label>Item</label><select class="form-select" name="produto_ficha" required><option value="">Selecione</option><?php foreach($prodFicha as $p): ?><option value="<?= (int)$p['id'] ?>" <?= (int)$p['id']===$refFicha?'selected':'' ?>><?= $escFicha($p['nome']) ?></option><?php endforeach; ?></select></div><div class="col-md-4 align-self-end"><button class="btn btn-primary">Abrir ficha</button></div></form>
 <?php if($selecionado): ?>
 <h5><?= $escFicha($selecionado['nome']) ?></h5>
+<?php if (!$materiasFicha): ?><div class="alert alert-warning">Cadastre uma matéria-prima ativa antes de montar a ficha. <a href="index.php?pagina=insumos">Abrir Insumos</a></div><?php endif; ?>
+<?php if (array_filter($itensFicha, static function($m){return $m['ativo']!=='Sim';})): ?><div class="alert alert-warning">Esta ficha contém insumos inativos. Revise antes de utilizar na produção.</div><?php endif; ?>
+<p class="text-muted">Informe a quantidade de consumo de uma porção completa, na unidade indicada (g, ml ou un). Para tapiocas mistas, cadastre a massa no produto e as proteínas inclusas nas respectivas fichas de adicionais por categoria. Não duplique o mesmo consumo nas duas fichas.</p>
 <form method="post" action="index.php?pagina=fichas_tecnicas" class="row g-2 mb-3"><input type="hidden" name="token_ficha" value="<?= $escFicha($_SESSION['bc_ficha_token']) ?>"><input type="hidden" name="origem_ficha" value="<?= $escFicha($origemFicha) ?>"><input type="hidden" name="produto_ficha" value="<?= $refFicha ?>"><div class="col-md-6"><label>Insumo</label><select name="materia_ficha" class="form-select" required><option value="">Selecione</option><?php foreach($materiasFicha as $m): ?><option value="<?= (int)$m['id'] ?>"><?= $escFicha($m['nome'].' ('.$m['unidade_base'].')') ?></option><?php endforeach; ?></select></div><div class="col-md-3"><label>Quantidade por porção</label><input type="number" step="0.000001" min="0.000001" name="quant_ficha" class="form-control" required></div><div class="col-md-3 align-self-end"><button name="ficha_acao" value="salvar" class="btn btn-primary">Adicionar / atualizar</button></div></form>
 <div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Insumo</th><th>Quantidade</th><th>Custo da porção</th><th>Ações</th></tr></thead><tbody>
 <?php $totalFicha=0;foreach($itensFicha as $m): $custo=(float)$m['quantidade_base']*(float)$m['custo_compra']/max(0.000001,(float)$m['quantidade_base_por_compra']);$totalFicha+=$custo; ?>
