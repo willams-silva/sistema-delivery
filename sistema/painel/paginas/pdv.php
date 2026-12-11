@@ -1657,7 +1657,32 @@ function FormaPg(){
 
 <script>
 (function(){
- var produtoAtual=null, modal=null, carrinhoEdicao=null;
+ var produtoAtual=null, modal=null, carrinhoEdicao=null, regrasExtras={};
+ var rotulosExtras={adicional:'Adicionais',opcional:'Opcionais',proteina:'Proteínas'};
+ function totaisExtras(){
+   var totais={adicional:0,opcional:0,proteina:0};
+   $('#pdvExtrasItens .pdv-extra-qtd').each(function(){var tipo=this.dataset.tipo;if(tipo in totais)totais[tipo]+=Math.max(0,Number(this.value)||0);});
+   return totais;
+ }
+ function atualizarLimites(){
+   var totais=totaisExtras(), resumo=$('#pdvExtrasLimites').empty();
+   Object.keys(regrasExtras).forEach(function(tipo){
+     var regra=regrasExtras[tipo],total=totais[tipo]||0;
+     $('<div class="small text-muted"></div>').text((rotulosExtras[tipo]||tipo)+': '+total+' selecionados · mínimo '+regra.min+(regra.max===null?' · sem limite de grupo':' · máximo '+regra.max)).appendTo(resumo);
+   });
+   $('#pdvExtrasItens .pdv-extra-qtd').each(function(){
+     var regra=regrasExtras[this.dataset.tipo], base=this.dataset.tipo==='opcional'?1:20;
+     var max=regra&&regra.max!==null?Math.min(base,Math.max(0,regra.max-(totais[this.dataset.tipo]||0)+(Number(this.value)||0))):base;
+     this.max=String(max);
+   });
+   $('#pdvExtrasSem').prop('disabled',Object.keys(regrasExtras).some(function(t){return regrasExtras[t].min>0;}));
+ }
+ function prepararLimites(r){
+   regrasExtras=r.regras||{};
+   $('#pdvExtrasLimites').remove();
+   $('<div id="pdvExtrasLimites" class="mb-2"></div>').insertBefore('#pdvExtrasItens');
+ }
+ $(document).on('input change','#pdvExtrasItens .pdv-extra-qtd',atualizarLimites);
  window.editarAdicionaisPdv=function(id){
    carrinhoEdicao=null;
    if(typeof $!=='function' || typeof $.ajax!=='function'){
@@ -1670,15 +1695,17 @@ function FormaPg(){
        carrinhoEdicao=id;
        $('#pdvExtrasErro').hide().text('');
        $('#pdvExtrasNome').text(r.nome);
+       prepararLimites(r);
        var area=$('#pdvExtrasItens').empty();
        (r.itens||[]).forEach(function(item){
          var linha=$('<div class="d-flex align-items-center justify-content-between border-bottom py-2 gap-2"></div>');
          var texto=$('<div></div>').text(item.nome+' ('+item.tipo+') — R$ '+Number(item.valor).toFixed(2).replace('.',','));
-         var campo=$('<input type="number" class="form-control pdv-extra-qtd" style="width:85px" min="0" max="20" step="1">').attr('data-id',item.id);
+         var campo=$('<input type="number" class="form-control pdv-extra-qtd" style="width:85px" min="0" max="20" step="1">').attr('data-id',item.id).attr('data-tipo',item.tipo);
          if(item.tipo==='opcional')campo.attr('max','1');
          campo.val((r.selecionados||{})[item.id]||0);
          linha.append(texto,campo);area.append(linha);
        });
+       atualizarLimites();
        $('#pdvExtrasSem').hide();
        $('#pdvExtrasSalvar').text('Salvar alterações');
        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPdvExtras')).show();
@@ -1696,6 +1723,7 @@ function FormaPg(){
  function aviso(m){ if(typeof alertWarning==='function') alertWarning(m); else alert(m); }
  function abrirNormal(){
    if(!produtoAtual) return;
+   if(Object.values(regrasExtras).some(function(v){return v.min>0;})){erroExtras('Selecione os adicionais obrigatórios.');return;}
    var p=produtoAtual;
    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPdvExtras')).hide();
    window.pdvExtrasIgnorar=true;
@@ -1706,17 +1734,19 @@ function FormaPg(){
    $('#pdvExtrasSem').show();$('#pdvExtrasSalvar').text('Adicionar à comanda');
    produtoAtual={id:id,nome:nome,estoque:estoque,unidade:unidade,grade:grade};
    $.ajax({url:'paginas/'+pag+'/listar_personalizacoes.php',type:'POST',dataType:'json',data:{produto:id},success:function(r){
-     if(!r || !r.personalizavel || !r.itens || !r.itens.length){abrirNormal();return;}
+     if(!r || !r.personalizavel || ((!r.itens || !r.itens.length) && !Object.values(r.regras||{}).some(function(v){return v.min>0;}))){regrasExtras={};abrirNormal();return;}
      $('#pdvExtrasErro').hide().text('');
    $('#pdvExtrasNome').text(nome);
+     prepararLimites(r);
      var area=$('#pdvExtrasItens').empty();
      r.itens.forEach(function(item){
        var linha=$('<div class="d-flex align-items-center justify-content-between border-bottom py-2 gap-2"></div>');
        var texto=$('<div></div>').text(item.nome+' ('+item.tipo+') — R$ '+Number(item.valor).toFixed(2).replace('.',','));
-       var campo=$('<input type="number" class="form-control pdv-extra-qtd" style="width:85px" min="0" max="20" step="1" value="0">').attr('data-id',item.id);
+       var campo=$('<input type="number" class="form-control pdv-extra-qtd" style="width:85px" min="0" max="20" step="1" value="0">').attr('data-id',item.id).attr('data-tipo',item.tipo);
        if(item.tipo==='opcional')campo.attr('max','1');
        linha.append(texto,campo);area.append(linha);
      });
+     atualizarLimites();
      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPdvExtras')).show();
    },error:function(){aviso('Não foi possível carregar os adicionais.');}});
  };
@@ -1740,6 +1770,9 @@ function FormaPg(){
      if(n>0)extras[String($(this).attr('data-id'))]=n;
    });
    if(!valido){erroExtras('Confira as quantidades dos adicionais.');return false;}
+   var totais=totaisExtras();
+   var invalido=Object.keys(regrasExtras).find(function(t){var r=regrasExtras[t],n=totais[t]||0;return n<r.min||(r.max!==null&&n>r.max);});
+   if(invalido){erroExtras('Confira os limites de '+rotulosExtras[invalido]+'.');return false;}
    botao.prop('disabled',true).text('Adicionando...');
    $('#pdvExtrasErro').hide();
    var editando=!!carrinhoEdicao;
