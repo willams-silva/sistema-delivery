@@ -19,7 +19,17 @@ try{
  foreach($st->fetchAll(PDO::FETCH_ASSOC) as $a){$selecionados[(int)$a['id_item']]=(int)$a['quantidade'];$extrasAntigos+=(int)$a['quantidade']*(float)$a['valor_item'];}
  if($modo==='consultar'){
   $itens=[];foreach($catalogo as $a)$itens[]=['id'=>(int)$a['id'],'nome'=>$a['nome'],'tipo'=>$a['tipo'],'valor'=>$a['tipo']==='opcional'?0:(float)$a['valor']];
-  echo json_encode(['nome'=>$item['nome'],'itens'=>$itens,'selecionados'=>$selecionados],JSON_UNESCAPED_UNICODE);exit;
+$regras = [];
+$loja = $pdo->prepare("SELECT 1 FROM config WHERE empresa=? AND url_site='rainhadastapiocas' LIMIT 1");
+$loja->execute([$empresa]);
+if ($loja->fetchColumn()) {
+    $stRegras = $pdo->prepare("SELECT tipo, quantidade_minima, quantidade_maxima FROM categorias_grupos_regras WHERE empresa=? AND categoria=?");
+    $stRegras->execute([$empresa, (int)$item['categoria']]);
+    foreach ($stRegras->fetchAll(PDO::FETCH_ASSOC) as $regra) {
+        $regras[$regra['tipo']] = ['min'=>(int)$regra['quantidade_minima'],'max'=>$regra['quantidade_maxima']===null?null:(int)$regra['quantidade_maxima']];
+    }
+}
+  echo json_encode(['regras'=>$regras,'nome'=>$item['nome'],'itens'=>$itens,'selecionados'=>$selecionados],JSON_UNESCAPED_UNICODE);exit;
  }
  if($modo!=='salvar')throw new RuntimeException('Operação inválida');
  $entrada=json_decode((string)($_POST['extras']??''),true);
