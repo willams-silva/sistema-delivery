@@ -14,7 +14,9 @@ function lerItensDeliveryProducao(PDO $pdo,int $empresa,int $venda): array
  $q->execute([$empresa,$venda]);$itens=$q->fetchAll(PDO::FETCH_ASSOC);
  $extras=$pdo->prepare("SELECT t.id,t.id_item,t.quantidade,t.tabela,t.grade,t.tipagem,t.categoria,t.id_sabor FROM temp t INNER JOIN carrinho c ON c.id=t.carrinho WHERE c.empresa=? AND c.pedido=? AND c.id=? AND t.empresa=c.empresa ORDER BY t.id");
  $sabores=$pdo->prepare("SELECT s.posicao,s.produto,p.nome FROM producao_venda_sabores s INNER JOIN produtos p ON p.id=s.produto AND p.empresa=s.empresa WHERE s.empresa=? AND s.carrinho=? ORDER BY s.posicao");
- $ficha=$pdo->prepare("SELECT f.materia_prima,m.nome,m.unidade_base,m.ativo,f.quantidade_base,m.custo_compra,m.quantidade_base_por_compra FROM producao_fichas_materias f INNER JOIN producao_materias_primas m ON m.id=f.materia_prima AND m.empresa=f.empresa WHERE f.empresa=? AND f.origem=? AND f.referencia=? ORDER BY f.materia_prima");
+ $loja=$pdo->prepare("SELECT empresa FROM config WHERE empresa=? AND url_site='rainhadastapiocas'");
+ $loja->execute([$empresa]);$rainha=(bool)$loja->fetchColumn();
+ $ficha=$pdo->prepare("SELECT f.materia_prima,".($rainha?"f.papel_consumo,":"")."m.nome,m.unidade_base,m.ativo,f.quantidade_base,m.custo_compra,m.quantidade_base_por_compra FROM producao_fichas_materias f INNER JOIN producao_materias_primas m ON m.id=f.materia_prima AND m.empresa=f.empresa WHERE f.empresa=? AND f.origem=? AND f.referencia=? ORDER BY f.materia_prima");
  $proteinas=$pdo->prepare("SELECT v.adicional_cat,v.quantidade,a.nome,a.tipo FROM producao_venda_proteinas v LEFT JOIN adicionais_cat a ON a.id=v.adicional_cat AND a.empresa=v.empresa WHERE v.empresa=? AND v.carrinho=? ORDER BY v.adicional_cat");
  foreach($itens as &$item){
   $proteinas->execute([$empresa,$item['id']]);$item['proteinas_inclusas']=$proteinas->fetchAll(PDO::FETCH_ASSOC);
@@ -49,7 +51,7 @@ function lerItensDeliveryProducao(PDO $pdo,int $empresa,int $venda): array
   unset($selecao);
  }
  unset($item);
- return ['pedido'=>$pedido,'itens'=>$itens];
+ return ['pedido'=>$pedido,'itens'=>$itens,'rainha'=>$rainha];
 }
 
 /**
@@ -78,10 +80,27 @@ function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
   if(!$item['composicao_completa']||$n<=0){$alertas[]="Item #$id: composição ou quantidade inválida.";continue;}
   $divisor=count($item['composicao']);
   if($item['proteinas_inclusas'])$alertas[]="Item #$id: porções de proteínas inclusas pendentes de homologação.";
+  if($dados['rainha'] && $divisor>1){
+   require_once __DIR__.'/producao_proporcoes.php';
+   try{
+    $fichas=array_column($item['composicao'],'ficha_tecnica');
+    $calculado=calcularProporcoesTapiocaRainha($fichas,$n);
+    $metadados=[];
+    foreach($fichas as $ficha)foreach($ficha as $f)$metadados[(int)$f['materia_prima']]=$f;
+    foreach($calculado as $linha){
+     $f=$metadados[$linha['materia_prima']];
+     $f['quantidade_base']=$linha['quantidade_base'];
+     if($f['quantidade_base']>0)$acumular([$f],1.0);
+    }
+   }catch(InvalidArgumentException|RuntimeException $e){
+    $alertas[]="Item #$id: ".$e->getMessage();
+   }
+  }else{
   if($divisor>1)$alertas[]="Item #$id: proporção igualitária provisória.";
   foreach($item['composicao'] as $s){
    if(!$s['ficha_tecnica'])$alertas[]="Item #$id: sabor/produto #".$s['produto']." sem ficha.";
    $acumular($s['ficha_tecnica'],$n/$divisor);
+  }
   }
   foreach($item['proteinas_inclusas'] as $p){
    $q=(float)$p['quantidade'];
