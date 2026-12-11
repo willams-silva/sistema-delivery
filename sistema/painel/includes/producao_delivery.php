@@ -4,12 +4,12 @@
  * Quantidades de adicionais são retornadas separadamente até confirmar sua semântica.
  * Não utilizar diretamente como entrada do motor de consumo.
  */
-function lerItensDeliveryProducao(PDO $pdo,int $empresa,int $venda): array
+function lerItensDeliveryProducao(PDO $pdo,int $empresa,int $venda,bool $balcao=false): array
 {
  if($empresa<=0||$venda<=0)throw new InvalidArgumentException('Pedido inválido.');
  $q=$pdo->prepare("SELECT id,status,pago,tipo_pgto,entrega,tipo_pedido FROM vendas WHERE empresa=? AND id=?");
  $q->execute([$empresa,$venda]);$pedido=$q->fetch(PDO::FETCH_ASSOC);
- if(!$pedido||!in_array($pedido['entrega'],['Delivery','Retirar'],true)||$pedido['tipo_pedido']==='Balcão')throw new RuntimeException('Pedido de delivery não localizado.');
+ if(!$pedido||($balcao ? $pedido['tipo_pedido']!=='Balcão' : (!in_array($pedido['entrega'],['Delivery','Retirar'],true)||$pedido['tipo_pedido']==='Balcão')))throw new RuntimeException('Pedido não localizado no canal informado.');
  $q=$pdo->prepare("SELECT c.id,c.produto,c.quantidade,c.sabores,c.categoria,c.borda FROM carrinho c WHERE c.empresa=? AND c.pedido=? ORDER BY c.id");
  $q->execute([$empresa,$venda]);$itens=$q->fetchAll(PDO::FETCH_ASSOC);
  $extras=$pdo->prepare("SELECT t.id,t.id_item,t.quantidade,t.tabela,t.grade,t.tipagem,t.categoria,t.id_sabor FROM temp t INNER JOIN carrinho c ON c.id=t.carrinho WHERE c.empresa=? AND c.pedido=? AND c.id=? AND t.empresa=c.empresa ORDER BY t.id");
@@ -60,8 +60,21 @@ function lerItensDeliveryProducao(PDO $pdo,int $empresa,int $venda): array
  */
 function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
 {
- $dados=lerItensDeliveryProducao($pdo,$empresa,$venda);
- $totais=[];$alertas=[];
+ return simularConsumoPedidoProducao($pdo,$empresa,$venda,false);
+}
+
+function simularConsumoPDV(PDO $pdo,int $empresa,int $venda): array
+{
+ $loja=$pdo->prepare("SELECT empresa FROM config WHERE empresa=? AND url_site='rainhadastapiocas'");
+ $loja->execute([$empresa]);
+ if(!$loja->fetchColumn())throw new RuntimeException('Simulação PDV indisponível para esta empresa.');
+ return simularConsumoPedidoProducao($pdo,$empresa,$venda,true);
+}
+
+function simularConsumoPedidoProducao(PDO $pdo,int $empresa,int $venda,bool $balcao): array
+{
+ $dados=lerItensDeliveryProducao($pdo,$empresa,$venda,$balcao);
+ $totais=[];$alertas=$balcao?['PDV: composição e persistência das personalizações pendentes de homologação.']:[];
  $acumular=function(array $ficha,float $multiplicador) use (&$totais,&$alertas){
   foreach($ficha as $f){
    $id=(int)$f['materia_prima'];
