@@ -24,6 +24,7 @@ try{
    $origem=(string)($_POST['origem_resolucao']??'');
    $ref=(string)($_POST['venda_resolucao']??'');
    $motivo=trim((string)($_POST['motivo_resolucao']??''));
+   $confirmacaoFisica=($_POST['retorno_fisico']??'')==='1';
    if(!in_array($tipo,['estorno','perda'],true)||!in_array($origem,['delivery','pdv'],true)||!preg_match('/^[0-9]{1,18}$/D',$ref)||$motivo===''||strlen($motivo)>255){
     $mensagemResolucao='Dados da resolução inválidos.';
    }else{
@@ -44,7 +45,8 @@ try{
        $pdo->rollBack();
        $mensagemResolucao='Simulação: '.count($avaliacao['insumos']).' insumo(s). ';
        $mensagemResolucao.=$financeiro['consistencia_preliminar']?'Estorno financeiro preliminarmente consistente. ':('Pendências financeiras: '.implode(' | ',$financeiro['alertas']).' ');
-       $mensagemResolucao.='Nenhuma liberação definitiva ou alteração gravada.';
+       $mensagemResolucao.=$tipo==='estorno'?($confirmacaoFisica?'Retorno físico declarado para simulação. ':'Retorno físico não confirmado; estorno definitivo bloqueado. '):'Perda simulada sem devolução de insumos. ';
+       $mensagemResolucao.='Responsável pela simulação: #'.(int)($_SESSION['id']??0).'. Nenhuma liberação definitiva ou alteração gravada.';
       }catch(Throwable $e){
        if($pdo->inTransaction())$pdo->rollBack();
        error_log('Simulação financeira de insumos: '.$e->getMessage());
@@ -109,8 +111,9 @@ try{
  if(!motivo.trim()||motivo.trim().length>255){alert('Informe um motivo válido.');return;}
  const efeito=tipo==='estorno'?'devolver os insumos originalmente consumidos':'registrar perda sem devolver insumos';
  if(!window.confirm('Simular '+efeito+'? Nenhuma alteração será gravada.'))return;
+ const retornoFisico=tipo==='estorno' && window.confirm('Todos os insumos históricos podem retornar fisicamente ao estoque em condições seguras? Esta declaração é apenas para homologação.');
  const form=document.createElement('form');form.method='POST';form.action=location.href;
- const campos={bc_simular:'1',token_resolucao:<?= json_encode($_SESSION['bc_resolucao_token']) ?>,tipo_resolucao:tipo,origem_resolucao:btn.dataset.origem,venda_resolucao:btn.dataset.venda,motivo_resolucao:motivo.trim()};
+ const campos={retorno_fisico:retornoFisico?'1':'0',bc_simular:'1',token_resolucao:<?= json_encode($_SESSION['bc_resolucao_token']) ?>,tipo_resolucao:tipo,origem_resolucao:btn.dataset.origem,venda_resolucao:btn.dataset.venda,motivo_resolucao:motivo.trim()};
  Object.entries(campos).forEach(([k,v])=>{const el=document.createElement('input');el.type='hidden';el.name=k;el.value=v;form.appendChild(el);});
  document.body.appendChild(form);form.submit();
  });
