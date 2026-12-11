@@ -125,7 +125,7 @@ $eh_tapiocas_salgadas = ($url_site === 'rainhadastapiocas' && $dados_categoria &
 $eh_tapiocas_com_adicionais_por_sabor = ($eh_tapiocas_doces || $eh_tapiocas_salgadas);
 
 // Rainha: limites por sabor nas categorias com grupos configurados.
-if ($eh_tapiocas_salgadas) {
+if ($eh_tapiocas_salgadas || (($url_site ?? '') === 'rainhadastapiocas' && $eh_tapiocas_doces)) {
     try {
         $stmt = $pdo->prepare("SELECT tipo, quantidade_minima, quantidade_maxima FROM categorias_grupos_regras WHERE empresa = ? AND categoria = ?");
         $stmt->execute([$id_empresa, (int)$categoria]);
