@@ -46,9 +46,29 @@ try {
  $q=$pdo->prepare("SELECT id,pedido,nome_cliente,valor,data,hora,entrega,obs FROM vendas WHERE empresa=? AND id=?");
  $q->execute([$empresa,$id]);
  $v=$q->fetch(PDO::FETCH_ASSOC);
- $q=$pdo->prepare("SELECT nome_produto,quantidade,total_item,obs FROM carrinho WHERE pedido=? AND empresa=?");
+ $q=$pdo->prepare("SELECT id,nome_produto,quantidade,total_item,obs,sabores FROM carrinho WHERE pedido=? AND empresa=?");
  $q->execute([$id,$empresa]);
  $itens=$q->fetchAll(PDO::FETCH_ASSOC);
+ $extras=$pdo->prepare("SELECT t.id_item,t.id_sabor,t.quantidade,t.valor_item,t.categoria FROM temp t WHERE t.empresa=? AND t.carrinho=? AND t.tabela='adicionais' ORDER BY t.id_sabor,t.id");
+ $cat=$pdo->prepare("SELECT nome,tipo FROM adicionais_cat WHERE empresa=? AND id=? LIMIT 1");
+ $geral=$pdo->prepare("SELECT nome FROM adicionais WHERE empresa=? AND id=? LIMIT 1");
+ $sabor=$pdo->prepare("SELECT nome FROM produtos WHERE empresa=? AND id=? LIMIT 1");
+ foreach ($itens as &$item) {
+  $extras->execute([$empresa,$item['id']]);
+  $item['adicionais']=[];
+  foreach ($extras->fetchAll(PDO::FETCH_ASSOC) as $extra) {
+   $catalogo=($extra['categoria']==='Sim' || (int)$item['sabores']>0)?$cat:$geral;
+   $catalogo->execute([$empresa,$extra['id_item']]);
+   $dados=$catalogo->fetch(PDO::FETCH_ASSOC) ?: [];
+   $nomeSabor=null;
+   if ((int)$extra['id_sabor']>0) {
+    $sabor->execute([$empresa,$extra['id_sabor']]);
+    $nomeSabor=$sabor->fetchColumn() ?: '#'.$extra['id_sabor'];
+   }
+   $item['adicionais'][]=['nome'=>$dados['nome']??('Adicional #'.$extra['id_item']),'tipo'=>$dados['tipo']??'adicional','sabor'=>$nomeSabor,'quantidade'=>$extra['quantidade'],'valor_item'=>$extra['valor_item']];
+  }
+ }
+ unset($item);
  $pdo->commit();
  echo json_encode(['ok'=>true,'pedido'=>['venda'=>$v,'itens'=>$itens,'reserva'=>$reserva]],JSON_UNESCAPED_UNICODE);
 } catch(Throwable $e) {
