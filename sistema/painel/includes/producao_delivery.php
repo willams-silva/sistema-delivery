@@ -106,3 +106,33 @@ function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
  unset($t);
  return ['insumos'=>array_values($totais),'alertas'=>array_values(array_unique($alertas)),'custo_total_estimado'=>round(array_sum(array_column($totais,'custo_total')),2),'estimativa_sem_alertas'=>!$alertas,'somente_simulacao'=>true];
 }
+
+
+/**
+ * Adaptador de baixa delivery. Ainda não chamado pelo fluxo de pedidos.
+ * A ativação deve vir de configuração confiável do servidor, nunca do cliente.
+ * O chamador deve controlar a transação e desfazer em qualquer exceção.
+ * Composições e extras ainda não homologados são recusados.
+ */
+function registrarConsumoDelivery(PDO $pdo,int $empresa,int $venda,bool $ativado=false): bool
+{
+ if(!$ativado)return false;
+ if(!$pdo->inTransaction())throw new LogicException('Baixa delivery exige transação ativa.');
+ $loja=$pdo->prepare("SELECT empresa FROM config WHERE empresa=? AND url_site='rainhadastapiocas'");
+ $loja->execute([$empresa]);
+ if(!$loja->fetchColumn())return false;
+ $lock=$pdo->prepare("SELECT status,pago,tipo_pgto FROM vendas WHERE empresa=? AND id=? FOR UPDATE");
+ $lock->execute([$empresa,$venda]);$pedido=$lock->fetch(PDO::FETCH_ASSOC);
+ if(!$pedido||!in_array($pedido['status'],['Aceito','Preparando'],true))throw new RuntimeException('Pedido não liberado para consumo.');
+ $pgto=trim((string)$pedido['tipo_pgto']);
+ if($pedido['pago']!=='Sim'&&($pgto===''||stripos($pgto,'pix')!==false))throw new RuntimeException('Pagamento pendente.');
+ $dados=lerItensDeliveryProducao($pdo,$empresa,$venda);
+ $itens=[];
+ foreach($dados['itens'] as $item){
+  if(!$item['composicao_completa']||count($item['composicao'])!==1||(int)$item['sabores']>1||$item['proteinas_inclusas']||$item['selecoes']||(int)$item['borda']>0)throw new RuntimeException('Composição ainda não homologada para baixa automática.');
+  $n=(string)$item['quantidade'];
+  $itens[]=['origem'=>'produto','referencia'=>(int)$item['composicao'][0]['produto'],'quantidade'=>$n];
+ }
+ require_once __DIR__.'/producao_consumo.php';
+ return registrarConsumoProducao($pdo,$empresa,'delivery',(string)$venda,$itens);
+}
