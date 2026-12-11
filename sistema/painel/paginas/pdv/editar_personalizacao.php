@@ -32,6 +32,27 @@ try{
   $preco=$a['tipo']==='opcional'?0:(float)$a['valor'];if($preco<0)throw new RuntimeException('Preço inválido');
   $totalExtras+=$q*$preco;$novos[]=['id'=>(int)$key,'q'=>$q,'preco'=>$preco];
  }
+
+// Aplicar limites somente à Rainha das Tapiocas.
+$lojaCheck = $pdo->prepare("SELECT 1 FROM config WHERE empresa = ? AND url_site = 'rainhadastapiocas' LIMIT 1");
+$lojaCheck->execute([$empresa]);
+if ($lojaCheck->fetchColumn()) {
+    $regrasCheck = $pdo->prepare("SELECT tipo, quantidade_minima, quantidade_maxima FROM categorias_grupos_regras WHERE empresa = ? AND categoria = ?");
+    $regrasCheck->execute([$empresa, (int)$item['categoria']]);
+    $contagem = ['adicional'=>0,'opcional'=>0,'proteina'=>0];
+    foreach ($novos as $extra) {
+        $contagem[$catalogo[$extra['id']]['tipo']] += $extra['q'];
+    }
+    $rotulos = ['adicional'=>'adicionais','opcional'=>'opcionais','proteina'=>'proteínas'];
+    foreach ($regrasCheck->fetchAll(PDO::FETCH_ASSOC) as $regra) {
+        $tipo = $regra['tipo'];
+        if (!isset($contagem[$tipo])) continue;
+        $min = (int)$regra['quantidade_minima'];
+        $max = $regra['quantidade_maxima'] === null ? null : (int)$regra['quantidade_maxima'];
+        if ($contagem[$tipo] < $min) throw new RuntimeException('Selecione pelo menos '.$min.' '.$rotulos[$tipo].'.');
+        if ($max !== null && $contagem[$tipo] > $max) throw new RuntimeException('Selecione no máximo '.$max.' '.$rotulos[$tipo].'.');
+    }
+}
  $qtd=(float)$item['quantidade'];if($qtd<=0)throw new RuntimeException('Quantidade do item inválida');
  $base=round((float)$item['total_item']/$qtd-$extrasAntigos,2);
  if($base<0)throw new RuntimeException('Valor anterior inconsistente');
