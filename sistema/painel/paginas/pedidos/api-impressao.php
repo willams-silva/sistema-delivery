@@ -36,7 +36,7 @@ try {
  $q=$pdo->prepare("INSERT IGNORE INTO automacao_impressao_jobs (empresa,venda_id) SELECT e.empresa,e.venda_id FROM automacao_pedidos_estado e JOIN automacao_pedidos_config c ON c.empresa=e.empresa WHERE e.empresa=? AND e.imprimir_pendente=1 AND c.imprimir_ao_aceitar=1");
  $q->execute([$empresa]);
  $pdo->beginTransaction();
- $q=$pdo->prepare("SELECT j.venda_id FROM automacao_impressao_jobs j JOIN vendas v ON v.id=j.venda_id AND v.empresa=j.empresa WHERE j.empresa=? AND (j.estado='pendente' OR (j.estado='reservado' AND j.reservado_ate<NOW())) AND v.status NOT IN ('Cancelado') AND COALESCE(v.impressao,'Não')<>'Sim' ORDER BY j.venda_id ASC LIMIT 1 FOR UPDATE");
+ $q=$pdo->prepare("SELECT j.venda_id FROM automacao_impressao_jobs j JOIN vendas v ON v.id=j.venda_id AND v.empresa=j.empresa WHERE j.empresa=? AND (j.estado='pendente' OR (j.estado='reservado' AND j.reservado_ate<NOW())) AND v.status NOT IN ('Cancelado') AND COALESCE(v.impressao,'Não')<>'Sim' AND (v.pago='Sim' OR (v.tipo_pgto IS NOT NULL AND TRIM(v.tipo_pgto)<>'' AND LOWER(v.tipo_pgto) NOT LIKE '%pix%')) ORDER BY j.venda_id ASC LIMIT 1 FOR UPDATE");
  $q->execute([$empresa]);
  $id=$q->fetchColumn();
  if (!$id) { $pdo->commit(); echo json_encode(['ok'=>true,'pedido'=>null]); exit; }
