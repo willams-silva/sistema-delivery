@@ -1,92 +1,49 @@
-<?php 
+<?php
 @session_start();
 require_once('../../sistema/conexao.php');
 require_once __DIR__ . '/bc-loja-guard.php';
-
-$id = (int)($_POST['id'] ?? 0);
-$id_empresa = (int)($_SESSION['empresa'] ?? 0);
-$sessao = (string)($_SESSION['sessao_usuario'] ?? '');
-if (!$id || !$id_empresa || !$sessao) { http_response_code(403); exit('Sessão inválida.'); }
-$acao = $_POST['acao'];
-$quantidade = $_POST['quantidade'];
-
-if($acao == 'menos'){
-  $quant = $quantidade - 1;
-}else{
-	$quant = $quantidade + 1;    
+$id=(int)($_POST['id']??0);
+$empresa=(int)($_SESSION['empresa']??0);
+$sessao=(string)($_SESSION['sessao_usuario']??'');
+$acao=$_POST['acao']??'';
+if (!$id || !$empresa || $sessao==='') { http_response_code(403); exit('Sessão inválida.'); }
+if (!in_array($acao,['mais','menos'],true)) exit('Ação inválida.');
+$delta=$acao==='mais'?1:-1;
+try {
+    $pdo->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
+    $pdo->beginTransaction();
+    $st=$pdo->prepare("SELECT * FROM carrinho WHERE id=? AND empresa=? AND sessao=? FOR UPDATE");
+    $st->execute([$id,$empresa,$sessao]);
+    $item=$st->fetch(PDO::FETCH_ASSOC);
+    if (!$item) throw new DomainException('Item indisponível nesta sessão.');
+    $quant=(float)$item['quantidade']+$delta;
+    if ($quant<=0) throw new DomainException('Quantidade inválida.');
+    $st=$pdo->prepare("SELECT estoque,tem_estoque FROM produtos WHERE id=? AND empresa=? FOR UPDATE");
+    $st->execute([(int)$item['produto'],$empresa]);
+    $produto=$st->fetch(PDO::FETCH_ASSOC);
+    if (!$produto) throw new DomainException('Produto indisponível.');
+    if ($produto['tem_estoque']==='Sim') {
+        $saldo=(float)$produto['estoque']-$delta;
+        if ($saldo<0) throw new DomainException('Quantidade em estoque insuficiente.');
+        $st=$pdo->prepare("UPDATE produtos SET estoque=? WHERE id=? AND empresa=?");
+        $st->execute([$saldo,(int)$item['produto'],$empresa]);
+    }
+    // No carrinho online total_item representa o preço por unidade.
+    $st=$pdo->prepare("UPDATE carrinho SET quantidade=? WHERE id=? AND empresa=? AND sessao=?");
+    $st->execute([$quant,$id,$empresa,$sessao]);
+    $pedido=(int)($_SESSION['id_edicao']??0);
+    if ($pedido && (int)$item['pedido']===$pedido) {
+        $st=$pdo->prepare("UPDATE vendas SET valor=valor+? WHERE id=? AND empresa=?");
+        $st->execute([round($delta*(float)$item['total_item'],2),$pedido,$empresa]);
+    }
+    $pdo->commit();
+    echo 'Alterado com Sucesso';
+} catch (DomainException $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    echo $e->getMessage();
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    error_log('Alteração de quantidade: '.$e->getMessage());
+    http_response_code(500);
+    echo 'Não foi possível alterar a quantidade.';
 }
-
-
-
-
-
-$query = $pdo->prepare('SELECT * FROM carrinho WHERE id=? AND empresa=? AND sessao=?');
-$query->execute([$id,$id_empresa,$sessao]);
-$res = $query->fetchAll(PDO::FETCH_ASSOC);
-if (!$res) { http_response_code(403); exit('Item indisponível nesta sessão.'); }
-$total_item = @$res[0]['total_item'];
-$quantidade = @$res[0]['quantidade'];
-$produto = (int)$res[0]['produto'];
-$quant = $quantidade + ($acao === 'menos' ? -1 : 1);
-if (!in_array($acao,['menos','mais'],true) || $quant <= 0) exit('Quantidade inválida.');
-if($total_item > 0 and $quantidade > 0){
-	$valor_unit = $total_item / $quantidade;
-}else{
-	$valor_unit = 0;
-}
-
-
-$novo_valor = $quant * $valor_unit;
-
-$query = $pdo->query("SELECT * FROM produtos where id = '$produto' and empresa = '$id_empresa'");
-$res = $query->fetchAll(PDO::FETCH_ASSOC);
-$id_categoria = @$res[0]['categoria'];
-$valor_produto = @$res[0]['valor_venda'];
-$estoque = @$res[0]['estoque'];
-$tem_estoque = @$res[0]['tem_estoque'];
-
-
-//ver se possui a quantidade de produtos comprados
-if($acao != 'menos' and $estoque <= 1 and $tem_estoque == 'Sim'){
-	echo 'Quantidade em Estoque insuficiente, possui apenas '.$estoque.' Itens';
-	exit();
-}
-
-
-//abater produto estoque
-if($tem_estoque == 'Sim'){
-	if($acao == 'menos'){
-  $total_produtos = $estoque + 1;
-}else{
-	$total_produtos = $estoque - 1;
-}
-
-
-$pdo->query("UPDATE produtos SET estoque = '$total_produtos' where id = '$produto' and empresa = '$id_empresa'"); 
-}
-
-
-
-$pdo->query("UPDATE carrinho set quantidade = '$quant' WHERE id = '$id' AND empresa = '$id_empresa'"); 
-
-$id_edicao = 0;
-if (@$_SESSION['id_edicao'] != "") {
-	$id_edicao = (int)$_SESSION['id_edicao'];
-
-	//adicionar o total item na tabela de vendas
-	$query = $pdo->query("SELECT * FROM vendas where id = '$id_edicao' and empresa = '$id_empresa'");
-	$res = $query->fetchAll(PDO::FETCH_ASSOC);
-	$valor_venda = @$res[0]['valor'];
-
-	if($acao == 'menos'){
-	  $total_venda = $valor_venda - $total_item;
-	}else{
-		$total_venda = $valor_venda + $total_item;    
-	}
-	
-	$pdo->query("UPDATE vendas SET valor = '$total_venda' where id = '$id_edicao' and empresa = '$id_empresa'");
-}
-
-echo 'Alterado com Sucesso';
-
- ?>
