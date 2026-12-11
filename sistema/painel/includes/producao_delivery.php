@@ -14,7 +14,7 @@ function lerItensDeliveryProducao(PDO $pdo,int $empresa,int $venda): array
  $q->execute([$empresa,$venda]);$itens=$q->fetchAll(PDO::FETCH_ASSOC);
  $extras=$pdo->prepare("SELECT t.id,t.id_item,t.quantidade,t.tabela,t.grade,t.tipagem,t.categoria,t.id_sabor FROM temp t INNER JOIN carrinho c ON c.id=t.carrinho WHERE c.empresa=? AND c.pedido=? AND c.id=? AND t.empresa=c.empresa ORDER BY t.id");
  $sabores=$pdo->prepare("SELECT s.posicao,s.produto,p.nome FROM producao_venda_sabores s INNER JOIN produtos p ON p.id=s.produto AND p.empresa=s.empresa WHERE s.empresa=? AND s.carrinho=? ORDER BY s.posicao");
- $ficha=$pdo->prepare("SELECT f.materia_prima,m.nome,m.unidade_base,f.quantidade_base,m.custo_compra,m.quantidade_base_por_compra FROM producao_fichas_materias f INNER JOIN producao_materias_primas m ON m.id=f.materia_prima AND m.empresa=f.empresa WHERE f.empresa=? AND f.origem=? AND f.referencia=? ORDER BY f.materia_prima");
+ $ficha=$pdo->prepare("SELECT f.materia_prima,m.nome,m.unidade_base,m.ativo,f.quantidade_base,m.custo_compra,m.quantidade_base_por_compra FROM producao_fichas_materias f INNER JOIN producao_materias_primas m ON m.id=f.materia_prima AND m.empresa=f.empresa WHERE f.empresa=? AND f.origem=? AND f.referencia=? ORDER BY f.materia_prima");
  $proteinas=$pdo->prepare("SELECT v.adicional_cat,v.quantidade,a.nome,a.tipo FROM producao_venda_proteinas v LEFT JOIN adicionais_cat a ON a.id=v.adicional_cat AND a.empresa=v.empresa WHERE v.empresa=? AND v.carrinho=? ORDER BY v.adicional_cat");
  foreach($itens as &$item){
   $proteinas->execute([$empresa,$item['id']]);$item['proteinas_inclusas']=$proteinas->fetchAll(PDO::FETCH_ASSOC);
@@ -60,9 +60,11 @@ function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
 {
  $dados=lerItensDeliveryProducao($pdo,$empresa,$venda);
  $totais=[];$alertas=[];
- $acumular=function(array $ficha,float $multiplicador) use (&$totais){
+ $acumular=function(array $ficha,float $multiplicador) use (&$totais,&$alertas){
   foreach($ficha as $f){
    $id=(int)$f['materia_prima'];
+   if($f['ativo']!=='Sim')$alertas[]="Insumo #$id inativo na ficha.";
+   if((float)$f['custo_compra']<0 || (float)$f['quantidade_base']<=0)throw new RuntimeException('Custo ou quantidade de insumo inválido.');
    if(!isset($totais[$id]))$totais[$id]=['materia_prima'=>$id,'nome'=>$f['nome'],'unidade_base'=>$f['unidade_base'],'quantidade_base'=>0.0,'custo_total'=>0.0];
    $n=(float)$f['quantidade_base']*$multiplicador;
    $totais[$id]['quantidade_base']+=$n;
@@ -91,7 +93,7 @@ function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
    if($s['tabela']!=='adicionais'){$alertas[]="Item #$id: seleção ".$s['tabela']." não interpretada.";continue;}
    if($s['origem_ficha']==='adicional_cat'){
     $tipo->execute([$empresa,$s['id_item']]);$t=$tipo->fetchColumn();
-    if(!in_array($t,['adicional','proteina'],true)){$alertas[]="Item #$id: adicional de tipo ".($t?:'desconhecido')." pendente de regra.";continue;}
+    if(!in_array($t,['adicional','proteina','opcional'],true)){$alertas[]="Item #$id: adicional de tipo ".($t?:'desconhecido')." pendente de regra.";continue;}
    }
    if(!$s['ficha_tecnica'])$alertas[]="Item #$id: adicional #".$s['id_item']." sem ficha.";
    $q=(float)$s['quantidade'];
@@ -102,5 +104,5 @@ function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
  if(!$dados['itens'])$alertas[]='Pedido sem itens.';
  foreach($totais as &$t){$t['quantidade_base']=round($t['quantidade_base'],6);$t['custo_total']=round($t['custo_total'],6);}
  unset($t);
- return ['insumos'=>array_values($totais),'alertas'=>array_values(array_unique($alertas)),'somente_simulacao'=>true];
+ return ['insumos'=>array_values($totais),'alertas'=>array_values(array_unique($alertas)),'custo_total_estimado'=>round(array_sum(array_column($totais,'custo_total')),2),'estimativa_sem_alertas'=>!$alertas,'somente_simulacao'=>true];
 }
