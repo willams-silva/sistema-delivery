@@ -15,3 +15,38 @@ function simularEstornoProducao(PDO $pdo,int $empresa,string $origemVenda,string
  $itens=$q->fetchAll(PDO::FETCH_ASSOC);
  return ['insumos'=>$itens,'possui_consumo_registrado'=>!empty($itens),'somente_simulacao'=>true,'estorno_autorizado'=>false];
 }
+
+/**
+ * Resolução integral, exclusivamente por chamada administrativa autorizada.
+ * O chamador deve verificar permissão, cancelamento e retorno físico dos insumos,
+ * controlar a transação e efetuar rollback em qualquer exceção.
+ * Desativado por padrão; não conectado ao fluxo de cancelamento.
+ */
+function resolverConsumoProducao(PDO $pdo,int $empresa,string $origemVenda,string $referenciaVenda,string $tipo,string $motivo,int $usuario,bool $ativado=false): bool
+{
+ if(!$ativado)return false;
+ if(!$pdo->inTransaction())throw new LogicException('Resolução exige transação ativa.');
+ $motivo=trim($motivo);
+ if(!in_array($tipo,['estorno','perda'],true)||$usuario<=0||$motivo===''||strlen($motivo)>255)throw new InvalidArgumentException('Resolução inválida.');
+ $previa=simularEstornoProducao($pdo,$empresa,$origemVenda,$referenciaVenda);
+ $q=$pdo->prepare("SELECT referencia_venda FROM producao_consumos_eventos WHERE empresa=? AND origem_venda=? AND referencia_venda=? FOR UPDATE");
+ $q->execute([$empresa,$origemVenda,$referenciaVenda]);
+ if($q->fetchColumn()===false)return false;
+ $previa=simularEstornoProducao($pdo,$empresa,$origemVenda,$referenciaVenda);
+ if(!$previa['possui_consumo_registrado'])throw new RuntimeException('Evento sem consumo registrado.');
+ try{
+  $q=$pdo->prepare("INSERT INTO producao_consumos_resolucoes (empresa,origem_venda,referencia_venda,tipo,motivo,usuario_id) VALUES (?,?,?,?,?,?)");
+  $q->execute([$empresa,$origemVenda,$referenciaVenda,$tipo,$motivo,$usuario]);
+ }catch(PDOException $e){if((int)($e->errorInfo[1]??0)===1062)return false;throw $e;}
+ if($tipo==='perda')return true;
+ $lock=$pdo->prepare("SELECT id FROM producao_materias_primas WHERE empresa=? AND id=? FOR UPDATE");
+ $upd=$pdo->prepare("UPDATE producao_materias_primas SET estoque_base=estoque_base+CAST(? AS DECIMAL(18,6)) WHERE empresa=? AND id=?");
+ foreach($previa['insumos'] as $item){
+  $id=(int)$item['materia_prima'];$n=(string)$item['quantidade_base'];
+  if(!preg_match('/^\d{1,12}(\.\d{1,6})?$/D',$n)||(float)$n<=0)throw new RuntimeException('Quantidade histórica inválida.');
+  $lock->execute([$empresa,$id]);
+  if(!$lock->fetchColumn())throw new RuntimeException('Insumo histórico não localizado.');
+  $upd->execute([$n,$empresa,$id]);
+ }
+ return true;
+}
