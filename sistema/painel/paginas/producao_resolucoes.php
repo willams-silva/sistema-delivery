@@ -59,6 +59,7 @@ try{
 ?>
 <div class="card"><div class="card-body">
 <h4>Consumos, estornos e perdas</h4>
+<p class="text-muted">A resolução de insumos não devolve pagamentos. Confira a conciliação financeira separadamente.</p>
 <?php if($mensagemResolucao!==''): ?><div class="alert alert-info"><?= $esc($mensagemResolucao) ?></div><?php endif; ?>
 <p class="text-muted">Consulta de até 100 registros, ordenados pela data da resolução e referência de venda. Operações de estoque ainda desativadas.</p>
 <form method="get" action="index.php" class="row g-2 mb-3">
@@ -76,10 +77,10 @@ try{
 <button type="button" class="btn btn-outline-primary mb-2" id="bc-exportar-consumos">Exportar CSV exibido</button>
 <div class="alert alert-info">Modo de homologação: as ações abaixo apenas simulam a resolução. Nenhum estoque será alterado.</div>
 <div class="table-responsive"><table class="table table-bordered" id="bc-tabela-consumos">
-<thead><tr><th>Canal</th><th>Venda</th><th>Insumos (registros)</th><th>Custo histórico</th><th>Resolução</th><th>Motivo</th><th>Responsável</th><th>Data</th><th class="bc-acao-resolucao">Ações</th></tr></thead><tbody>
+<thead><tr><th>Canal</th><th>Venda</th><th>Insumos (registros)</th><th>Custo histórico</th><th>Resolução</th><th>Motivo</th><th>Responsável</th><th>Data</th><th>Financeiro</th><th class="bc-acao-resolucao">Ações</th></tr></thead><tbody>
 <?php foreach($linhas as $l): ?>
-<tr><td><?= $esc($l['origem_venda']) ?></td><td><?= $esc($l['referencia_venda']) ?></td><td><?= (int)$l['insumos'] ?></td><td>R$ <?= number_format((float)$l['custo'],2,',','.') ?></td><td><?= $esc($l['tipo']??'Sem resolução') ?></td><td><?= $esc($l['motivo']??'—') ?></td><td><?= $esc($l['usuario_id']??'—') ?></td><td><?= $esc($l['criado_em']??'—') ?></td><td class="bc-acao-resolucao"><?php if($adminResolucao && !$l['tipo'] && in_array($l['origem_venda'],['delivery','pdv'],true)): ?><button type="button" class="btn btn-sm btn-outline-success bc-simular-resolucao" data-tipo="estorno" data-origem="<?= $esc($l['origem_venda']) ?>" data-venda="<?= $esc($l['referencia_venda']) ?>">Estorno</button> <button type="button" class="btn btn-sm btn-outline-danger bc-simular-resolucao" data-tipo="perda" data-origem="<?= $esc($l['origem_venda']) ?>" data-venda="<?= $esc($l['referencia_venda']) ?>">Perda</button><?php else: ?>—<?php endif; ?></td></tr>
-<?php endforeach; if(!$linhas): ?><tr><td colspan="9">Nenhum consumo registrado.</td></tr><?php endif; ?>
+<tr><td><?= $esc($l['origem_venda']) ?></td><td><?= $esc($l['referencia_venda']) ?></td><td><?= (int)$l['insumos'] ?></td><td>R$ <?= number_format((float)$l['custo'],2,',','.') ?></td><td><?= $esc($l['tipo']??'Sem resolução') ?></td><td><?= $esc($l['motivo']??'—') ?></td><td><?= $esc($l['usuario_id']??'—') ?></td><td><?= $esc($l['criado_em']??'—') ?></td><td><?php if(preg_match('/^[0-9]{1,18}$/D',(string)$l['referencia_venda'])): ?><a href="paginas/vendas/visualizar_estornos.php?venda_id=<?= $esc($l['referencia_venda']) ?>" target="_blank" rel="noopener">Consultar estornos</a><?php else: ?>Revisão manual<?php endif; ?></td><td class="bc-acao-resolucao"><?php if($adminResolucao && !$l['tipo'] && in_array($l['origem_venda'],['delivery','pdv'],true)): ?><button type="button" class="btn btn-sm btn-outline-success bc-simular-resolucao" data-tipo="estorno" data-origem="<?= $esc($l['origem_venda']) ?>" data-venda="<?= $esc($l['referencia_venda']) ?>">Estorno</button> <button type="button" class="btn btn-sm btn-outline-danger bc-simular-resolucao" data-tipo="perda" data-origem="<?= $esc($l['origem_venda']) ?>" data-venda="<?= $esc($l['referencia_venda']) ?>">Perda</button><?php else: ?>—<?php endif; ?></td></tr>
+<?php endforeach; if(!$linhas): ?><tr><td colspan="10">Nenhum consumo registrado.</td></tr><?php endif; ?>
 </tbody></table></div></div></div>
 <script>
 (function(){
