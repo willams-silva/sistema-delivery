@@ -20,6 +20,19 @@ try {
     $venda=$st->fetch(PDO::FETCH_ASSOC);
     if (!$venda) throw new RuntimeException('Venda não encontrada nesta empresa.');
     if ($venda['status']==='Cancelado') throw new RuntimeException('Venda já cancelada.');
+    // Rainha: impede que a rotina legada devolva estoque de venda com consumo de produção.
+    $loja=$pdo->prepare("SELECT empresa FROM config WHERE empresa=? AND url_site='rainhadastapiocas'");
+    $loja->execute([$empresa]);
+    if($loja->fetchColumn()){
+        $origem=($venda['tipo_pedido']??'')==='Balcão'?'pdv':(in_array($venda['entrega']??'',['Delivery','Retirar'],true)?'delivery':null);
+        if($origem!==null){
+            require_once __DIR__.'/../../includes/producao_cancelamento.php';
+            $avaliacao=avaliarCancelamentoProducao($pdo,(int)$empresa,$origem,(string)$id);
+            if(!empty($avaliacao['insumos'])){
+                throw new RuntimeException('Venda com consumo de produção: cancelamento requer conciliação administrativa de insumos e financeiro.');
+            }
+        }
+    }
     // Evita cancelar pela rotina antiga uma venda que já entrou no fluxo de estorno.
     $st=$pdo->prepare('SELECT id,status FROM estornos_vendas WHERE empresa=:empresa AND venda_id=:venda LIMIT 1 FOR UPDATE');
     $st->execute([':empresa'=>$empresa,':venda'=>$id]);
