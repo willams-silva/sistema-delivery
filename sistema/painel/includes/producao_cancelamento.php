@@ -21,7 +21,7 @@ function avaliarCancelamentoProducao(PDO $pdo,int $empresa,string $origem,string
  $etapa='indeterminada';
  if(in_array($status,['Iniciado','Aceito'],true))$etapa='antes_preparo';
  elseif($status==='Preparando')$etapa='em_preparo';
- elseif(in_array($status,['Em Rota','Finalizado','Entregue'],true))$etapa='apos_preparo';
+ elseif(in_array($status,['Entrega','Em Rota','Finalizado','Entregue'],true))$etapa='apos_preparo';
  $orientacao='revisao_manual';
  if($resolucao!==false)$orientacao='ja_resolvido';
  elseif(!$previa['possui_consumo_registrado'])$orientacao='sem_consumo_registrado';
