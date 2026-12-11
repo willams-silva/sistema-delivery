@@ -406,6 +406,36 @@ if ($entrega == 'Consumir Local') {
 			}
 
 
+            if ($ehTapioca) {
+                $st = $pdo->prepare("SELECT t.id_item,t.id_sabor,t.quantidade,t.valor_item,a.nome,a.tipo,p.nome AS sabor_nome FROM temp t LEFT JOIN adicionais_cat a ON a.id=t.id_item AND a.empresa=t.empresa LEFT JOIN produtos p ON p.id=t.id_sabor AND p.empresa=t.empresa WHERE t.carrinho=? AND t.empresa=? AND t.tabela='adicionais' ORDER BY t.id_sabor,t.id");
+                $st->execute([(int)$id_carrinho,(int)$id_empresa]);
+                $grupos = [];
+                $nomesSabores = [];
+                foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $extra) {
+                    $sabor = (int)$extra['id_sabor'];
+                    $nomesSabores[$sabor] = $extra['sabor_nome'] ?: '#'.$sabor;
+                    $tipo = $extra['tipo'] ?: 'adicional';
+                    $nome = $extra['nome'];
+                    if (!$nome) {
+                        $alt = $pdo->prepare("SELECT nome FROM adicionais WHERE id=? AND empresa=? LIMIT 1");
+                        $alt->execute([$extra['id_item'],(int)$id_empresa]);
+                        $nome = $alt->fetchColumn() ?: 'Adicional #'.$extra['id_item'];
+                    }
+                    $q = (float)$extra['quantidade'];
+                    $valor = $q * (float)$extra['valor_item'] * (float)$quantidade;
+                    $grupos[$sabor][$tipo][] = '('.$q.' por un.) '.$nome.' — R$ '.number_format($valor,2,',','.');
+                }
+                $rotulos = ['adicional'=>'Adicionais','opcional'=>'Opcionais','proteina'=>'Proteínas'];
+                foreach ($grupos as $sabor=>$tipos) {
+                    echo '<div style="margin-left:15px"><small>';
+                    if ($sabor>0) echo '<b>Sabor: '.htmlspecialchars($nomesSabores[$sabor],ENT_QUOTES,'UTF-8').'</b><br>';
+                    foreach ($tipos as $tipo=>$itens) {
+                        echo '<b>'.htmlspecialchars($rotulos[$tipo] ?? 'Adicionais',ENT_QUOTES,'UTF-8').':</b><br>';
+                        foreach ($itens as $linha) echo htmlspecialchars($linha,ENT_QUOTES,'UTF-8').'<br>';
+                    }
+                    echo '</small></div>';
+                }
+            } else {
 			$query2 = $pdo->prepare("SELECT * FROM temp WHERE carrinho=? AND empresa=? AND tabela='adicionais' ORDER BY id ASC");
             $query2->execute([(int)$id_carrinho,(int)$id_empresa]);
 			$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
@@ -454,6 +484,7 @@ if ($entrega == 'Consumir Local') {
 				</div>
 
 			<?php } ?>
+            <?php } ?>
 
 
 
