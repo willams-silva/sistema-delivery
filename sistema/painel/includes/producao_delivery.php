@@ -119,7 +119,23 @@ function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
    $acumular($p['ficha_tecnica'],$n*$q/($mistaRainha?count($item['proteinas_inclusas']):1));
   }
   if((int)$item['borda']>0)$alertas[]="Item #$id: borda não interpretada.";
+  $selecoesVistas=[];
   foreach($item['selecoes'] as $s){
+   if($dados['rainha']){
+    $sabor=(int)($s['id_sabor']??0);
+    if($sabor>0){
+     $produtos=array_map('intval',array_column($item['composicao'],'produto'));
+     if(!in_array($sabor,$produtos,true)){
+      $alertas[]="Item #$id: vínculo do adicional com sabor não confirmado; revisar.";
+      continue;
+     }
+    }
+    $chave=json_encode([$s['tabela'],$s['categoria'],$s['id_item'],$s['grade'],$s['tipagem'],$sabor]);
+    if(isset($selecoesVistas[$chave])){
+     $alertas[]="Item #$id: seleções repetidas; confirmar se representam porções distintas.";
+    }
+    $selecoesVistas[$chave]=true;
+   }
    $alertas[]="Item #$id: multiplicador de adicionais pendente de homologação.";
    if($s['tabela']!=='adicionais'){$alertas[]="Item #$id: seleção ".$s['tabela']." não interpretada.";continue;}
    if($s['origem_ficha']==='adicional_cat'){
