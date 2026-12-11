@@ -508,7 +508,7 @@ html body .modal .modal-body .row>div[class*="col-md-"]{width:100%;max-width:100
 }
 </style>
 <?php } ?>
-<?php if (in_array($pagina, ['produtos','categorias','adicionais','unidade_medida','estoque','insumos','fichas_tecnicas','entradas','saidas'], true)) { ?>
+<?php if (in_array($pagina, ['produtos','categorias','adicionais','unidade_medida','estoque','insumos','fichas_tecnicas','producao_resolucoes','entradas','saidas'], true)) { ?>
 <style id="bc-mobile-catalog">
 @media(max-width:1023px){
 html body .breadcrumb-header{flex-wrap:wrap!important;gap:10px!important}
@@ -1438,6 +1438,9 @@ html body .bc-dashboard-mobile .table thead th {background:#fbe4e4!important;col
                                     <li class="<?php echo @$estoque ?>"><a class="slide-item bc-catalog-link" href="estoque"><i class="fa-solid fa-boxes-stacked me-2"></i> Visão Geral</a></li>
                                     <li class="<?php echo @$estoque ?>"><a class="slide-item bc-catalog-link" href="index.php?pagina=insumos"><i class="fa-solid fa-boxes-stacked me-2"></i> Insumos</a></li>
                                     <li class="<?php echo @$estoque ?>"><a class="slide-item bc-catalog-link" href="index.php?pagina=fichas_tecnicas"><i class="fa-solid fa-clipboard-list me-2"></i> Fichas Técnicas</a></li>
+                                    <?php if (strtolower(trim((string)($config['url_site'] ?? ''))) === 'rainhadastapiocas'): ?>
+                                    <li class="<?php echo @$estoque ?>"><a class="slide-item bc-catalog-link" href="index.php?pagina=producao_resolucoes"><i class="fa-solid fa-clipboard-list me-2"></i> Consumos e Perdas</a></li>
+                                    <?php endif; ?>
 									<li class="<?php echo @$entradas ?>"><a class="slide-item bc-catalog-link" href="entradas"><i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Entradas</a></li>
 									<li class="<?php echo @$saidas ?>"><a class="slide-item bc-catalog-link" href="saidas"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Saídas</a></li>
                                 </ul>
