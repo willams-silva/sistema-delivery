@@ -54,6 +54,27 @@ foreach ($extras as $key=>$value) {
     $total += $qtd*$valor;
     $extras_validados[]=['id'=>(int)$key,'quantidade'=>$qtd,'valor'=>$valor];
 }
+// Limites da categoria: somente extras, sem contar proteínas inclusas.
+$contagem = ['adicional'=>0, 'opcional'=>0, 'proteina'=>0];
+foreach ($extras_validados as $extra) {
+    $contagem[$catalogo[$extra['id']]['tipo']] += $extra['quantidade'];
+}
+try {
+    $stmt = $pdo->prepare("SELECT tipo, quantidade_minima, quantidade_maxima FROM categorias_grupos_regras WHERE empresa = ? AND categoria = ?");
+    $stmt->execute([$id_empresa, (int)$p['categoria']]);
+    $rotulos = ['adicional'=>'adicionais', 'opcional'=>'opcionais', 'proteina'=>'proteínas extras'];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $regra) {
+        $tipo = $regra['tipo'];
+        if (!isset($contagem[$tipo])) continue;
+        $min = (int)$regra['quantidade_minima'];
+        $max = $regra['quantidade_maxima'] === null ? null : (int)$regra['quantidade_maxima'];
+        if ($contagem[$tipo] < $min) exit('Selecione pelo menos '.$min.' '.$rotulos[$tipo].'.');
+        if ($max !== null && $contagem[$tipo] > $max) exit('Selecione no máximo '.$max.' '.$rotulos[$tipo].'.');
+    }
+} catch (PDOException $e) {
+    http_response_code(500);
+    exit('Não foi possível validar os limites da categoria.');
+}
 $obs=trim((string)($_POST['obs'] ?? ''));
 $obs=mb_substr($obs,0,180,'UTF-8');
 $nome_produto=$p['nome'].' (Inclusas: '.implode(', ', $nomes_inclusas).')';
