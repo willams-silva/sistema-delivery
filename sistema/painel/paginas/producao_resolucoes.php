@@ -33,7 +33,24 @@ try{
     else{
      require_once __DIR__.'/../includes/producao_estorno.php';
      $previa=simularEstornoProducao($pdo,$empresa,$origem,$ref);
-     $mensagemResolucao=$previa['possui_consumo_registrado']?'Simulação validada no servidor: '.count($previa['insumos']).' insumo(s). Nenhuma alteração gravada.':'Venda sem consumo registrado.';
+     $mensagemResolucao='Venda sem consumo registrado.';
+     if($previa['possui_consumo_registrado']){
+      require_once __DIR__.'/../includes/producao_financeiro.php';
+      require_once __DIR__.'/../includes/producao_cancelamento.php';
+      try{
+       $pdo->beginTransaction();
+       $avaliacao=avaliarCancelamentoProducao($pdo,$empresa,$origem,$ref);
+       $financeiro=avaliarFinanceiroResolucaoProducao($pdo,$empresa,(int)$ref);
+       $pdo->rollBack();
+       $mensagemResolucao='Simulação: '.count($avaliacao['insumos']).' insumo(s). ';
+       $mensagemResolucao.=$financeiro['consistencia_preliminar']?'Estorno financeiro preliminarmente consistente. ':('Pendências financeiras: '.implode(' | ',$financeiro['alertas']).' ');
+       $mensagemResolucao.='Nenhuma liberação definitiva ou alteração gravada.';
+      }catch(Throwable $e){
+       if($pdo->inTransaction())$pdo->rollBack();
+       error_log('Simulação financeira de insumos: '.$e->getMessage());
+       $mensagemResolucao='Não foi possível validar a situação financeira. Nenhuma alteração autorizada.';
+      }
+     }
     }
    }
   }
