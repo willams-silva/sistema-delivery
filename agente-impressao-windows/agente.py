@@ -3,7 +3,7 @@ Instale: py -m pip install pywin32
 Configure config.json local (NAO envie seu token ao GitHub).
 Execute: py agente.py
 """
-import json, logging, os, sys, time, urllib.parse, urllib.request
+import json, logging, os, sys, time, textwrap, urllib.parse, urllib.request
 from pathlib import Path
 import win32print
 
@@ -35,8 +35,24 @@ def cupom(pedido, cfg):
               "ENTREGA: " + clean(venda.get("entrega")), "-" * width]
     for item in pedido["itens"]:
         linhas.append(clean(item.get("quantidade")) + "x " + clean(item.get("nome_produto")))
+        grupos = {}
+        for extra in item.get("adicionais") or []:
+            sabor = clean(extra.get("sabor"))
+            tipo = clean(extra.get("tipo")).lower()
+            grupos.setdefault(sabor, {}).setdefault(tipo, []).append(extra)
+        rotulos = {"adicional": "Adicionais", "opcional": "Opcionais",
+                   "proteina": "Proteinas"}
+        for sabor, tipos in grupos.items():
+            if sabor:
+                linhas.extend(textwrap.wrap("  Sabor: " + sabor, width=max(16, width)))
+            for tipo, extras in tipos.items():
+                linhas.append("  " + rotulos.get(tipo, "Adicionais") + ":")
+                for extra in extras:
+                    linha = clean(extra.get("quantidade")) + "x " + clean(extra.get("nome"))
+                    linhas.extend(textwrap.wrap(linha, width=max(16, width),
+                                                initial_indent="    ", subsequent_indent="    "))
         if item.get("obs"):
-            linhas.append("  OBS: " + clean(item["obs"]))
+            linhas.extend(textwrap.wrap("  OBS: " + clean(item["obs"]), width=max(16, width)))
     linhas += ["-" * width, "TOTAL: R$ " + clean(venda.get("valor")),
               "OBS: " + clean(venda.get("obs")), "=" * width, "", "", ""]
     texto = "\n".join(linhas)
