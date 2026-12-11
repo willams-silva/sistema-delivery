@@ -79,7 +79,16 @@ function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
   $id=(int)$item['id'];$n=(float)$item['quantidade'];
   if(!$item['composicao_completa']||$n<=0){$alertas[]="Item #$id: composição ou quantidade inválida.";continue;}
   $divisor=count($item['composicao']);
+  $mistaRainha=$dados['rainha'] && !empty($item['proteinas_inclusas']);
   if($item['proteinas_inclusas'])$alertas[]="Item #$id: porções de proteínas inclusas pendentes de homologação.";
+  if($mistaRainha){
+   $baseValida=true;
+   foreach($item['composicao'] as $s){
+    if(!$s['ficha_tecnica'])$baseValida=false;
+    foreach($s['ficha_tecnica'] as $f)if(($f['papel_consumo']??'')!=='base')$baseValida=false;
+   }
+   if(!$baseValida){$alertas[]="Item #$id: ficha da mista deve conter somente a base classificada.";continue;}
+  }
   if($dados['rainha'] && $divisor>1){
    require_once __DIR__.'/producao_proporcoes.php';
    try{
@@ -106,7 +115,8 @@ function simularConsumoDelivery(PDO $pdo,int $empresa,int $venda): array
    $q=(float)$p['quantidade'];
    if($p['tipo']!=='proteina'||$q<=0){$alertas[]="Item #$id: proteína inclusa inválida.";continue;}
    if(!$p['ficha_tecnica'])$alertas[]="Item #$id: proteína inclusa #".$p['adicional_cat']." sem ficha.";
-   $acumular($p['ficha_tecnica'],$n*$q);
+   if($mistaRainha && $q!==1.0){$alertas[]="Item #$id: quantidade de proteína inclusa diferente de uma seleção; revisar.";continue;}
+   $acumular($p['ficha_tecnica'],$n*$q/($mistaRainha?count($item['proteinas_inclusas']):1));
   }
   if((int)$item['borda']>0)$alertas[]="Item #$id: borda não interpretada.";
   foreach($item['selecoes'] as $s){
