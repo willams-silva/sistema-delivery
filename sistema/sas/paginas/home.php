@@ -349,7 +349,7 @@ html body .bc-sas-dashboard .section-title-large,html body .section-title-large.
                        <input type="search" id="buscar_empresas" placeholder="Buscar empresa..." aria-label="Buscar empresas cadastradas" oninput="buscar()" autocomplete="off">
                    </label>
                    <span class="sas-company-count"><i class="fa fa-building" aria-hidden="true"></i> <?php echo $total_empresas ?> empresas</span>
-                   <a style="display:inline-flex;align-items:center;gap:8px;background:#27272A;color:#fff!important;padding:12px 16px;border-radius:12px;font-weight:600;text-decoration:none" class="sas-company-create" href="clientes?novo=1"><i class="fa fa-plus" aria-hidden="true"></i> Cadastrar empresa</a>
+                   <a style="display:inline-flex;align-items:center;gap:8px;background:#27272A;color:#fff!important;padding:12px 16px;border-radius:12px;font-weight:600;text-decoration:none" class="sas-company-create" href="index.php?pagina=clientes&amp;novo=1"><i class="fa fa-plus" aria-hidden="true"></i> Cadastrar empresa</a>
                </div>
            </div>
            
