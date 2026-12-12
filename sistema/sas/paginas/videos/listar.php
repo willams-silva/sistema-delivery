@@ -7,20 +7,10 @@ $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
 if ($linhas > 0) {
 	echo <<<HTML
-<small>
-	<table class="table table-hover table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
-	<thead> 
-	<tr> 
-	<th width="">Posição</th>	
-	<th width="">Título</th>	
-	<th>Link</th>		
-	<th>Ações</th>
-	</tr> 
-	</thead> 
-	<tbody>	
+<div class="bc-video-grid">
 HTML;
 } else {
-	echo 'Não possui nenhum cadastro!';
+	echo '<div class="bc-video-empty">Nenhum tutorial cadastrado!</div>';
 }
 
 for ($i = 0; $i < $linhas; $i++) {
@@ -29,44 +19,29 @@ for ($i = 0; $i < $linhas; $i++) {
 	$link = $res[$i]['link'];
 	$ordem = $res[$i]['ordem'];
 
+	$tituloHtml = htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8');
+	$linkHtml = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
+	$linkSeguro = preg_match('~^https?://~i', $link) ? $linkHtml : '';
+	$linkExibicao = $linkSeguro ? '<a href="'.$linkSeguro.'" target="_blank" rel="noopener noreferrer">'.$linkHtml.'</a>' : $linkHtml;
+	$editarJs = htmlspecialchars('editar('.json_encode((string)$id).','.json_encode($titulo).','.json_encode($link).')', ENT_QUOTES, 'UTF-8');
 	echo <<<HTML
-<tr >
-<td><input type="number" name="ordem" id="ordem_{$id}" style="width:50px; border:none; border-bottom: 1px solid #000; outline:none; background:transparent;" value="{$ordem}" onblur="editarOrdem('{$id}')"></td>
-<td>{$titulo}</td>
-<td><a href="{$link}" target="_blank">{$link}</a></td>
-<td>
-	<big><a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}','{$titulo}','{$link}')" title="Editar Dados"><i class="fa fa-edit "></i></a></big>
+<article class="bc-video-card"><div class="bc-video-head"><i class="fa fa-video"></i><span>{$tituloHtml}</span></div><div class="bc-video-info"><label for="ordem_{$id}">Posição</label> <input type="number" name="ordem" id="ordem_{$id}" value="{$ordem}" onblur="editarOrdem('{$id}')"><p style="margin-top:12px">Link: {$linkExibicao}</p></div><div class="bc-video-actions"><big><a class="btn btn-info-light btn-sm" href="#" onclick="{$editarJs}" title="Editar Dados"><i class="fa fa-edit "></i></a></big>
 
 <big><a href="#" class="btn btn-danger-light btn-sm" onclick="excluir('{$id}')" title="Excluir"><i class="fa fa-trash-can text-danger"></i></a></big>
 
 
-</td>
-</tr>
+</div></article>
 HTML;
 }
 
 
-echo <<<HTML
-</tbody>
-<small><div align="center" id="mensagem-excluir"></div></small>
-</table>
-</small>
-HTML;
+if ($linhas > 0) echo "</div>";
+echo '<div id="mensagem-excluir"></div>';
 ?>
 
 
 
-<script type="text/javascript">
-	$(document).ready(function() {
-		$('#tabela').DataTable({
-			"language": {
-				//"url" : '//cdn.datatables.net/plug-ins/1.13.2/i18n/pt-BR.json'
-			},
-			"ordering": false,
-			"stateSave": true
-		});
-	});
-</script>
+<script>if(typeof bcVideoSearch==="function")bcVideoSearch();</script>
 
 <script type="text/javascript">
 	function editar(id, titulo, link) {
