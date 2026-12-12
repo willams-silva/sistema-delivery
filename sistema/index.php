@@ -229,6 +229,17 @@ body#pagina .form-check-input:checked{background-color:#c44a08!important;border-
 #exampleModal .modal-content,#exampleModal .modal-body,#exampleModal .modal-footer{background:#fff!important;color:#202020!important}
 #exampleModal label{color:#202020!important}
 
+
+<?php
+$login_bg = basename((string)($fundo_login ?? ''));
+if ($login_bg !== '' && $login_bg !== 'sem-foto.png' && is_file(__DIR__ . '/img/' . $login_bg)) {
+    $login_bg_url = 'img/' . rawurlencode($login_bg) . '?v=' . filemtime(__DIR__ . '/img/' . $login_bg);
+?>
+body#pagina{background:#191919 url("<?php echo $login_bg_url; ?>") center center / cover no-repeat fixed!important}
+body#pagina .square-box{display:none!important}
+body#pagina .page,body#pagina .page-single{background:transparent!important}
+<?php } ?>
+
 </style>
 </head>
 
