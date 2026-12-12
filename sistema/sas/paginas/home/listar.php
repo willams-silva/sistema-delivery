@@ -100,7 +100,7 @@ echo <<<HTML
                     <span>Acessar Empresa</span>
                     <i class="fa fa-arrow-right"></i>
                 </button>
-                <a class="bc-company-manage" href="clientes?gerenciar={$id_empresa}"><i class="fa fa-cog"></i> Gerenciar Empresa</a>
+                <a class="bc-company-manage" href="index.php?pagina=clientes&amp;gerenciar={$id_empresa}"><i class="fa fa-cog"></i> Gerenciar Empresa</a>
             </div>
         </div>
     </div>
