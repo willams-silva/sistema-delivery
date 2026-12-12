@@ -268,6 +268,23 @@ html body.app .btn.btn-secondary-light:has(>i:only-child):not(:has(>span)){--bc-
 html body.app .btn.btn-primary-light:has(>i:only-child):not(:has(>span)){--bc-action-bg:#ffedd5;--bc-action-fg:#c2410c;background:var(--bc-action-bg)!important;color:var(--bc-action-fg)!important;border:1px solid var(--bc-action-fg)!important;border-radius:9px!important;min-width:38px!important;min-height:38px!important;padding:8px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-shadow:none!important;line-height:1.2!important;transition:background .15s,color .15s} html body.app .btn.btn-primary-light:has(>i:only-child):not(:has(>span))>i{color:inherit!important;font-size:16px!important} html body.app .btn.btn-primary-light:has(>i:only-child):not(:has(>span)):hover{background:var(--bc-action-fg)!important;color:#fff!important} html body.app .btn.btn-primary-light:has(>i:only-child):not(:has(>span)):focus-visible{outline:2px solid var(--bc-action-fg)!important;outline-offset:2px}
 html body.app .btn.btn-dark-light:has(>i:only-child):not(:has(>span)){--bc-action-bg:#f5e8dc;--bc-action-fg:#92400e;background:var(--bc-action-bg)!important;color:var(--bc-action-fg)!important;border:1px solid var(--bc-action-fg)!important;border-radius:9px!important;min-width:38px!important;min-height:38px!important;padding:8px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-shadow:none!important;line-height:1.2!important;transition:background .15s,color .15s} html body.app .btn.btn-dark-light:has(>i:only-child):not(:has(>span))>i{color:inherit!important;font-size:16px!important} html body.app .btn.btn-dark-light:has(>i:only-child):not(:has(>span)):hover{background:var(--bc-action-fg)!important;color:#fff!important} html body.app .btn.btn-dark-light:has(>i:only-child):not(:has(>span)):focus-visible{outline:2px solid var(--bc-action-fg)!important;outline-offset:2px}
 </style>
+<style id="bc-saas-input-prefix">
+/* Prefixos de campos: sem contorno escuro, em todo o SaaS */
+html body .input-group .input-group-text,
+html body .modal .input-group .input-group-text,
+html body:has(#bc-pagar) .modal-body .input-group .input-group-text {
+ border: 0 !important;
+ outline: 0 !important;
+ box-shadow: none !important;
+ background-color: #fff4e8 !important;
+ color: #c2410c !important;
+}
+html body .input-group .input-group-prepend,
+html body .input-group .input-group-append {
+ border: 0 !important;
+ box-shadow: none !important;
+}
+</style>
 </head>
 
 <body class="ltr main-body app sidebar-mini">
