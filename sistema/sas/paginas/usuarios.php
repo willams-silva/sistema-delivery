@@ -358,6 +358,19 @@ html body #modalPermissoes hr{border-color:#e4e4e7!important;opacity:1}
 	</div>
 </div>
 
+<style>
+html body #modalArquivos .modal-content{background:#fff!important;color:#18181B!important;border:0!important;border-radius:16px!important;overflow:hidden}
+html body #modalArquivos .modal-header{background:#18181B!important;color:#fff!important;border-bottom:2px solid #EA580C!important}
+html body #modalArquivos .modal-title{color:#fff!important}
+html body #modalArquivos .modal-body,html body #modalArquivos .modal-footer{background:#fff!important;color:#18181B!important}
+html body #modalArquivos label,html body #modalArquivos small{color:#27272A!important}
+html body #modalArquivos .form-control{background:#fff!important;color:#18181B!important;border:1px solid #D4D4D8!important;border-radius:10px!important}
+html body #modalArquivos .form-control::placeholder{color:#71717A!important}
+html body #modalArquivos .form-control:focus{border-color:#EA580C!important;box-shadow:0 0 0 3px #EA580C22!important}
+html body #modalArquivos input[type=file]::file-selector-button{background:#F4F4F5;color:#18181B;border:0;border-right:1px solid #D4D4D8}
+html body #modalArquivos #target-arquivos{width:76px!important;height:76px!important;border-radius:14px!important;object-fit:contain}
+html body #modalArquivos .btn-close{filter:brightness(0) invert(1)}
+</style>
 <!-- Modal Arquivos -->
 <div class="modal fade" id="modalArquivos" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
 	<div class="modal-dialog modal-lg">
