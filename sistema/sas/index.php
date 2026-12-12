@@ -693,7 +693,7 @@ html body .main-content :is([class^="bc-"][class$="-title"],[class*=" bc-"][clas
 										<li class="<?php echo @$acessos ?>"><a class="slide-item" href="acessos">
 												Acessos</a></li>
 									<?php } ?></ul></li>
-<li class="slide <?php echo @$menu_financeiro ?>">
+<li class="slide <?php echo @$menu_financeiro ?> <?php echo @$menu_relatorios ?> <?php echo @$caixas ?>">
 								<a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);">
 									<i class="fa fa-dollar text-white mt-1"></i>
 									<span class="side-menu__label" style="margin-left: 15px">Financeiro</span><i
@@ -703,34 +703,18 @@ html body .main-content :is([class^="bc-"][class$="-title"],[class*=" bc-"][clas
 									<li class="<?php echo @$receber ?> "><a class="slide-item bc-register-subitem" href="receber"><i class="fa fa-arrow-circle-down" aria-hidden="true"></i><span>Contas a Receber</span></a></li>
 								<li class="<?php echo @$formas_pgto ?>"><a class="slide-item bc-register-subitem" href="formas_pgto"><i class="fa fa-credit-card" aria-hidden="true"></i><span>Formas de Pagamento</span></a></li>
 <li class="<?php echo @$frequencias ?>"><a class="slide-item bc-register-subitem" href="frequencias"><i class="fa fa-calendar" aria-hidden="true"></i><span>Frequências</span></a></li>
+<li class="<?php echo @$caixas ?>"><a class="slide-item bc-register-subitem" href="caixas"><i class="fa fa-briefcase" aria-hidden="true"></i><span>Caixas <?php echo $texto_caixa ?></span></a></li>
+<li><details class="bc-finance-reports" <?php if (!empty($menu_relatorios)) echo 'open'; ?>><summary style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 18px;color:inherit;list-style:none"><i class="fa fa-chart-bar" aria-hidden="true"></i><span>Relatórios</span><i class="fa fa-chevron-down" style="margin-left:auto" aria-hidden="true"></i></summary><ul style="list-style:none;padding-left:12px;margin:0"><li class="<?php echo @$rel_financeiro ?>"><a class="slide-item bc-register-subitem" href=""
+											data-bs-toggle="modal" data-bs-target="#modalRelFin"><i class="fa fa-file-pdf" aria-hidden="true"></i><span>Relatório Financeiro</span></a></li>
+<li class="<?php echo @$rel_sintetico_despesas ?>"><a class="slide-item bc-register-subitem" href=""
+											data-bs-toggle="modal" data-bs-target="#modalRelSinDesp"><i class="fa fa-arrow-circle-up" aria-hidden="true"></i><span>Sintético de Despesas</span></a></li>
+<li class="<?php echo @$rel_sintetico_receber ?>"><a class="slide-item bc-register-subitem" href=""
+											data-bs-toggle="modal" data-bs-target="#modalRelSinRec"><i class="fa fa-arrow-circle-down" aria-hidden="true"></i><span>Sintético de Recebimentos</span></a></li>
+<li class="<?php echo @$rel_balanco ?>"><a class="slide-item bc-register-subitem"
+											href="rel/balanco_anual_class.php" target="_blank"><i class="fa fa-chart-pie" aria-hidden="true"></i><span>Balanço Anual</span></a></li>
+<li class="<?php echo @$rel_inadimplementes ?>"><a class="slide-item bc-register-subitem"
+											href="rel/sintetico_inadimplentes_class.php" target="_blank"><i class="fa fa-exclamation-circle" aria-hidden="true"></i><span>Inadimplentes</span></a></li></ul></details></li>
 </ul>
-							</li>
-
-							<li class="slide <?php echo @$menu_relatorios ?>">						
-										<a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);">
-									<i class="fa fa-file-pdf text-white mt-1"></i>
-									<span class="side-menu__label" style="margin-left: 15px">Rel Financeiro</span><i
-										class="angle fe fe-chevron-right"></i></a>
-
-								<ul class="slide-menu">
-									<li class="<?php echo @$rel_financeiro ?> "><a class="slide-item" href=""
-											data-bs-toggle="modal" data-bs-target="#modalRelFin"> Relatório Financeiro</a></li>
-									<li class="<?php echo @$rel_sintetico_despesas ?> "><a class="slide-item" href=""
-											data-bs-toggle="modal" data-bs-target="#modalRelSinDesp"> Rel Sintético Despesas</a></li>
-									<li class="<?php echo @$rel_sintetico_receber ?> "><a class="slide-item" href=""
-											data-bs-toggle="modal" data-bs-target="#modalRelSinRec"> Rel Sintético Receber</a></li>
-									<li class="<?php echo @$rel_balanco ?> "><a class="slide-item"
-											href="rel/balanco_anual_class.php" target="_blank"> Rel Balanço Anual</a></li>
-									<li class="<?php echo @$rel_inadimplementes ?> "><a class="slide-item"
-											href="rel/sintetico_inadimplentes_class.php" target="_blank"> Rel Inadimplementes</a></li>
-								</ul>
-							</li>
-
-
-							<li class="slide <?php echo @$caixas ?>">
-								<a class="side-menu__item" href="caixas">
-									<i class="fa fa-briefcase text-white"></i>
-									<span class="side-menu__label" style="margin-left: 15px">Caixas <?php echo $texto_caixa ?></span></a>
 							</li>
 
 							<li class="slide <?php echo @$tarefas ?>">
