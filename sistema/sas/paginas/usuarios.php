@@ -21,6 +21,13 @@ html body .card:has(#bc-user-grid),html body #listar:has(#bc-user-grid){backgrou
 .bc-user-body{padding:18px;flex:1;display:flex;flex-direction:column;gap:12px}.bc-user-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-weight:500}.bc-user-details>div{min-width:0;overflow-wrap:anywhere}.bc-user-email{display:flex;align-items:center;gap:5px}.bc-user-email span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bc-user-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.bc-user-actions a{min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center}.bc-user-tile[hidden]{display:none!important}#bc-user-count{margin-top:18px;color:#52525B}
 @media(max-width:1200px){#bc-user-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){#bc-user-grid{grid-template-columns:1fr}.bc-user-details{grid-template-columns:1fr}}
 </style>
+<style id="bc-user-header-alignment">
+html body .main-content.app-content:has(.bc-user-top),html body .main-content.app-content:has(.bc-user-top)>.main-container,html body .main-content.app-content:has(.bc-user-top)>.main-container>.container-fluid{background:#F4F4F5!important;background-image:none!important}
+html body .main-content:has(.bc-user-top) .container-fluid{display:flow-root;background:#F4F4F5!important;background-image:none!important}
+html body .bc-user-title{align-items:flex-start!important}
+html body .bc-user-title>i{display:flex;align-items:center;justify-content:center;min-width:38px;height:34px;line-height:1;margin-top:0}
+html body .bc-user-title h2{line-height:34px;margin:0}
+</style>
 <div class="breadcrumb-header bc-user-top"><div class="bc-user-title"><i class="fa fa-users"></i><div><h2>Usuários</h2><small>Gerencie os usuários cadastrados no sistema</small></div></div><a class="btn bc-user-create" onclick="inserir()" role="button"><i class="fa fa-user-plus me-1"></i> Cadastrar Usuário</a><input id="bc-user-search" placeholder="Buscar usuário..." aria-label="Buscar usuário"><a class="btn btn-danger" href="#" onclick="deletarSel()" id="btn-deletar" style="display:none">Deletar</a></div>
 
 <div class="row row-sm">
