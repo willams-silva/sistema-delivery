@@ -197,21 +197,7 @@ $linhas = @count($res);
 if ($linhas > 0) {
 	echo <<<HTML
 <small>
-	<table class="table table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
-	<thead>
-	<tr>
-	<th align="center" width="5%" class="text-center">Selecionar</th>
-	<th>Descrição</th>
-	<th>Valor</th>
-	<th>Pessoa</th>
-	<th>Vencimento</th>
-	<th>Pagamento</th>
-	<th class="text-center">Arquivo</th>
-	<th>Ações</th>
-	</tr>
-	</thead>
-	<tbody>
-	<small>
+	<input class="bc-pagar-search" type="search" placeholder="Buscar conta..." aria-label="Buscar conta" oninput="var q=this.value.toLowerCase();document.querySelectorAll('.bc-pagar-item').forEach(function(c){c.hidden=!c.textContent.toLowerCase().includes(q)})"><div class="bc-pagar-grid">
 HTML;
 
 
@@ -459,21 +445,7 @@ HTML;
 
 
 		echo <<<HTML
-<tr style="background: {$classe_pago2}">
-<td align="center">
-<div class="custom-checkbox custom-control {$ocultar}">
-<input type="checkbox" class="custom-control-input" id="seletor-{$id}" onchange="selecionar('{$id}')">
-<label for="seletor-{$id}" class="custom-control-label mt-1 text-dark"></label>
-</div>
-</td>
-<td><i class="fa fa-square {$classe_pago} mr-1"></i> {$descricao} {$classe_rec}</td>
-<td class="">R$ {$valor_finalFF} <small><a href="#" onclick="mostrarResiduos('{$id}')" class="text-danger" title="Ver Resíduos">{$vlr_antigo_conta}</a></small></td>	
-<td>{$nome_pessoa}</td>
-<td>{$vencimentoF}</td>
-<td>{$data_pgtoF}</td>
-<td class="text-center"><a href="images/contas/{$arquivo}" target="_blank"><img  width="30px" height="30px" class="rounded-circle" src="images/contas/{$tumb_arquivo}" width="25px"></a></td>
-<td>
-
+<article class="bc-pagar-item"><div class="bc-pagar-head"><i class="fa fa-square {$classe_pago}"></i> {$descricao} {$classe_rec}</div><div class="bc-pagar-info"><div><strong>Valor</strong>R$ {$valor_finalFF} <small><a href="#" onclick="mostrarResiduos('{$id}')" class="text-danger">{$vlr_antigo_conta}</a></small></div><div><strong>Pessoa</strong>{$nome_pessoa}</div><div><strong>Vencimento</strong>{$vencimentoF}</div><div><strong>Pagamento</strong>{$data_pgtoF}</div><div><strong>Arquivo</strong><a href="images/contas/{$arquivo}" target="_blank"><img width="30" height="30" class="rounded-circle" src="images/contas/{$tumb_arquivo}"></a></div><div class="{$ocultar}"><strong>Selecionar</strong><input type="checkbox" id="seletor-{$id}" onchange="selecionar('{$id}')" aria-label="Selecionar conta"></div></div><div class="bc-pagar-actions">
 <a class="btn btn-info-light btn-sm {$ocultar}" href="#" onclick="editar('{$id}','{$descricao}','{$valorF}','{$fornecedor}','{$funcionario}','{$vencimento}','{$data_pgto}','{$forma_pgto}','{$frequencia}','{$obs}','{$tumb_arquivo}','{$quant_recorrencia}','{$recorrencia_inf}')" title="Editar Dados"><i class="fa fa-edit"></i></a>
 
 <a class="btn btn-warning-light btn-sm" href="#" onclick="mostrar('{$descricao}','{$valorF}','{$nome_pessoa}','{$vencimentoF}','{$data_pgtoF}','{$nome_pgto}','{$nome_frequencia}','{$obs}','{$tumb_arquivo}','{$multaF}','{$jurosF}','{$descontoF}','{$taxaF}','{$subtotalF}','{$nome_usu_lanc}','{$nome_usu_pgto}', '{$pago}', '{$arquivo}','{$telefone_pessoa}','{$pix_pessoa}','{$tipo_pessoa}','{$quant_recorrencia}','{$recorrencia_inf}')" title="Mostrar Dados"><i class="fa-regular fa-eye"></i></a>
@@ -498,19 +470,12 @@ HTML;
 <a class="{$ocultar_whats} btn btn-success-light btn-sm" href="http://api.whatsapp.com/send?1=pt_BR&phone={$tel_pessoaF}" title="Whatsapp" target="_blank"><i class="bi bi-whatsapp"></i></a>
 
 
-</td>
-</tr>
+</div></article>
 HTML;
 	}
 
 echo <<<HTML
-</small>
-</tbody>
-<small><div align="center" id="mensagem-excluir"></div></small>
-
-</table>
-</small>
-<br>
+</div><div align="center" id="mensagem-excluir"></div>
 HTML;
 } else {
 	echo '<small>Nenhum Registro Encontrado!</small>';
@@ -520,19 +485,6 @@ HTML;
 
 <script type="text/javascript">
 	$(document).ready(function () {
-
-		var tableId = '#tabela';
-
-		// Verifica se a tabela já foi inicializada
-		if (!$.fn.dataTable.isDataTable(tableId)) {
-			$(tableId).DataTable({
-				"language": {
-					//"url" : '//cdn.datatables.net/plug-ins/1.13.2/i18n/pt-BR.json'
-				},
-				"ordering": false,
-				"stateSave": true
-			});
-		}
 
 		$('#total_itens').text('R$ <?= $total_valorF ?>');
 		$('#total_total').text('R$ <?= $total_totalF ?>');
