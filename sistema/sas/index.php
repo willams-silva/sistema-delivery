@@ -1129,6 +1129,11 @@ html body.app .main-footer::before,html body.app .main-footer::after{background:
 @media(max-width:576px){#modalPerfil .modal-body,#modalPerfil .modal-footer{padding:16px}#modalPerfil .modal-dialog{margin:12px auto}}
 
 #modalPerfil .select2-container .select2-selection{background:#fff!important;color:#18181b!important;border:1px solid #d4d4d8!important;border-radius:10px!important;min-height:44px}#modalPerfil .select2-selection__rendered{color:#18181b!important;line-height:42px!important}#modalPerfil .select2-selection__arrow{height:42px!important}#modalPerfil .select2-dropdown,#modalPerfil .select2-search__field,#modalPerfil .select2-results__option{background:#fff!important;color:#18181b!important}#modalPerfil .select2-results__option--highlighted{background:#c2410c!important;color:#fff!important}#modalPerfil .form-control.is-invalid,#modalPerfil .was-validated .form-control:invalid{border-color:#dc2626!important}#modalPerfil .invalid-feedback{color:#b91c1c!important}
+
+#modalPerfil .input-group{gap:6px;align-items:stretch}
+#modalPerfil .input-group-prepend{margin:0!important;flex:0 0 auto}
+#modalPerfil .input-group .input-group-text{display:flex;align-items:center;justify-content:center;width:44px;height:100%;min-height:44px;border:0!important;border-radius:10px!important;box-shadow:none!important;margin:0!important}
+#modalPerfil .input-group .form-control{border-radius:10px!important;margin-left:0!important;min-width:0}
 </style>
 <!-- Modal Config -->
 <div class="modal fade" id="modalConfig" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
