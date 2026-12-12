@@ -1229,3 +1229,6 @@ body .container.bc-sas-dashboard{width:100%;max-width:none!important;padding:32p
 /* Respiro entre cabeçalho fixo e banner do dashboard */
 body .bc-dashboard-heading{margin-top:32px!important}
 @media(max-width:767px){body .bc-dashboard-heading{margin-top:20px!important}}
+
+/* Valores principais dos indicadores em branco */
+html body .stats-card.bg-white:first-child .stats-card-value{color:#FFFFFF!important}
