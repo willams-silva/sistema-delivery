@@ -7,32 +7,12 @@ if (@$planos == 'ocultar') {
 }
 ?>
 
-<div class="breadcrumb-header justify-content-between">
-	<div class="left-content mt-2">
-		<a class="btn ripple btn-primary text-white" onclick="inserir()" type="button"><i class="fe fe-plus me-1"></i>
-			Adicionar <?php echo ucfirst($pag); ?></a>
-
-
-
-
-<big><a class="btn btn-danger" href="#" onclick="deletarSel()" title="Excluir" id="btn-deletar" style="display:none"><i class="fe fe-trash-2"></i> Deletar</a></big>
-
-	</div>
-
-</div>
-
-
-<div class="row row-sm">
-	<div class="col-lg-12">
-		<div class="card custom-card">
-			<div class="card-body" id="listar">
-
-			</div>
-		</div>
-	</div>
-</div>
-
-
+<style>
+.bc-planos{display:flow-root;color:#18181b}.bc-planos-top,.bc-planos #listar{background:#fff!important;border-radius:20px;padding:24px;margin:24px 0;box-shadow:0 4px 18px #00000009}.bc-planos-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.bc-planos-title{display:flex;align-items:center;gap:14px;margin-right:auto}.bc-planos-title>i{font-size:34px;color:#ea580c}.bc-planos-title h2{font-size:28px;font-weight:750;margin:0;color:#18181b}.bc-planos-title small{color:#52525b}.bc-planos-top .btn{min-height:48px;border-radius:10px;padding:12px 18px;white-space:normal}.bc-planos-top .bc-add{background:#18181b!important;color:white!important}.bc-planos-top input{border:1px solid #ea580c;border-radius:10px;padding:12px;background:white;color:#18181b;width:300px;max-width:100%}.bc-planos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px}.bc-plano{border-radius:20px;overflow:hidden;background:white;box-shadow:0 8px 24px #00000012}.bc-plano-head{background:linear-gradient(120deg,#18181b 65%,#c2410c);color:white;display:flex;align-items:center;gap:16px;padding:24px;font-weight:700}.bc-plano-head i{background:#fff7ed;color:#c2410c;padding:16px;border-radius:14px;font-size:24px}.bc-plano-info{padding:20px;color:#18181b;line-height:1.8}.bc-plano-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 20px 20px}.bc-plano-actions .btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0!important;border-radius:9px!important;border:1px solid currentColor!important}.bc-plano-actions .btn i{color:inherit!important}.bc-plano-actions .btn-info-light{background:#e0f2fe!important;color:#155e75!important}.bc-plano-actions .btn-danger-light{background:#fee2e2!important;color:#b91c1c!important}.bc-plano-actions .btn-info{background:#e0f2fe!important;color:#0369a1!important}.bc-plano-actions .btn-secondary{background:#f4f4f5!important;color:#52525b!important}.bc-plano-actions .btn-success-light{background:#dcfce7!important;color:#166534!important}.bc-plano-actions input{margin-left:auto;accent-color:#ea580c;appearance:auto!important;background:white!important}.bc-plano[hidden]{display:none!important}
+body:has(.bc-planos) :is(#modalForm,#modalItem,#modalRec) :is(.modal-content,.modal-body,.modal-footer){background:white!important;color:#18181b!important}body:has(.bc-planos) :is(#modalForm,#modalItem,#modalRec) .modal-content{border-radius:18px;overflow:hidden}body:has(.bc-planos) :is(#modalForm,#modalItem,#modalRec) .modal-header{background:#18181b!important;color:white!important;border-bottom:2px solid #ea580c}body:has(.bc-planos) :is(#modalForm,#modalItem,#modalRec) .modal-title{color:white!important}body:has(.bc-planos) :is(#modalForm,#modalItem,#modalRec) :is(.form-control,.form-select){background:white!important;color:#18181b!important;border:1px solid #ddd!important;border-radius:10px!important;min-height:42px}body:has(.bc-planos) #modalForm .input-group-text{border:0!important;border-radius:10px!important;background:#fff7ed!important;color:#c2410c!important;margin-right:5px}
+</style>
+<div class="bc-planos"><div class="bc-planos-top"><div class="bc-planos-title"><i class="fa fa-list-alt"></i><div><h2>Planos e Assinaturas</h2><small>Gerencie os planos e recursos disponíveis para as empresas</small></div></div><button type="button" class="btn bc-add" onclick="inserir()"><i class="fa fa-list-alt"></i> <i class="fa fa-plus"></i> Cadastrar Plano</button><a class="btn btn-danger" id="btn-deletar" style="display:none" onclick="deletarSel()">Excluir selecionados</a><input id="bc-plano-search" placeholder="Buscar plano..." oninput="filtrarPlanos()"></div><div id="listar"></div></div>
+<script>function filtrarPlanos(){var q=document.getElementById('bc-plano-search').value.toLocaleLowerCase();document.querySelectorAll('.bc-plano').forEach(function(c){c.hidden=!c.querySelector('.bc-plano-head').textContent.toLocaleLowerCase().includes(q);});}new MutationObserver(filtrarPlanos).observe(document.getElementById('listar'),{childList:true});</script>
 <input type="hidden" id="ids">
 
 
