@@ -8,15 +8,20 @@ if (@$usuarios == 'ocultar') {
 
 ?>
 
-<div class="breadcrumb-header justify-content-between">
-	<div class="left-content mt-2">
-		<a class="btn ripple btn-primary text-white" onclick="inserir()" type="button"><i class="fe fe-user-plus me-1"></i>
-			Adicionar <?php echo ucfirst($pag); ?></a>
-		<big><a class="btn btn-danger" href="#" onclick="deletarSel()" title="Excluir" id="btn-deletar"
-				style="display:none"><i class="fe fe-trash-2"></i> Deletar</a></big>
-	</div>
-</div>
-
+<style>
+html body .main-content:has(.bc-user-top),html body .main-content:has(.bc-user-top) .main-container{background:#F4F4F5!important}
+.bc-user-top{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:white!important;border-radius:20px;padding:20px;margin:24px 0!important;color:#18181B}
+.bc-user-title{display:flex;align-items:center;gap:14px;flex:1}.bc-user-title>i{font-size:34px;color:#EA580C}.bc-user-title h2{font-size:28px;font-weight:750;margin:0;color:#18181B}.bc-user-title small{color:#52525B}
+.bc-user-top .bc-user-create{background:#18181B!important;color:white!important;border-color:#18181B!important;border-radius:10px;padding:12px 16px}
+#bc-user-search{border:1px solid #EA580C;border-radius:10px;padding:12px 14px;background:white;color:#18181B;width:min(100%,300px)}
+html body .card:has(#bc-user-grid),html body #listar:has(#bc-user-grid){background:white!important;border:0!important;border-radius:20px!important;color:#18181B!important}
+#bc-user-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.bc-user-tile{display:flex;flex-direction:column;min-width:0;background:white;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px #0002;color:#18181B}
+.bc-user-head{display:flex;align-items:center;gap:14px;padding:18px;background:linear-gradient(125deg,#18181B 65%,#C2410C);color:white}.bc-user-head img{width:62px!important;height:62px!important;object-fit:contain;background:white;border-radius:12px!important;cursor:pointer}.bc-user-head strong{overflow-wrap:anywhere;color:white}
+.bc-user-body{padding:18px;flex:1;display:flex;flex-direction:column;gap:12px}.bc-user-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-weight:500}.bc-user-details>div{min-width:0;overflow-wrap:anywhere}.bc-user-email{display:flex;align-items:center;gap:5px}.bc-user-email span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bc-user-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.bc-user-actions a{min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center}.bc-user-tile[hidden]{display:none!important}#bc-user-count{margin-top:18px;color:#52525B}
+@media(max-width:1200px){#bc-user-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){#bc-user-grid{grid-template-columns:1fr}.bc-user-details{grid-template-columns:1fr}}
+</style>
+<div class="breadcrumb-header bc-user-top"><div class="bc-user-title"><i class="fa fa-users"></i><div><h2>Usuários</h2><small>Gerencie os usuários cadastrados no sistema</small></div></div><a class="btn bc-user-create" onclick="inserir()" role="button"><i class="fa fa-user-plus me-1"></i> Cadastrar Usuário</a><input id="bc-user-search" placeholder="Buscar usuário..." aria-label="Buscar usuário"><a class="btn btn-danger" href="#" onclick="deletarSel()" id="btn-deletar" style="display:none">Deletar</a></div>
 
 <div class="row row-sm">
 	<div class="col-lg-12">
