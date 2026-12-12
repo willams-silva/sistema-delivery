@@ -257,6 +257,13 @@ html body #modalPermissoes .modal-header span:has(>#input-todos)>label{margin:0!
 html body .side-menu .slide-menu .bc-register-subitem:before,html body .side-menu .slide-menu .bc-register-subitem:after{content:none!important;display:none!important}
 html body .side-menu .slide-menu .bc-register-subitem{display:flex!important;align-items:center;gap:10px}
 html body .side-menu .slide-menu .bc-register-subitem>i{width:18px;flex:0 0 18px;text-align:center;font-size:15px;line-height:1;color:inherit}
+html body .side-menu .slide-menu .bc-register-subitem{padding:10px 12px 10px 24px!important;margin:0!important;box-sizing:border-box;width:100%;align-items:center!important;gap:10px!important;font-weight:400}
+html body .side-menu .slide-menu .bc-register-subitem>span{flex:1;min-width:0;line-height:1.35;white-space:normal}
+html body .side-menu .slide-menu .bc-finance-summary{cursor:pointer;list-style:none;color:inherit}
+html body .side-menu .slide-menu .bc-finance-summary::-webkit-details-marker{display:none}
+html body .side-menu .slide-menu .bc-finance-summary>i:last-child{flex:0 0 14px;width:14px;margin-left:auto!important}
+html body .side-menu .slide-menu .bc-finance-reports>ul{padding-left:14px!important}
+
 </style>
 <style id="bc-sas-action-standard">
 /* Shared icon-only action controls; preserve full-size text buttons. */
@@ -704,7 +711,7 @@ html body .main-content :is([class^="bc-"][class$="-title"],[class*=" bc-"][clas
 								<li class="<?php echo @$formas_pgto ?>"><a class="slide-item bc-register-subitem" href="formas_pgto"><i class="fa fa-credit-card" aria-hidden="true"></i><span>Formas de Pagamento</span></a></li>
 <li class="<?php echo @$frequencias ?>"><a class="slide-item bc-register-subitem" href="frequencias"><i class="fa fa-calendar" aria-hidden="true"></i><span>Frequências</span></a></li>
 <li class="<?php echo @$caixas ?>"><a class="slide-item bc-register-subitem" href="caixas"><i class="fa fa-briefcase" aria-hidden="true"></i><span>Caixas <?php echo $texto_caixa ?></span></a></li>
-<li><details class="bc-finance-reports" <?php if (!empty($menu_relatorios)) echo 'open'; ?>><summary style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 18px;color:inherit;list-style:none"><i class="fa fa-chart-bar" aria-hidden="true"></i><span>Relatórios</span><i class="fa fa-chevron-down" style="margin-left:auto" aria-hidden="true"></i></summary><ul style="list-style:none;padding-left:12px;margin:0"><li class="<?php echo @$rel_financeiro ?>"><a class="slide-item bc-register-subitem" href=""
+<li><details class="bc-finance-reports" <?php if (!empty($menu_relatorios)) echo 'open'; ?>><summary class="slide-item bc-register-subitem bc-finance-summary"><i class="fa fa-chart-bar" aria-hidden="true"></i><span>Relatórios</span><i class="fa fa-chevron-down" style="margin-left:auto" aria-hidden="true"></i></summary><ul style="list-style:none;padding-left:12px;margin:0"><li class="<?php echo @$rel_financeiro ?>"><a class="slide-item bc-register-subitem" href=""
 											data-bs-toggle="modal" data-bs-target="#modalRelFin"><i class="fa fa-file-pdf" aria-hidden="true"></i><span>Relatório Financeiro</span></a></li>
 <li class="<?php echo @$rel_sintetico_despesas ?>"><a class="slide-item bc-register-subitem" href=""
 											data-bs-toggle="modal" data-bs-target="#modalRelSinDesp"><i class="fa fa-arrow-circle-up" aria-hidden="true"></i><span>Sintético de Despesas</span></a></li>
