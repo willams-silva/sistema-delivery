@@ -179,7 +179,7 @@ if ($logo_painel == "" || !file_exists("../../../img/".$logo_painel)) {
 <td><span class="badge font-weight-semibold {$cor_adm} tx-12" style="width:90%;">{$tipo_pessoa}</span></td>
 <td style="color:{$classe_ativo}">{$data_cadF}</td>
 <td>
-<a class="btn btn-info-light btn-sm" class="" href="#" onclick="editar('{$id}','{$nome}','{$email}','{$telefone}','{$endereco}','{$cpf}','{$tipo_pessoa}','{$data_nascF}','{$numero}','{$bairro}','{$cidade}','{$estado}','{$cep}','{$complemento}','{$dias_teste}','{$mensalidade}','{$logo}','{$icone}','{$logo_rel}','{$logo_painel}','{$plano}','{$url_site}','{$frequencia}','{$dispositivos}')" title="Editar Dados"><i class="fa fa-edit text-info"></i></a>
+<a class="btn btn-info-light btn-sm" class="" href="#" onclick="editar('{$id}','{$nome}','{$email}','{$telefone}','{$endereco}','{$cpf}','{$tipo_pessoa}','{$data_nascF}','{$numero}','{$bairro}','{$cidade}','{$estado}','{$cep}','{$complemento}','{$dias_teste}','{$mensalidade}','{$logo}','{$icone}','{$logo_rel}','{$logo_painel}','{$plano}','{$url_site}','{$frequencia}','{$dispositivos}')" data-bc-edit-id="{$id}" title="Editar Dados"><i class="fa fa-edit text-info"></i></a>
 
 <a class="btn btn-danger-light btn-sm" href="#" onclick="excluir('{$id}')" title="Excluir"><i class="fa fa-trash-can text-danger"></i></a>
 
