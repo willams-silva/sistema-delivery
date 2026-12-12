@@ -195,22 +195,7 @@ $linhas = @count($res);
 if ($linhas > 0) {
 	echo <<<HTML
 <small>
-	<table class="table table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
-	<thead> 
-	<tr> 
-	<th align="center" width="5%" class="text-center">Selecionar</th>
-	<th>Descrição</th>	
-	<th class="">Valor</th>
-	<th>Subtotal</th>
-	<th>Cliente</th>
-	<th>Vencimento</th>	
-	<th>Pagamento</th>		
-	<th class="text-center">Arquivo</th>	
-	<th>Ações</th>
-	</tr> 
-	</thead> 
-	<tbody>	
-	<small>
+	<input class="bc-receber-search" type="search" placeholder="Buscar conta..." aria-label="Buscar conta" oninput="var q=this.value.toLowerCase();document.querySelectorAll('.bc-receber-item').forEach(function(c){c.hidden=!c.textContent.toLowerCase().includes(q)})"><div class="bc-receber-grid">
 HTML;
 
 
@@ -433,23 +418,10 @@ HTML;
 
 		echo <<<HTML
 
-<tr style="background: {$classe_pago2}">
-<td align="center">
-<div class="custom-checkbox custom-control {$ocultar_checkbox}">
-<input type="checkbox" class="custom-control-input" id="seletor-{$id}" onchange="selecionar('{$id}')">
-<label for="seletor-{$id}" class="custom-control-label mt-1 text-dark"></label>
-</div>
-</td>
-<td><i class="fa fa-square {$classe_pago} mr-1"></i> {$descricao} {$classe_rec}</td>
-<td class="">R$ {$valorF} <small><a href="#" onclick="mostrarResiduos('{$id}')" class="text-danger" title="Ver Resíduos">{$vlr_antigo_conta}</a></small></td>	
-<td>{$subtotalF}</td>
-<td>{$nome_cliente}</td>
-<td class="esc {$classe_venc}">{$vencimentoF}</td>
-<td>{$data_pgtoF}</td>
-
-<td><a href="images/contas/{$arquivo}" target="_blank"><img src="images/contas/{$tumb_arquivo}" width="25px"></a></td>
-<td>
-	<a class="btn btn-info-light btn-sm {$ocultar}" href="#" onclick="editar('{$id}','{$descricao}','{$valor}','{$cliente}','{$vencimento}','{$data_pgto}','{$forma_pgto}','{$frequencia}','{$obs}','{$tumb_arquivo}','{$quant_recorrencia}','{$descontoF}')" title="Editar Dados"><i class="fa fa-edit"></i></a>
+<article class="bc-receber-item"><div class="bc-receber-head"><i class="fa fa-square {$classe_pago}"></i> {$descricao} {$classe_rec}</div>
+<div class="bc-receber-info"><div><strong>Valor</strong>R$ {$valorF} <small><a href="#" onclick="mostrarResiduos('{$id}')" class="text-danger" title="Ver Resíduos">{$vlr_antigo_conta}</a></small></div><div><strong>Subtotal</strong>R$ {$subtotalF}</div><div><strong>Cliente</strong>{$nome_cliente}</div><div><strong>Vencimento</strong>{$vencimentoF}</div><div><strong>Pagamento</strong>{$data_pgtoF}</div><div><strong>Arquivo</strong><a href="images/contas/{$arquivo}" target="_blank"><img src="images/contas/{$tumb_arquivo}" width="25px"></a></div></div>
+<div class="bc-receber-actions"><div class="{$ocultar_checkbox}"><input type="checkbox" id="seletor-{$id}" onchange="selecionar('{$id}')" aria-label="Selecionar conta"></div>
+<a class="btn btn-info-light btn-sm {$ocultar}" href="#" onclick="editar('{$id}','{$descricao}','{$valor}','{$cliente}','{$vencimento}','{$data_pgto}','{$forma_pgto}','{$frequencia}','{$obs}','{$tumb_arquivo}','{$quant_recorrencia}','{$descontoF}')" title="Editar Dados"><i class="fa fa-edit"></i></a>
 
 <a class="btn btn-danger-light btn-sm {$ocultar}" href="#" onclick="excluirConta('{$id}')" title="Excluir"><i class="fa fa-trash-can"></i></a>
 
@@ -488,18 +460,13 @@ HTML;
 	
 
 
-</td>
-</tr>
+</div></article>
 HTML;
 	}
 
 
 	echo <<<HTML
-</small>
-</tbody>
-<small><div align="center" id="mensagem-excluir"></div></small>
-
-</table>
+</div><div align="center" id="mensagem-excluir"></div>
 </small>
 <br>
 
@@ -513,20 +480,6 @@ HTML;
 
 <script type="text/javascript">
 	$(document).ready(function () {
-		var tableId = '#tabela';
-
-    // Verifica se a tabela já foi inicializada
-    if (!$.fn.dataTable.isDataTable(tableId)) {
-        $(tableId).DataTable({
-           "language": {
-				//"url" : '//cdn.datatables.net/plug-ins/1.13.2/i18n/pt-BR.json'
-			},
-			"ordering": false,
-			"stateSave": true
-        });
-    }
-
-
 		$('#total_itens').text('R$ <?= $total_valorF ?>');
 		$('#total_total').text('R$ <?= $total_totalF ?>');
 		$('#total_vencidas').text('R$ <?= $total_vencidasF ?>');
