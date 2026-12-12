@@ -420,7 +420,7 @@ HTML;
 
 <article class="bc-receber-item"><div class="bc-receber-head"><i class="fa fa-square {$classe_pago}"></i> {$descricao} {$classe_rec}</div>
 <div class="bc-receber-info"><div><strong>Valor</strong>R$ {$valorF} <small><a href="#" onclick="mostrarResiduos('{$id}')" class="text-danger" title="Ver Resíduos">{$vlr_antigo_conta}</a></small></div><div><strong>Subtotal</strong>R$ {$subtotalF}</div><div><strong>Cliente</strong>{$nome_cliente}</div><div><strong>Vencimento</strong>{$vencimentoF}</div><div><strong>Pagamento</strong>{$data_pgtoF}</div><div><strong>Arquivo</strong><a href="images/contas/{$arquivo}" target="_blank"><img src="images/contas/{$tumb_arquivo}" width="25px"></a></div></div>
-<div class="bc-receber-actions"><div class="{$ocultar_checkbox}"><input type="checkbox" id="seletor-{$id}" onchange="selecionar('{$id}')" aria-label="Selecionar conta"></div>
+<div class="bc-receber-actions">
 <a class="btn btn-info-light btn-sm {$ocultar}" href="#" onclick="editar('{$id}','{$descricao}','{$valor}','{$cliente}','{$vencimento}','{$data_pgto}','{$forma_pgto}','{$frequencia}','{$obs}','{$tumb_arquivo}','{$quant_recorrencia}','{$descontoF}')" title="Editar Dados"><i class="fa fa-edit"></i></a>
 
 <a class="btn btn-danger-light btn-sm {$ocultar}" href="#" onclick="excluirConta('{$id}')" title="Excluir"><i class="fa fa-trash-can"></i></a>
