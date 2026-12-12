@@ -11,19 +11,7 @@ $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
 if ($linhas > 0) {
 	echo <<<HTML
-<small>
-	<table class="table table-hover table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
-	<thead> 
-	<tr>
-	<th>data</th>		
-	<th>Título</th>
-	<th>Usuário</th>
-	<th>Monstrar na Home</th>
-	<th>Privado</th>
-	<th>Ações</th>
-	</tr> 
-	</thead> 
-	<tbody>	
+<div class="bc-note-grid">
 HTML;
 
 	for ($i = 0; $i < $linhas; $i++) {
@@ -47,7 +35,7 @@ HTML;
 
 
 		if ($privado == 'Sim' and $usuario != $id_usuario) {
-			$priv = 'ocultar';
+			continue;
 		} else {
 			$priv = '';
 		}
@@ -58,14 +46,8 @@ HTML;
 		echo <<<HTML
 		<input type="text" id="texto_anot_{$id}" value="{$msg}" style="display:none">
 
-<tr class="{$priv}">
-<td>{$dataF}</td>
-<td>{$titulo}</td>
-<td>{$nome_usuario}</td>
-<td>{$mostrar_home}</td>
-<td>{$privado}</td>
-<td>
-	<a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}','{$titulo}','{$usuario}','{$mostrar_home}','{$privado}')" title="Editar Dados"><i class="fa fa-edit"></i></a>
+<article class="bc-note-card"><div class="bc-note-head"><i class="fa fa-sticky-note"></i><span>{$titulo}</span></div><div class="bc-note-info">Data: {$dataF}<br>Usuário: {$nome_usuario}<br>Mostrar no Dashboard: {$mostrar_home}<br>Privado: {$privado}</div><div class="bc-note-actions">
+<a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}','{$titulo}','{$usuario}','{$mostrar_home}','{$privado}')" title="Editar Dados"><i class="fa fa-edit"></i></a>
 
 	<a class="btn btn-warning-light btn-sm" href="#" onclick="mostrar('{$id}','{$titulo}','{$dataF}','{$nome_usuario}','{$mostrar_home}','{$privado}')" title="Mostrar Dados"><i class="fa-regular fa-eye"></i></a>
 
@@ -78,34 +60,25 @@ HTML;
 
 
 
-</td>
-</tr>
+</div></article>
 HTML;
 	}
+ echo "</div>";
 } else {
-	echo '<small>Não possui nenhuma anotação!</small>';
+	echo '<div class="bc-note-empty"><i class="fa fa-sticky-note"></i>Não possui nenhuma anotação!</div>';
 }
 
 
 echo <<<HTML
-</tbody>
-<small><div align="center" id="mensagem-excluir"></div></small>
-</table>
+<div id="mensagem-excluir"></div>
 HTML;
 ?>
 
 
 
-<script type="text/javascript">
-	$(document).ready(function () {
-		$('#tabela').DataTable({
-			"language": {
-				//"url" : '//cdn.datatables.net/plug-ins/1.13.2/i18n/pt-BR.json'
-			},
-			"ordering": false,
-			"stateSave": true
-		});
-	});
+<script>
+function filtrarAnotacoes(){var q=($('.bc-note-search').val()||'').toLocaleLowerCase();$('.bc-note-card').each(function(){this.hidden=!this.textContent.toLocaleLowerCase().includes(q);});}
+filtrarAnotacoes();
 </script>
 
 <script type="text/javascript">
