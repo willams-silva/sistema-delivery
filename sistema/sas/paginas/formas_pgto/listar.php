@@ -15,7 +15,7 @@ $taxaHtml = htmlspecialchars((string)$taxa, ENT_QUOTES, 'UTF-8');
 $args = htmlspecialchars(json_encode($item['nome'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8');
 $taxaJs = htmlspecialchars(json_encode($taxa), ENT_QUOTES, 'UTF-8');
 echo <<<HTML
-<article class="bc-pagamento"><div class="bc-pagamento-head"><i class="fa fa-credit-card"></i><span>{$nome}</span></div><div class="bc-pagamento-info">Taxa: <strong>{$taxaHtml}%</strong></div><div class="bc-pagamento-actions"><button type="button" class="btn btn-info-light" onclick="editar({$id},{$args},{$taxaJs})" title="Editar" aria-label="Editar"><i class="fa fa-edit"></i></button><button type="button" class="btn btn-danger-light" onclick="excluir('{$id}')" title="Excluir" aria-label="Excluir"><i class="fa fa-trash-can"></i></button><input type="checkbox" id="seletor-{$id}" onchange="selecionar('{$id}')" aria-label="Selecionar forma de pagamento"></div></article>
+<article class="bc-pagamento"><div class="bc-pagamento-head"><i class="fa fa-credit-card"></i><span>{$nome}</span></div><div class="bc-pagamento-info">Taxa: <strong>{$taxaHtml}%</strong></div><div class="bc-pagamento-actions"><button type="button" class="btn btn-info-light" onclick="editar({$id},{$args},{$taxaJs})" title="Editar" aria-label="Editar"><i class="fa fa-edit"></i></button><button type="button" class="btn btn-danger-light" onclick="excluir('{$id}')" title="Excluir" aria-label="Excluir"><i class="fa fa-trash-can"></i></button></div></article>
 HTML;
 }
 echo '</div><div id="mensagem-excluir"></div>';
