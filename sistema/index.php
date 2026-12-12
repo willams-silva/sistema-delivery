@@ -212,6 +212,23 @@ body#pagina .form-check-input:checked{background-color:#ffc400!important;border-
 #exampleModal .btn-primary{background:#ffc400!important;border-color:#ffc400!important;color:#041229!important;font-weight:700}
 #exampleModal .form-control:focus{border-color:#ffc400!important;box-shadow:0 0 0 3px rgba(255,196,0,.18)!important}
 @media(max-width:575px){body#pagina .card-sigin-main{padding:10px!important}body#pagina .main-card-signin{padding:16px 9px 12px}body#pagina .sign-favicon{max-width:290px!important}}
+
+/* Bora Comanda - formulario de login */
+body#pagina .main-card-signin{border:1px solid #e5e5e5!important;background:#fff!important}
+body#pagina .main-signup-header label,body#pagina .main-signup-header .control-label{color:#202020!important;font-weight:600}
+body#pagina .main-signup-header .form-control,#exampleModal .form-control{background:#fff!important;color:#202020!important;border-color:#d5d5d5!important}
+body#pagina .main-signup-header .form-control::placeholder,#exampleModal .form-control::placeholder{color:#777!important;opacity:1}
+body#pagina .main-signup-header .input-group-text{background:#fff4e8!important;color:#b84208!important;border-color:#d5d5d5!important}
+body#pagina .main-signup-header .form-control:focus,#exampleModal .form-control:focus{border-color:#e66a16!important;box-shadow:0 0 0 3px rgba(230,106,22,.15)!important}
+body#pagina .main-signup-header .btn-primary,#exampleModal .btn-primary{background:linear-gradient(110deg,#b83c05,#d95b0b)!important;color:#fff!important;border:0!important;border-radius:11px!important;box-shadow:0 5px 16px rgba(184,60,5,.2)!important}
+body#pagina .main-signup-header .btn-primary:hover,#exampleModal .btn-primary:hover{background:#a93405!important}
+body#pagina .main-signin-footer a{color:#b84208!important}
+body#pagina .form-check-input{background-color:#fff!important;border:1px solid #aaa!important}
+body#pagina .form-check-input:checked{background-color:#c44a08!important;border-color:#c44a08!important}
+#exampleModal .modal-header{background:#191919!important;border-bottom:2px solid #e66a16!important}
+#exampleModal .modal-content,#exampleModal .modal-body,#exampleModal .modal-footer{background:#fff!important;color:#202020!important}
+#exampleModal label{color:#202020!important}
+
 </style>
 </head>
 
