@@ -23,8 +23,8 @@ html body .bc-frequencias .bc-frequencia-actions .btn-danger-light:hover{backgro
 .bc-frequencia-info{padding:16px 20px 0;color:#18181b}.bc-frequencias-title{align-items:center}.bc-frequencias #listar{color:#18181b}.bc-frequencia-actions input{appearance:auto;background:white!important}.bc-frequencias-top{margin-top:0}html body .bc-frequencias .bc-frequencias-top{margin-top:24px!important}
 html body .bc-frequencias .bc-frequencias-top .bc-add,html body .bc-frequencias .bc-frequencias-top #btn-deletar{width:auto!important;min-width:max-content;max-width:100%;min-height:48px;white-space:nowrap!important;overflow:visible!important;padding:12px 18px!important}
 @media(max-width:600px){html body .bc-frequencias .bc-frequencias-top .bc-add,html body .bc-frequencias .bc-frequencias-top #btn-deletar{width:100%!important;min-width:0;white-space:normal!important}}
-.bc-frequencias-title{align-items:flex-start!important}.bc-frequencias-top .bc-add{flex-shrink:0}.bc-frequencias-top input{min-width:0}body:has(.bc-frequencias) #modalForm label{color:#18181b!important}</style>
-<div class="bc-frequencias"><div class="bc-frequencias-top"><div class="bc-frequencias-title"><i class="fa fa-calendar"></i><div><h2>Frequências</h2><small>Gerencie os frequências cadastradas no sistema</small></div></div><button type="button" class="btn bc-add" onclick="inserir()"><i class="fa fa-calendar"></i> <i class="fa fa-plus"></i> Cadastrar Frequência</button><a class="btn btn-danger" id="btn-deletar" style="display:none" onclick="deletarSel()">Excluir selecionados</a><input id="bc-frequencia-search" placeholder="Buscar frequência..." aria-label="Buscar frequência" oninput="filtrarFrequencias()"></div><div id="listar"></div></div>
+.bc-frequencias-title{align-items:center!important}.bc-frequencias-top .bc-add{flex-shrink:0}.bc-frequencias-top input{min-width:0}body:has(.bc-frequencias) #modalForm label{color:#18181b!important}</style>
+<div class="bc-frequencias"><div class="bc-frequencias-top"><div class="bc-frequencias-title"><i class="fa fa-calendar"></i><div><h2>Frequências</h2><small>Gerencie as frequências cadastradas no sistema</small></div></div><button type="button" class="btn bc-add" onclick="inserir()"><i class="fa fa-calendar"></i> <i class="fa fa-plus"></i> Cadastrar Frequência</button><a class="btn btn-danger" id="btn-deletar" style="display:none" onclick="deletarSel()">Excluir selecionados</a><input id="bc-frequencia-search" placeholder="Buscar frequência..." aria-label="Buscar frequência" oninput="filtrarFrequencias()"></div><div id="listar"></div></div>
 <script>function filtrarFrequencias(){var q=document.getElementById('bc-frequencia-search').value.toLocaleLowerCase();document.querySelectorAll('.bc-frequencia').forEach(function(c){c.hidden=!c.querySelector('.bc-frequencia-head').textContent.toLocaleLowerCase().includes(q);});}</script>
 <input type="hidden" id="ids">
 
@@ -88,6 +88,9 @@ html body .bc-frequencias .bc-frequencias-top .bc-add,html body .bc-frequencias 
 
 <script type="text/javascript">var pag = "<?= $pag ?>"</script>
 <script src="js/ajax.js"></script>
+<script>
+function listar(p1,p2,p3,p4,p5,p6){ $.ajax({url:"paginas/frequencias/listar.php?layout=cards-v2",method:"POST",cache:false,data:{p1,p2,p3,p4,p5,p6},dataType:"html",success:function(result){$("#listar").html(result);$("#mensagem-excluir").text("");filtrarFrequencias();}}); }
+</script>
 
 
 <script>
