@@ -139,7 +139,7 @@ function getCardColor($index) {
    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 
-   <link rel="stylesheet" type="text/css" href="css/estilo_home.css">
+   <link rel="stylesheet" type="text/css" href="css/estilo_home.css?v=<?php echo filemtime(__DIR__ . '/../css/estilo_home.css'); ?>">
    
  
 </head>
