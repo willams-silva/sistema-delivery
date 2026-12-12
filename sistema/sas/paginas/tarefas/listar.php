@@ -97,22 +97,7 @@ $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
 if ($linhas > 0) {
 	echo <<<HTML
-<small>
-	<table class="table table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
-	<thead>
-	<tr>
-	<th align="center" width="5%" class="text-center">Selecionar</th>
-	<th>Título</th>
-	<th width="7%">Data</th>
-	<th width="4%">Hora</th>
-	<th width="7%">Hora Alerta</th>
-	<th width="6%">Prioridade</th>
-	<th width="10%">Status</th>
-	<th width="20%">Ações</th>
-	</tr>
-	</thead>
-	<tbody>
-	<small>
+<div class="bc-task-grid">
 HTML;
 
 
@@ -183,22 +168,8 @@ HTML;
 
 
 		echo <<<HTML
-<tr>
-<td align="center">
-<div class="custom-checkbox custom-control">
-<input type="checkbox" class="custom-control-input" id="seletor-{$id}" onchange="selecionar('{$id}')">
-<label for="seletor-{$id}" class="custom-control-label mt-1 text-dark"></label>
-</div>
-</td>
-<td><i class="fa fa-square {$classe_tarefa} mr-1"></i> {$titulo}</td>
-<td align="center">{$dataF}</td>
-<td align="center">{$horaF}</td>
-<td align="center">{$hora_mensagemF}</td>
-<td><span class="badge font-weight-semibold {$classe_pri} tx-12" style="width:100%;">{$prioridade}</span></td>
-<td><span class="badge font-weight-semibold {$cor_card} tx-12" style="width:100%;">{$status}</span></td>
-<td>
-
-	<a class="btn btn-info-light btn-sm {$ocultar_itens}" href="#" onclick="editar('{$id}','{$usuario}','{$data}','{$hora}','{$hora_mensagem}','{$descricao}','{$prioridade}','{$titulo}','{$recorrencia}')" title="Editar Dados"><i class="fa fa-edit"></i></a>
+<article class="bc-task-card"><div class="bc-task-head"><i class="fa fa-calendar"></i><span>{$titulo}</span></div><div class="bc-task-info">Data: {$dataF}<br>Hora: {$horaF}<br>Hora alerta: {$hora_mensagemF}<br>Prioridade: <span class="badge {$classe_pri}">{$prioridade}</span><br>Status: <span class="badge {$cor_card}">{$status}</span></div><div class="bc-task-actions">
+<a class="btn btn-info-light btn-sm {$ocultar_itens}" href="#" onclick="editar('{$id}','{$usuario}','{$data}','{$hora}','{$hora_mensagem}','{$descricao}','{$prioridade}','{$titulo}','{$recorrencia}')" title="Editar Dados"><i class="fa fa-edit"></i></a>
 
 <a class="btn btn-primary-light btn-sm" href="#" onclick="mostrar('{$nome_usuario_cad}','{$nome_usuario}','{$data}','{$hora}','{$descricao}','{$status}','{$hora_mensagem}','{$prioridade}','{$titulo}','{$nome_recorrencia}')" title="Mostrar Dados"><i class="fa-regular fa-eye"></i></a>
 
@@ -206,21 +177,15 @@ HTML;
 
 <a class="btn btn-success-light btn-sm {$ocultar_itens}" href="#" onclick="concluirTarefa('{$id}')" title="Concluir Tarefa"><i class="fa-solid fa-check"></i></a>
 
-</td>
-</tr>
+</div></article>
 HTML;
 	}
 
 	echo <<<HTML
-</small>
-</tbody>
-<small><div align="center" id="mensagem-excluir"></div></small>
-</table>
-</small>
-<br>
+</div><div id="mensagem-excluir"></div>
 HTML;
 } else {
-	echo '<small>Nenhum Registro Encontrado!</small>';
+	echo '<div class="bc-task-empty"><i class="fa fa-calendar"></i>Nenhuma tarefa encontrada no período.</div>';
 }
 ?>
 
@@ -231,17 +196,6 @@ HTML;
 		$('#tarefas_pendentes').text("<?= $tarefas_pendentes ?>");
 		$('#tarefas_atrasadas').text("<?= $tarefas_atrasadas ?>");
 		$('#tarefas_concluidas').text("<?= $tarefas_concluidas ?>");
-
-
-		if (!$.fn.DataTable.isDataTable('#tabela')) {
-			$('#tabela').DataTable({
-				"language": {
-					//"url" : '//cdn.datatables.net/plug-ins/1.13.2/i18n/pt-BR.json'
-				},
-				"ordering": false,
-				"stateSave": true
-			});
-		}
 
 	});
 </script>
