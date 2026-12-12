@@ -9,19 +9,15 @@ if (@$tarefas == 'ocultar') {
 
 ?>
 
+<style>
+.bc-tarefas{display:flow-root;color:#18181b}.bc-task-top,.bc-task-list{background:#fff!important;border-radius:20px;padding:24px;margin:24px 0;box-shadow:0 4px 18px #00000009}.bc-task-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.bc-task-title{display:flex;align-items:center;gap:14px;margin-right:auto}.bc-task-title>i{font-size:34px;color:#ea580c}.bc-task-title h2{font-size:28px;font-weight:750;margin:0;color:#18181b}.bc-task-title small{color:#52525b}.bc-task-add{background:#18181b!important;color:#fff!important;border:0!important;border-radius:10px!important;padding:15px 20px!important;white-space:normal}.bc-task-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}.bc-task-filters input,.bc-task-filters select{background:white!important;color:#18181b!important;border:1px solid #ddd!important;border-radius:10px!important;height:46px!important;width:auto!important;max-width:100%}.bc-tarefas .select2-selection{background:white!important;color:#18181b!important;border:1px solid #ddd!important;border-radius:10px!important;min-height:46px}.bc-tarefas .select2-selection__rendered{color:#18181b!important;line-height:44px!important}.bc-tarefas .select2-container{max-width:100%}.bc-tarefas .card-group{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin:0!important}.bc-tarefas .card-group>.card{background:white!important;border:0!important;border-radius:18px!important;overflow:hidden;height:auto!important;margin:0!important;box-shadow:0 5px 18px #00000012}.bc-tarefas .card-header{background:#18181b!important;color:white!important;border-bottom:2px solid #ea580c!important;padding:15px!important}.bc-tarefas .card-corpo{background:white!important;padding:18px}.bc-tarefas .card-corpo h5{margin:0;font-size:28px;font-weight:750}.bc-tarefas .card-corpo span{background:transparent!important}.bc-task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}.bc-task-card{background:white;border-radius:18px;overflow:hidden;box-shadow:0 5px 20px #00000012}.bc-task-head{background:linear-gradient(120deg,#18181b 65%,#c2410c);color:white;padding:22px;display:flex;align-items:center;gap:12px;font-weight:700;overflow-wrap:anywhere}.bc-task-head i{background:#fff7ed;color:#c2410c;padding:14px;border-radius:12px}.bc-task-info{padding:20px;line-height:1.9;color:#18181b}.bc-task-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 20px}.bc-task-actions .btn:not(.ocultar){display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid currentColor!important;border-radius:10px!important;padding:0!important}.bc-task-actions .btn-info-light{background:#e0f2fe!important;color:#155e75!important}.bc-task-actions .btn-primary-light{background:#fff7df!important;color:#854d0e!important}.bc-task-actions .btn-danger-light{background:#fee2e2!important;color:#b91c1c!important}.bc-task-actions .btn-success-light{background:#dcfce7!important;color:#166534!important}.bc-task-actions .btn i{color:inherit!important}.bc-task-empty{padding:30px;text-align:center;color:#71717a}.bc-task-empty i{font-size:28px;color:#c2410c;display:block;margin-bottom:10px}
+body:has(.bc-tarefas) :is(#modalForm,#modalDados) :is(.modal-content,.modal-body,.modal-footer){background:white!important;color:#18181b!important}body:has(.bc-tarefas) :is(#modalForm,#modalDados) .modal-content{border-radius:18px;overflow:hidden}body:has(.bc-tarefas) :is(#modalForm,#modalDados) .modal-header{background:#18181b!important;color:white!important;border-bottom:2px solid #ea580c}body:has(.bc-tarefas) :is(#modalForm,#modalDados) .modal-title{color:white!important}body:has(.bc-tarefas) #modalForm :is(.form-control,.form-select,.select2-selection){background:white!important;color:#18181b!important;border:1px solid #ddd!important;border-radius:10px!important}body:has(.bc-tarefas) #modalForm :is(label,.select2-selection__rendered){color:#18181b!important}body:has(.bc-tarefas) #modalForm .form-control::placeholder{color:#71717a!important}body:has(.bc-tarefas) #modalDados td{background:white!important;color:#18181b!important;border:1px solid #e5e7eb!important}body:has(.bc-tarefas) #modalDados td:first-child{background:#fff7ed!important;color:#9a3412!important}
+</style>
+<div class="bc-tarefas"><div class="bc-task-top"><div class="bc-task-title"><i class="fa fa-calendar"></i><div><h2>Tarefas / Agenda</h2><small>Gerencie suas tarefas e compromissos</small></div></div><button type="button" class="btn bc-task-add" onclick="inserir()"><i class="fa fa-calendar"></i> + Cadastrar Tarefa</button></div>
 <div class="justify-content-between">
 	<form action="rel/pagar_class.php" target="_blank" method="POST">
 		<div class="left-content mt-2">
-			<a style="margin-bottom: 20px; margin-top: 20px" class="btn ripple btn-primary text-white" onclick="inserir()"
-				type="button"><i class="fe fe-plus me-2"></i>Adicionar <?php echo ucfirst($pag); ?></a>
-
-			<a class="btn btn-danger" href="#" onclick="deletarSel()" title="Excluir" id="btn-deletar" style="display:none"><i
-					class="fe fe-trash-2"></i> Deletar</a>
-
-			<a class="btn btn-success" id="btn-concluir" href="#" onclick="concluirSel()" title="Concluir Tarefas" id="btn-deletar" style="display:none"><i class="fa fa-check-square"></i> Concluir Tarefas</a>
-			
-
-			<div class="cab_mobile"></div>
+			<div class="bc-task-filters">
 
 			<div style="display: inline-block; margin-bottom: 10px">
 				<input style="height:35px; width:49%; font-size: 13px;" type="date" class="form-control2" name="dataInicial"
@@ -53,7 +49,7 @@ if (@$tarefas == 'ocultar') {
 					</div>
 
 
-			<div class="card-group" style="margin-bottom: -30px">
+			</div><div class="card-group" style="margin-bottom: -30px">
 				<div class="card text-center mb-5" style="width: 100%; margin-right: 10px; border-radius: 10px; height:90px">
 					<a class="text-white" href="#" onclick="$('#tipo_data_filtro').val('Atrasadas'); buscar(); ">
 						<div class="card-header bg-red">
@@ -117,17 +113,7 @@ if (@$tarefas == 'ocultar') {
 
 
 
-<div class="row row-sm">
-	<div class="col-lg-12">
-		<div class="card custom-card">
-			<div class="card-body" id="listar">
-			</div>
-		</div>
-	</div>
-</div>
-
-
-
+<div class="bc-task-list" id="listar"></div></div>
 <input type="hidden" id="ids">
 
 
