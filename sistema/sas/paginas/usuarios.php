@@ -35,6 +35,25 @@ html body .card:has(#bc-user-grid),html body #listar:has(#bc-user-grid){backgrou
 <input type="hidden" id="ids">
 
 <!-- Modal  -->
+<style id="bc-user-form-theme">
+html body #modalForm .modal-content{background:#fff!important;color:#18181b!important;border:0!important;border-radius:20px!important;overflow:hidden}
+html body #modalForm .modal-header{background:#18181b!important;color:#fff!important;border-bottom:2px solid #ea580c!important;padding:18px 22px}
+html body #modalForm .modal-title{color:#fff!important}
+html body #modalForm .modal-body,html body #modalForm .modal-footer{background:#fff!important;color:#18181b!important}
+html body #modalForm .modal-body{padding:24px!important}
+html body #modalForm label{color:#27272a!important;font-weight:600;margin-bottom:8px}
+html body #modalForm .form-control,html body #modalForm .form-select{background-color:#fff!important;color:#18181b!important;border:1px solid #d4d4d8;border-radius:10px!important;min-height:42px;color-scheme:light}
+html body #modalForm .form-control::placeholder{color:#71717a!important}
+html body #modalForm .form-control:focus,html body #modalForm .form-select:focus{border-color:#ea580c!important;box-shadow:0 0 0 3px #ea580c22!important}
+html body #modalForm .input-group{display:flex;align-items:stretch;gap:8px;flex-wrap:nowrap}
+html body #modalForm .input-group-prepend{display:flex;margin:0!important}
+html body #modalForm .input-group-text{background:#fff4e8!important;color:#c2410c!important;border:1px solid #fed7aa!important;border-radius:10px!important;min-width:42px;justify-content:center}
+html body #modalForm .input-group>.form-control{margin:0!important;min-width:0}
+html body #modalForm .modal-footer{border-color:#e4e4e7!important}
+html body #modalForm .modal-footer .btn-primary{background:#c2410c!important;border-color:#c2410c!important;color:white!important;border-radius:10px!important}
+html body #modalForm #target{border-radius:14px!important;object-fit:contain;max-width:100%}
+html body #modalForm .btn-close{filter:brightness(0) invert(1)}
+</style>
 <div class="modal fade" id="modalForm" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
 	<div class="modal-dialog modal-xl">
 		<div class="modal-content">
