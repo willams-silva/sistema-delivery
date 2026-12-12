@@ -10,7 +10,7 @@ if(@$dispositivos == 'ocultar')
 
 require_once("../conexao.php");
 
-$query = $pdo->prepare("SELECT * FROM dispositivos WHERE status_api IS NOT NULL and empresa = '$id_empresa'");
+$query = $pdo->prepare("SELECT * FROM dispositivos WHERE status_api IS NOT NULL and (empresa is null or empresa = '$id_empresa')");
 $query->execute();
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 
@@ -31,99 +31,12 @@ foreach($res as $dispositivo)
 
 ?>
  
-<br>
-<div class="row">
-
-    <div class="col-xl-4 col-lg-12 col-md-6 col-xs-12">
-        <div class="card sales-card"
-            style="box-shadow: 2px 2px 0px 0px rgba(0, 0, 0, 0.1); height:130px; border-radius: 10px;">
-            <div class="row">
-                <div class="col-8">
-                    <div class="ps-4 pt-4 pe-3 pb-4">
-                        <div>
-                            <p class="mb-1">Total Dispositivos</p>
-                        </div>
-                        <div class="pb-0 mt-0">
-                            <div class="d-flex">
-                                <h4 class="tx-20 font-weight-semibold mb-2"><?= $total_dispositivos; ?></h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-4">
-                    <div class="zoom circle-icon iconBgRoxo text-center align-self-center overflow-hidden">
-                        <i class="fe fe-smartphone tx-16 text-white"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-xl-4 col-lg-12 col-md-6 col-xs-12">
-        <div class="card sales-card"
-            style="box-shadow: 2px 2px 0px 0px rgba(0, 0, 0, 0.1); height:130px; border-radius: 10px">
-            <div class="row">
-                <div class="col-8">
-                    <div class="ps-4 pt-4 pe-3 pb-4">
-                        <div>
-                            <p class="mb-1">Conectados</p>
-                        </div>
-                        <div class="pb-0 mt-0">
-                            <div class="d-flex">
-                                <h4 class="tx-20 font-weight-semibold mb-2"><?= $conectados; ?> / <?= $total_dispositivos; ?></h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-4">
-                    <div class="zoom circle-icon iconBgSusses text-center align-self-center overflow-hidden">
-                        <i class="bi bi-wifi tx-16 text-white"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-xl-4 col-lg-12 col-md-6 col-xs-12">
-        <div class="card sales-card"
-            style="box-shadow: 2px 2px 0px 0px rgba(0, 0, 0, 0.1); height:130px; border-radius: 10px">
-            <div class="row">
-                <div class="col-8">
-                    <div class="ps-4 pt-4 pe-3 pb-4">
-                        <div>
-                            <p class="mb-1">Desconectados</p>
-                        </div>
-                        <div class="pb-0 mt-0">
-                            <div class="d-flex">
-                                <h4 class="tx-20 font-weight-semibold mb-2"><?= $desconectados; ?> / <?= $total_dispositivos; ?></h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-4">
-                    <div class="zoom circle-icon iconBgDanger text-center align-self-center overflow-hidden">
-                        <i class="bi bi-wifi-off tx-16 text-white"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-  
-</div>
- 
-
-<div class="main-page margin-mobile" style="margin-top: 10px">
-    <div class="row">
-        <div class="col-md-4">
-            <button type="button" class="btn btn-primary" onclick="add()">
-                <span class="fa fa-plus"></span> Adicionar Dispositivos
-            </button>
-        </div>
-    </div>
-</div>
-
-
-<div class="bs-example widget-shadow" style="padding:15px; margin-top:0px" id="listar"></div>
+<style>
+.bc-wa-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:white;border-radius:20px;padding:24px;margin:24px 0;color:#18181b}.bc-wa-title{display:flex;align-items:center;gap:14px;margin-right:auto}.bc-wa-title>i{font-size:34px;color:#ea580c}.bc-wa-title h2{margin:0;font-size:28px;font-weight:750}.bc-wa-title small{color:#52525b}.bc-wa-top button{background:#18181b!important;color:white!important;border:0;border-radius:10px;padding:16px 22px}.bc-wa-stats,.bc-wa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}.bc-wa-stat,.bc-wa-card{background:white;color:#18181b;border-radius:20px;overflow:hidden;box-shadow:0 5px 20px #0001}.bc-wa-stat header,.bc-wa-head{background:#18181b;color:white;padding:16px 20px;border-bottom:2px solid #ea580c;display:flex;align-items:center;gap:12px;font-weight:700}.bc-wa-head{background:linear-gradient(120deg,#18181b 65%,#c2410c);padding:24px}.bc-wa-body{padding:20px;overflow-wrap:anywhere}.bc-wa-stat strong{display:block;text-align:center;padding:22px;font-size:28px}.bc-wa-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.bc-wa-actions a{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid currentColor!important;border-radius:10px!important;padding:0!important}.bc-wa-actions .btn-danger-light{background:#fee2e2!important;color:#b91c1c!important}.bc-wa-actions .btn-success-light{background:#d1fae5!important;color:#047857!important}.bc-wa-actions .btn-info-light{background:#e0f2fe!important;color:#155e75!important}.bc-wa-list{background:white!important;border-radius:20px;padding:24px;margin-top:24px;color:#18181b}.bc-wa-empty{text-align:center;padding:24px;color:#52525b}#modaldispositivo .modal-content{background:white!important;color:#18181b!important;border-radius:20px;overflow:hidden}#modaldispositivo .modal-header{background:#18181b!important;color:white!important;border-bottom:2px solid #ea580c}#modaldispositivo :is(.modal-body,.modal-footer){background:white!important;color:#18181b!important}#modaldispositivo .modal-footer .btn{background:#c2410c!important;color:white!important;border:0;border-radius:10px}
+</style>
+<div class="bc-wa-top"><div class="bc-wa-title"><i class="bi bi-whatsapp"></i><div><h2>Conectar WhatsApp</h2><small>Gerencie os dispositivos e conexões do sistema</small></div></div><button type="button" onclick="add()"><i class="fa fa-plus"></i> Cadastrar Dispositivo</button></div>
+<div class="bc-wa-stats"><div class="bc-wa-stat"><header>Total de Dispositivos</header><strong id="bc-wa-total"><?= $total_dispositivos ?></strong></div><div class="bc-wa-stat"><header>Conectados</header><strong id="bc-wa-connected" style="color:#047857"><?= $conectados ?> / <?= $total_dispositivos ?></strong></div><div class="bc-wa-stat"><header>Desconectados</header><strong id="bc-wa-disconnected" style="color:#b91c1c"><?= $desconectados ?> / <?= $total_dispositivos ?></strong></div></div>
+<div class="bc-wa-list" id="listar"></div>
 <input type="hidden" id="ids">
 
 <div class="modal fade" id="modaldispositivo" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
