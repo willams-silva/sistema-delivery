@@ -5,73 +5,23 @@ require_once("../../../conexao.php");
 $query = $pdo->query("SELECT * from $tabela where empresa is null or empresa = 0 order by id desc");
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
-if ($linhas > 0) {
-	echo <<<HTML
-<small>
-	<table class="table table-hover table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
-	<thead> 
-	<tr> 
-	<th align="center" width="5%" class="text-center">Selecionar</th>
-	<th width="60%">Frequência</th>	
-	<th>Dias</th>		
-	<th>Ações</th>
-	</tr> 
-	</thead> 
-	<tbody>	
-HTML;
-} else {
-	echo 'Não possui nenhum cadastro!';
-}
-
-for ($i = 0; $i < $linhas; $i++) {
-	$id = $res[$i]['id'];
-	$frequencia = $res[$i]['frequencia'];
-	$dias = $res[$i]['dias'];
-
-	echo <<<HTML
-<tr >
-<td align="center">
-<div class="custom-checkbox custom-control">
-<input type="checkbox" class="custom-control-input" id="seletor-{$id}" onchange="selecionar('{$id}')">
-<label for="seletor-{$id}" class="custom-control-label mt-1 text-dark"></label>
-</div>
-</td>
-<td>{$frequencia}</td>
-<td>{$dias}</td>
-<td>
-	<big><a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}','{$frequencia}','{$dias}')" title="Editar Dados"><i class="fa fa-edit "></i></a></big>
-
-<big><a href="#" class="btn btn-danger-light btn-sm" onclick="excluir('{$id}')" title="Excluir"><i class="fa fa-trash-can text-danger"></i></a></big>
-
-
-</td>
-</tr>
-HTML;
-}
-
-
+echo '<div class="bc-frequencias-grid">';
+foreach ($res as $item) {
+$id = (int)$item['id'];
+$nome = htmlspecialchars($item['frequencia'], ENT_QUOTES, 'UTF-8');
+$taxa = $item['dias'] ?? 0;
+$taxa = $taxa === '' ? 0 : $taxa;
+$taxaHtml = htmlspecialchars((string)$taxa, ENT_QUOTES, 'UTF-8');
+$args = htmlspecialchars(json_encode($item['frequencia'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8');
+$taxaJs = htmlspecialchars(json_encode($taxa), ENT_QUOTES, 'UTF-8');
 echo <<<HTML
-</tbody>
-<small><div align="center" id="mensagem-excluir"></div></small>
-</table>
-</small>
+<article class="bc-frequencia"><div class="bc-frequencia-head"><i class="fa fa-calendar"></i><span>{$nome}</span></div><div class="bc-frequencia-info">Dias: <strong>{$taxaHtml}</strong></div><div class="bc-frequencia-actions"><button type="button" class="btn btn-info-light" onclick="editar({$id},{$args},{$taxaJs})" title="Editar" aria-label="Editar"><i class="fa fa-edit"></i></button><button type="button" class="btn btn-danger-light" onclick="excluir('{$id}')" title="Excluir" aria-label="Excluir"><i class="fa fa-trash-can"></i></button><input type="checkbox" id="seletor-{$id}" onchange="selecionar('{$id}')" aria-label="Selecionar frequência"></div></article>
 HTML;
+}
+echo '</div><div id="mensagem-excluir"></div>';
+if (!$linhas) echo '<small>Nenhum registro encontrado!</small>';
 ?>
-
-
-
-<script type="text/javascript">
-	$(document).ready(function() {
-		$('#tabela').DataTable({
-			"language": {
-				//"url" : '//cdn.datatables.net/plug-ins/1.13.2/i18n/pt-BR.json'
-			},
-			"ordering": false,
-			"stateSave": true
-		});
-	});
-</script>
-
+<script>if(typeof filtrarFrequencias==='function') filtrarFrequencias();</script>
 <script type="text/javascript">
 	function editar(id, frequencia, dias) {
 		$('#mensagem').text('');
