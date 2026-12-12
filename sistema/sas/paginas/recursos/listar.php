@@ -5,79 +5,21 @@ require_once("../../../conexao.php");
 $query = $pdo->query("SELECT * from $tabela order by id desc");
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
-if ($linhas > 0) {
-	echo <<<HTML
-<small>
-	<table class="table table-striped table-hover table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
-	<thead> 
-	<tr> 
-	<th align="center" width="5%" class="text-center">Selecionar</th>
-	<th>Nome</th>	
-	<th>Chave</th>		
-	<th>Ações</th>
-	</tr> 
-	</thead> 
-	<tbody>	
+echo '<div class="bc-recursos-grid">';
+foreach ($res as $registro) {
+$id = (int)$registro['id'];
+$nome = htmlspecialchars($registro['nome'], ENT_QUOTES, 'UTF-8');
+$chave = htmlspecialchars($registro['chave'], ENT_QUOTES, 'UTF-8');
+$jsNome = htmlspecialchars(json_encode($registro['nome'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8');
+$jsChave = htmlspecialchars(json_encode($registro['chave'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8');
+echo <<<HTML
+<article class="bc-recurso"><div class="bc-recurso-head"><i class="fa fa-layer-group"></i><span>{$nome}</span></div><div class="bc-recurso-meta"><i class="fa fa-key"></i> {$chave}</div><div class="bc-recurso-actions"><button type="button" class="btn btn-info-light" onclick="editar({$id},{$jsNome},{$jsChave})" title="Editar recurso" aria-label="Editar recurso"><i class="fa fa-edit"></i></button><button type="button" class="btn btn-danger-light" onclick="excluir('{$id}')" title="Excluir recurso" aria-label="Excluir recurso"><i class="fa fa-trash-can"></i></button><input type="checkbox" id="seletor-{$id}" onchange="selecionar('{$id}')" aria-label="Selecionar recurso"></div></article>
 HTML;
-
-
-	for ($i = 0; $i < $linhas; $i++) {
-		$id = $res[$i]['id'];
-		$nome = $res[$i]['nome'];		
-		$chave = $res[$i]['chave'];
-		
-
-		
-
-		echo <<<HTML
-<tr>
-<td align="center">
-<div class="custom-checkbox custom-control">
-<input type="checkbox" class="custom-control-input" id="seletor-{$id}" onchange="selecionar('{$id}')">
-<label for="seletor-{$id}" class="custom-control-label mt-1 text-dark"></label>
-</div>
-</td>
-<td>{$nome}</td>
-<td class="esc">{$chave}</td>
-
-
-<td>
-	<big><a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}','{$nome}','{$chave}')" title="Editar Dados"><i class="fa fa-edit "></i></a></big>
-
-		<big><a href="#" class="btn btn-danger-light btn-sm" onclick="excluir('{$id}')" title="Excluir"><i class="fa fa-trash-can text-danger"></i></a></big>
-
-
-</td>
-</tr>
-HTML;
-	}
-
-	echo <<<HTML
-</tbody>
-<small><div align="center" id="mensagem-excluir"></div></small>
-</table>
-</small>
-HTML;
-} else {
-	echo 'Nenhum Registro Encontrado!';
 }
-
+echo '</div><div id="mensagem-excluir"></div>';
+if (!$linhas) echo '<p>Nenhum recurso cadastrado.</p>';
 ?>
-
-
-
-<script type="text/javascript">
-	$(document).ready(function() {
-		$('#tabela').DataTable({
-			"language": {
-				//"url" : '//cdn.datatables.net/plug-ins/1.13.2/i18n/pt-BR.json'
-			},
-			"ordering": false,
-			"stateSave": true
-		});
-	});
-</script>
-
+<script>if(typeof filtrarRecursos==='function') filtrarRecursos();</script>
 <script type="text/javascript">
 	function editar(id, nome, chave) {
 		$('#mensagem').text('');
