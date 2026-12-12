@@ -8,30 +8,13 @@ if (@$pag == 'ocultar') {
 
 ?>
 
-<div class="breadcrumb-header justify-content-between">
-	<div class="left-content mt-2">
-		<a class="btn ripple btn-primary text-white" onclick="inserir()" type="button"><i class="fe fe-plus me-1"></i>
-			Adicionar <?php echo ucfirst($pag); ?></a>
-
-
-
-<a class="btn btn-danger" href="#" onclick="deletarSel()" title="Excluir" id="btn-deletar" style="display:none"><i class="fe fe-trash-2"></i> Deletar</a>
-
-	</div>
-
-</div>
-
-
-<div class="row row-sm">
-	<div class="col-lg-12">
-		<div class="card custom-card">
-			<div class="card-body" id="listar">
-
-			</div>
-		</div>
-	</div>
-</div>
-
+<style>
+body .main-content:has(.bc-cargos),body .main-content:has(.bc-cargos)>.main-container{background:#f4f4f5!important;background-image:none!important}
+.bc-cargos{display:flow-root;color:#18181b}.bc-cargos-top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:white;border-radius:18px;padding:20px;margin:24px 0;box-shadow:0 4px 18px #00000009}.bc-cargos-title{display:flex;align-items:flex-start;gap:14px;margin-right:auto}.bc-cargos-title>i{font-size:34px;color:#ea580c;line-height:34px}.bc-cargos-title h2{font-size:28px;line-height:34px;margin:0;color:#18181b;font-weight:750}.bc-cargos-title small{color:#52525b}.bc-cargos-top .bc-add{background:#18181b!important;color:white!important;border-radius:10px;padding:12px 18px}.bc-cargos-top input{border:1px solid #ea580c;border-radius:10px;padding:12px;background:white;color:#18181b;max-width:100%;width:300px}.bc-cargos #listar{background:white!important;border-radius:20px;padding:24px}.bc-cargos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}.bc-cargo{border-radius:20px;overflow:hidden;box-shadow:0 8px 24px #00000012;background:white}.bc-cargo-head{background:linear-gradient(120deg,#18181b 65%,#c2410c);color:white;display:flex;align-items:center;gap:16px;padding:24px;font-weight:700;overflow-wrap:anywhere}.bc-cargo-head i{background:#fff7ed;color:#c2410c;padding:16px;border-radius:14px;font-size:24px}.bc-cargo-actions{display:flex;gap:8px;padding:20px;align-items:center}.bc-cargo-actions .btn{border-radius:9px;min-width:38px;min-height:38px;display:inline-flex;align-items:center;justify-content:center}.bc-cargo-actions input{accent-color:#ea580c;margin-left:auto}
+body:has(.bc-cargos) #modalForm .modal-content,body:has(.bc-cargos) #modalForm .modal-body{background:white!important;color:#18181b!important;border-radius:16px}body:has(.bc-cargos) #modalForm .modal-content{overflow:hidden}body:has(.bc-cargos) #modalForm .modal-header{background:#18181b!important;color:white!important;border-bottom:2px solid #ea580c}body:has(.bc-cargos) #modalForm .modal-title{color:white!important}body:has(.bc-cargos) #modalForm .form-control{background:white!important;color:#18181b!important;border-radius:10px;min-height:42px}
+</style>
+<div class="bc-cargos"><div class="bc-cargos-top"><div class="bc-cargos-title"><i class="fa fa-id-card"></i><div><h2>Cargos</h2><small>Gerencie os cargos cadastrados no sistema</small></div></div><button type="button" class="btn bc-add" onclick="inserir()"><i class="fa fa-id-card"></i> <i class="fa fa-plus"></i> Cadastrar Cargo</button><a class="btn btn-danger" id="btn-deletar" style="display:none" onclick="deletarSel()">Excluir selecionados</a><input id="bc-cargo-search" placeholder="Buscar cargo..." aria-label="Buscar cargo" oninput="filtrarCargos()"></div><div id="listar"></div></div>
+<script>function filtrarCargos(){var q=document.getElementById('bc-cargo-search').value.toLocaleLowerCase();document.querySelectorAll('.bc-cargo').forEach(function(c){c.hidden=!c.querySelector('.bc-cargo-head').textContent.toLocaleLowerCase().includes(q);});}</script>
 <input type="hidden" id="ids">
 
 <!-- MODAL PRINCIPAL -->
