@@ -236,6 +236,16 @@ body .app-sidebar .slide-item:hover{color:#FB923C!important}
 body .form-check-input:checked{background-color:#C2410C;border-color:#C2410C}
 body .main-header.side-header{border-bottom-color:#EA580C!important}
 </style>
+<style id="bc-sas-sidebar-footer">
+html body.app .app-sidebar,html body.app .app-sidebar .main-sidemenu,html body.app .app-sidebar .main-sidebar-header,html body.app .app-sidebar .side-menu,html body.app .app-sidebar .slide-menu{background:#18181B!important;border-color:#3F3F46!important}
+html body.app .app-sidebar .side-menu__item,html body.app .app-sidebar .slide-item{color:#D4D4D8!important}
+html body.app .app-sidebar .side-menu__item.active,html body.app .app-sidebar .side-menu__item[aria-expanded="true"]{background:#C2410C!important;color:#fff!important}
+html body.app .app-sidebar .side-menu__item:hover{background:#27272A!important;color:#fff!important}
+html body.app .app-sidebar .side-menu__item.active:hover{background:#9A3412!important}
+html body.app .main-footer,html body.app .main-footer .container-fluid{background:#18181B!important;color:#D4D4D8!important;border-color:#3F3F46!important}
+html body.app .main-footer{border-top:2px solid #EA580C!important}
+html body.app .main-footer strong{color:#FB923C!important}
+</style>
 </head>
 
 <body class="ltr main-body app sidebar-mini">
@@ -795,7 +805,7 @@ body .main-header.side-header{border-bottom-color:#EA580C!important}
 		<?php if ($pagina != 'vendas') { ?>
 			<div class="main-footer">
 				<div class="container-fluid pt-0 ht-100p">
-					<span style="color:#061b3a;font-weight:500">© <?php echo date('Y'); ?> <strong style="color:#b88600">Bora Comanda</strong> — Seu pedido, mais fácil! Todos os direitos reservados.</span>
+					<span style="color:#D4D4D8;font-weight:500">© <?php echo date('Y'); ?> <strong style="color:#FB923C">Bora Comanda</strong> — Seu pedido, mais fácil! Todos os direitos reservados.</span>
 				</div>
 			</div>
 		<?php } ?>
