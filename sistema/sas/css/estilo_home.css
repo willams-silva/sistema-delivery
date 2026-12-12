@@ -1225,3 +1225,7 @@ body .container.bc-sas-dashboard{width:100%;max-width:none!important;padding:32p
 @media(max-width:1199px){.bc-sas-dashboard .bc-sas-stats>.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){body .container.bc-sas-dashboard{padding:20px!important}.bc-sas-dashboard .bc-dashboard-heading{padding:20px!important;min-height:100px;margin-bottom:24px!important}.bc-sas-dashboard .bc-sas-stats>.row{gap:14px}.bc-sas-dashboard .stats-card-content{padding:18px!important;min-height:150px}}
 @media(max-width:575px){body .container.bc-sas-dashboard{padding:14px!important}.bc-sas-dashboard .bc-sas-stats>.row{grid-template-columns:minmax(0,1fr)}.bc-sas-dashboard .section-header{gap:12px}}
+
+/* Respiro entre cabeçalho fixo e banner do dashboard */
+body .bc-dashboard-heading{margin-top:32px!important}
+@media(max-width:767px){body .bc-dashboard-heading{margin-top:20px!important}}
