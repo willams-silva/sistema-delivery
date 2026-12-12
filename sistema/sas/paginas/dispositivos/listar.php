@@ -20,20 +20,7 @@ $res = $query->fetchAll(PDO::FETCH_ASSOC);
 if($res)
 {
 
-echo <<<HTML
-<small>
-<table class="table table-hover text-center">
-     <thead class="thead-light">
-        <tr>
-            <th scope="col" class="esc" style="padding-left: 50px !important;">ID</th>
-            <th scope="col" class="esc" style="padding-left: 50px !important;">Telefone</th>
-            <th scope="col" class="esc" style="padding-left: 190px !important; ">Appkey</th>
-            <th scope="col" class="esc" style="padding-left: 100px !important;">Status</th>
-            <th scope="col" class="esc" style="padding-left: 120px !important; p">Ações</th>
-        </tr>
-    </thead>
-<tbody>
-HTML;
+echo '<div class="bc-wa-grid">';
 
 
 $i = 0;
@@ -75,18 +62,12 @@ if($appkey == $token_whatsapp){
 
 ?>
 
-<tr style="" class="tabelaResultados">
-    <td class="esc"><?= $i; ?> </td>
-    <td class="esc"><?= $telefone; ?></td>
-    <td class="esc"><?= $appkey;?></td>
-    <td class="esc"><?=$status_mostrar;?> <?php echo $principal ?></td>
-    <td class="esc">
-    	
+<article class="bc-wa-card"><div class="bc-wa-head"><i class="bi bi-whatsapp"></i> Dispositivo <?= $i ?></div><div class="bc-wa-body"><p><strong>Telefone:</strong> <?= htmlspecialchars($telefone, ENT_QUOTES, 'UTF-8') ?></p><p><strong>Appkey:</strong> <?= htmlspecialchars(substr($appkey,0,7).'…'.substr($appkey,-4), ENT_QUOTES, 'UTF-8') ?></p><p><strong>Status:</strong> <?= $status_mostrar ?> <?= $principal ?></p><div class="bc-wa-actions">
             <big><a href="#" class="btn btn-danger-light btn-sm" onclick="excluirDisp('<?= $id; ?>')" title="Excluir"><i class="fa fa-trash-can"></i></a></big>
 
         <big>
-            <a href="#" onclick="add('<?= $appkey; ?>')" title="Reconectar Dispositivo">
-                <i class="fa fa-wifi" style="color:#3d1002"></i>
+            <a href="#" class="btn btn-info-light btn-sm" onclick="add('<?= $appkey; ?>')" title="Reconectar Dispositivo">
+                <i class="fa fa-wifi"></i>
             </a>
         </big>
 
@@ -96,8 +77,7 @@ if($appkey == $token_whatsapp){
 
          <big><a class="btn btn-success-light btn-sm" href="#" onclick="testarApi()" title="Testar Api"><i class="bi bi-whatsapp "></i></a></big>
 
-    </td>
-</tr>
+    </div></div></article>
 
 
 
@@ -111,33 +91,19 @@ if($appkey == $token_whatsapp){
 
 
 
-echo <<<HTML
-
-</tbody>
-
-<small><div align="center" id="mensagem-excluir"></div></small>
-
-</table>
-
-<br>
-
-<div align="right">
-
-
-</div>
-
-HTML;
+echo '</div><div id="mensagem-excluir"></div>';
 
 
 
 }else{
 
-	echo '<small>Nenhum Registro Encontrado!</small>';
+	echo '<div class="bc-wa-empty">Nenhum dispositivo cadastrado!</div>';
 
 }
 
 ?>
-
+<?php $bcTotal=count($res); $bcConnected=count(array_filter($res, function($item){return $item["status_api"] === "conectado";})); ?>
+<script>$("#bc-wa-total").text(<?= $bcTotal ?>);$("#bc-wa-connected").text("<?= $bcConnected ?> / <?= $bcTotal ?>");$("#bc-wa-disconnected").text("<?= $bcTotal-$bcConnected ?> / <?= $bcTotal ?>");</script>
 <script>
 
    function alterarStatus(status, id = '')
