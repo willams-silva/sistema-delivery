@@ -297,6 +297,19 @@ html body .main-content :is([class^="bc-"][class$="-title"],[class*=" bc-"][clas
 html body .main-content :is([class^="bc-"][class$="-title"],[class*=" bc-"][class$="-title"]):has(>i):has(h2,h1,h3)>i{flex-shrink:0;align-self:flex-start!important;display:inline-flex!important;align-items:center!important;justify-content:center;line-height:34px!important;height:34px!important;margin-top:0!important;margin-bottom:0!important}
 html body .main-content :is([class^="bc-"][class$="-title"],[class*=" bc-"][class$="-title"]) :is(h1,h2,h3){margin-top:0!important;line-height:34px!important}
 </style>
+<style>
+html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) .modal-content{background:#fff!important;color:#18181b!important;border:1px solid #e5e7eb!important;border-radius:20px!important;overflow:hidden}
+html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) .modal-header{background:#18181b!important;color:#fff!important;border-bottom:2px solid #c2410c!important;padding:18px 20px}
+html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) .modal-title{color:#fff!important}
+html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) .modal-title span[style*="blue"]{color:#ffad70!important}
+html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) :is(.modal-body,.modal-footer){background:#fff!important;color:#18181b!important;padding:20px}
+html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) label{color:#18181b!important;font-weight:600;margin-bottom:8px}
+html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) :is(.form-control,.form-select){background-color:#fff!important;color:#18181b!important;border:1px solid #d4d4d8!important;border-radius:10px!important;min-height:44px;color-scheme:light}
+html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) .input-group{display:flex;gap:6px;flex-wrap:nowrap}
+html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) .input-group-text{background:#fff4e8!important;color:#c2410c!important;border:0!important;border-radius:10px!important;min-height:44px}
+html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) .modal-footer{border-top:1px solid #e5e7eb!important}
+html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) .modal-footer .btn-primary{background:#c2410c!important;border:0!important;border-radius:10px!important;color:#fff!important}
+</style>
 </head>
 
 <body class="ltr main-body app sidebar-mini">
