@@ -1195,3 +1195,11 @@ return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFraction
 			});
 		}
 	</script>
+
+<?php if (isset($_GET['novo']) && $_GET['novo'] === '1') { ?>
+<script>
+window.addEventListener('load', function () {
+    if (typeof inserir === 'function') inserir();
+});
+</script>
+<?php } ?>
