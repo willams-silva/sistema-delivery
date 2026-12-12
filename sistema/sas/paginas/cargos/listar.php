@@ -6,73 +6,19 @@ require_once("../../../conexao.php");
 $query = $pdo->query("SELECT * from $tabela where empresa is null or empresa = 0 order by id desc");
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
-if ($linhas > 0) {
-	echo <<<HTML
-<small>
-	<table class="table table-hover table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
-	<thead> 
-	<tr> 
-	<th align="center" width="5%" class="text-center">Selecionar</th>
-	<th width="80%">Nome</th>		
-	<th>Ações</th>
-	</tr> 
-	</thead> 
-	<tbody>	
+echo '<div class="bc-cargos-grid">';
+foreach ($res as $cargo) {
+$id = (int)$cargo['id'];
+$nome = htmlspecialchars($cargo['nome'], ENT_QUOTES, 'UTF-8');
+$jsNome = htmlspecialchars(json_encode($cargo['nome'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8');
+echo <<<HTML
+<article class="bc-cargo"><div class="bc-cargo-head"><i class="fa fa-id-card"></i><span>{$nome}</span></div><div class="bc-cargo-actions"><button type="button" class="btn btn-info-light" onclick="editar({$id},{$jsNome})" title="Editar Cargo" aria-label="Editar Cargo"><i class="fa fa-edit"></i></button><button type="button" class="btn btn-danger-light" onclick="excluir('{$id}')" title="Excluir Cargo" aria-label="Excluir Cargo"><i class="fa fa-trash-can"></i></button><input type="checkbox" id="seletor-{$id}" onchange="selecionar('{$id}')" aria-label="Selecionar cargo"></div></article>
 HTML;
-
-
-	for ($i = 0; $i < $linhas; $i++) {
-		$id = $res[$i]['id'];
-		$nome = $res[$i]['nome'];
-
-
-		echo <<<HTML
-<tr>
-<td align="center">
-<div class="custom-checkbox custom-control">
-<input type="checkbox" class="custom-control-input" id="seletor-{$id}" onchange="selecionar('{$id}')">
-<label for="seletor-{$id}" class="custom-control-label mt-1 text-dark"></label>
-</div>
-</td>
-<td>{$nome}</td>
-
-<td>
-	<big><a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}','{$nome}')" title="Editar Dados"><i class="fa fa-edit "></i></a></big>
-
-	<big><a href="#" class="btn btn-danger-light btn-sm" onclick="excluir('{$id}')" title="Excluir"><i class="fa fa-trash-can"></i></a></big>
-	
-</td>
-</tr>
-HTML;
-	}
-
-
-	echo <<<HTML
-</tbody>
-<small><div align="center" id="mensagem-excluir"></div></small>
-</table>
-</small>
-HTML;
-} else {
-	echo '<small>Nenhum Registro Encontrado!</small>';
 }
-
+echo '</div><div id="mensagem-excluir"></div>';
+if (!$linhas) echo '<small>Nenhum Registro Encontrado!</small>';
 ?>
-
-
-
-<script type="text/javascript">
-	$(document).ready(function() {
-		$('#tabela').DataTable({
-			"language": {
-				//"url" : '//cdn.datatables.net/plug-ins/1.13.2/i18n/pt-BR.json'
-			},
-			"ordering": false,
-			"stateSave": true
-		});
-	});
-</script>
-
+<script>if(typeof filtrarCargos==='function') filtrarCargos();</script>
 <script type="text/javascript">
 	function editar(id, nome) {
 		$('#mensagem').text('');
