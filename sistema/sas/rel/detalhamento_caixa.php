@@ -1,4 +1,6 @@
-<?php 
+<?php
+require_once __DIR__ . '/identidade_pdf.php';
+ 
 include('data_formatada.php');
 
 if ($token_rel != 'M543664') {
@@ -182,6 +184,7 @@ body {font-family: 'Tw Cen MT', sans-serif;}
 }
 
 
+<?php echo sasRelatorioCss(); ?>
 </style>
 
 
@@ -192,7 +195,7 @@ body {font-family: 'Tw Cen MT', sans-serif;}
 <?php 
 
 if($marca_dagua == 'Sim'){ ?>
-<img class="marca" src="<?php echo $url_sistema ?>sistema/img/logo.jpg">	
+<img class="marca" src="<?php echo sasRelatorioLogo(); ?>">	
 <?php } ?>
 
 
@@ -202,7 +205,7 @@ if($marca_dagua == 'Sim'){ ?>
 		<table style="width: 100%; border: 0px solid #ccc;">
 			<tr>
 				<td style="border: 1px; solid #000; width: 40%; text-align: left;">
-					<img style="margin-top: 7px; margin-left: 7px;" id="imag" src="<?php echo $url_sistema ?>sistema/img/logo.jpg" width="110px">
+					<img style="margin-top: 7px; margin-left: 7px;" id="imag" src="<?php echo sasRelatorioLogo(); ?>" width="110px">
 				</td>				
 
 				<td style="width: 5%; text-align: center; font-size: 13px;">				
