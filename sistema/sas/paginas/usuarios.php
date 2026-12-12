@@ -318,6 +318,19 @@ html body .card:has(#bc-user-grid),html body #listar:has(#bc-user-grid){backgrou
 
 
 
+<style>
+html body #modalPermissoes .modal-content{background:#fff!important;color:#18181b!important;border:0!important;border-radius:20px!important;overflow:hidden}
+html body #modalPermissoes .modal-header{background:#18181b!important;color:#fff!important;border-bottom:2px solid #ea580c!important;padding:18px 22px}
+html body #modalPermissoes .modal-header .modal-title{color:#fff!important;display:flex;align-items:center;gap:16px;flex-wrap:wrap;flex:1}
+html body #modalPermissoes .modal-header .modal-title>span:last-child{position:static!important;margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px}
+html body #modalPermissoes .modal-header label{color:#fff!important}
+html body #modalPermissoes .modal-body,html body #modalPermissoes #listar_permissoes{background:#fff!important;color:#18181b!important}
+html body #modalPermissoes .modal-body{padding:24px!important}
+html body #modalPermissoes #listar_permissoes label,html body #modalPermissoes #listar_permissoes b,html body #modalPermissoes #listar_permissoes strong,html body #modalPermissoes #listar_permissoes h5,html body #modalPermissoes #listar_permissoes h6{color:#18181b!important}
+html body #modalPermissoes input[type=checkbox]{appearance:auto!important;accent-color:#c2410c!important;width:17px;height:17px;background-color:#fff!important;border-color:#a1a1aa!important;vertical-align:middle}
+html body #modalPermissoes input[type=checkbox]:checked{background-color:#c2410c!important;border-color:#c2410c!important}
+html body #modalPermissoes hr{border-color:#e4e4e7!important;opacity:1}
+</style>
 <!-- Modal Permissoes -->
 <div class="modal fade" id="modalPermissoes" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
 	<div class="modal-dialog modal-lg">
@@ -326,7 +339,7 @@ html body .card:has(#bc-user-grid),html body #listar:has(#bc-user-grid){backgrou
 				<h4 class="modal-title" id="exampleModalLabel"><span id="nome_permissoes"></span>
 					<span style="position:absolute; right:45px">
 						<input class="form-check-input" type="checkbox" id="input-todos" onchange="marcarTodos()">
-						<label class="">Marcar Todos</label>
+						<label for="input-todos">Marcar Todos</label>
 					</span>
 				</h4>
 				<button style="" id="btn-fechar-arquivos" aria-label="Close" class="btn-close" data-bs-dismiss="modal"
