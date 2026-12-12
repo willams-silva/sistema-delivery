@@ -13,6 +13,13 @@ function listar(p1, p2, p3, p4, p5, p6) {
 
         success: function (result) {
             $("#listar").html(result);
+            if (pag === "clientes") {
+                const id = new URLSearchParams(window.location.search).get("gerenciar");
+                if (id && /^\d+$/.test(id)) {
+                    const link = document.querySelector('[data-bc-edit-id="' + id + '"]');
+                    if (link) { const url = new URL(window.location.href); url.searchParams.delete("gerenciar"); history.replaceState(null, "", url); link.click(); }
+                }
+            }
             $('#mensagem-excluir').text('');
         }
     });
