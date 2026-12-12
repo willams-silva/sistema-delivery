@@ -56,49 +56,22 @@ $texto_filtro = $texto_tipo_data.' : '.$datas;
 <head>
 
 <style>
-
-@import url('https://fonts.cdnfonts.com/css/tw-cen-mt-condensed');
-@page { margin: 145px 20px 25px 20px; }
-#header { position: fixed; left: 0px; top: -110px; bottom: 100px; right: 0px; height: 35px; text-align: center; padding-bottom: 100px; }
-#content {margin-top: 0px;}
-#footer { position: fixed; left: 0px; bottom: -60px; right: 0px; height: 80px; }
-#footer .page:after {content: counter(page, my-sec-counter);}
-body {font-family: 'Tw Cen MT', sans-serif;}
-
-.marca{
-	position:fixed;
-	left:50;
-	top:100;
-	width:80%;
-	opacity:8%;
-}
-
-tr:nth-child(odd) { /* Linhas ímpares */
-    background-color: #f2f2f2;
-}
-
-tr:nth-child(even) { /* Linhas pares */
-    background-color: #ffffff;
-}
-
-
-
-/* Bora Comanda: cabeçalho e tabela dos relatórios financeiros (compatível com Dompdf). */
-body{font-family:DejaVu Sans,sans-serif;color:#14243d}
-#header>div:first-child{border:1px solid #cbd5e1!important;border-left:5px solid #ffc400!important;border-radius:4px;background:#fff;height:58px!important}
-#header>div:first-child>table{border-collapse:collapse}
-#header>div:first-child>table td{vertical-align:middle}
-#header #imag{max-width:110px;max-height:43px;width:auto;height:auto;object-fit:contain;margin-top:4px!important}
-#header #cabecalhotabela{border-bottom:2px solid #ffc400!important;border-collapse:collapse;font-size:8px!important;margin-top:3px}
-#header #cabecalhotabela #cabeca{background:#061b3a!important;color:#fff!important}
-#header #cabecalhotabela #cabeca td{padding:7px 3px!important;font-weight:bold;vertical-align:middle}
-#content table{border-collapse:collapse}
-#content table td{padding:5px 3px;overflow-wrap:break-word}
-#content table tr:nth-child(odd){background:#f1f5fb}
-#content table tr:nth-child(even){background:#fff}
-#footer{color:#475569;font-size:9px}
-#footer hr{border:0;border-top:1px solid #cbd5e1}
-
+@page { margin: 105px 24px 48px; }
+body { font-family: DejaVu Sans,sans-serif; color:#202124; font-size:9px; }
+#header { position:fixed; top:-82px; left:0; right:0; height:65px; }
+#header>div { border:1px solid #ddd; border-left:5px solid #ea580c; border-radius:5px; background:#fff; height:60px!important; }
+#header td { vertical-align:middle; }
+#imag { width:145px; height:auto; max-height:48px; }
+#footer { position:fixed; bottom:-38px; left:0; right:0; height:30px; color:#666; }
+#footer .page:after { content:counter(page); }
+#content table { border-collapse:collapse; width:100%; table-layout:fixed; font-size:8px!important; }
+#content thead { display:table-header-group; }
+#content th { background:#202124; color:white; text-align:left; padding:8px 4px; border-bottom:2px solid #ea580c; }
+#content td { padding:8px 4px; border-bottom:1px solid #e5e7eb; overflow-wrap:break-word; }
+#content tbody tr:nth-child(even) { background:#f5f5f5; }
+tr { page-break-inside:avoid; }
+.marca { position:fixed; left:10%; top:25%; width:80%; opacity:.06; }
+hr { border:0; border-top:1px solid #ddd; }
 </style>
 
 </head>
@@ -115,7 +88,7 @@ if($marca_dagua == 'Sim'){ ?>
 		<table style="width: 100%; border: 0px solid #ccc;">
 			<tr style="background:#FFF">
 				<td style="width: 7%; text-align: left;">
-					<img style="margin-top: 7px; margin-left: 7px;" id="imag" src="<?php echo $url_sistema ?>sistema/img/logo.jpg" width="110px">
+					<img style="margin-top: 7px; margin-left: 7px;" id="imag" src="<?php echo $url_sistema ?>sistema/img/logo.jpg" width="145px">
 				</td>
 				<td style="width: 30%; text-align: left; font-size: 13px;">
 					
@@ -135,21 +108,7 @@ if($marca_dagua == 'Sim'){ ?>
 <br>
 
 
-		<table id="cabecalhotabela" style="border-bottom-style: solid; font-size: 8px; margin-bottom:10px; width: 100%; table-layout: fixed;">
-			<thead>
-				
-				<tr id="cabeca" style="margin-left: 0px; background-color:#CCC">
-					<td style="width:22%">DESCRIÇÃO</td>
-					<td style="width:10%">VALOR</td>
-					<td style="width:17%">PESSOA</td>
-					<td style="width:12%">VENCIMENTO</td>
-					<td style="width:12%">PAGAMENTO</td>
-					<td style="width:15%">FORMA PGTO</td>	
-					<td style="width:12%">FREQUÊNCIA</td>		
-					
-				</tr>
-			</thead>
-		</table>
+		
 </div>
 
 <div id="footer" class="row">
@@ -162,13 +121,25 @@ if($marca_dagua == 'Sim'){ ?>
 	</table>
 </div>
 
-<div id="content" style="margin-top: -10px;">
+<div id="content">
 
 
 
 		<table style="width: 100%; table-layout: fixed; font-size:7px; text-transform: uppercase;">
 			<thead>
-				<tbody>
+				
+				<tr id="cabeca" >
+					<th style="width:22%">DESCRIÇÃO</th>
+					<th style="width:10%">VALOR</th>
+					<th style="width:17%">PESSOA</th>
+					<th style="width:12%">VENCIMENTO</th>
+					<th style="width:12%">PAGAMENTO</th>
+					<th style="width:15%">FORMA PGTO</th>	
+					<th style="width:12%">FREQUÊNCIA</th>		
+					
+				</tr>
+			</thead>
+<tbody>
 					<?php
 
 $total_valor = 0;
@@ -385,39 +356,31 @@ if($fornecedor != 0 || $funcionario != 0){
   	 
       <tr>
 <td style="width:22%">
-<img style="margin-top: 0px" src="<?php echo $url_sistema ?>painel/images/<?php echo $classe_pago ?>" width="8px">
+<span style="color:<?php echo $pago == 'Sim' ? '#15803d' : '#dc2626' ?>;font-weight:bold;">&#9679;</span>
 	<?php echo $descricao ?></td>
 <td style="width:10%">R$ <?php echo $valor_finalF ?></td>
 <td style="width:17%"><?php echo $nome_pessoa ?></td>
 <td style="width:12%"><?php echo $vencimentoF ?></td>
 <td style="width:12%"><?php echo $data_pgtoF ?></td>
-<td style="width:12%"><?php echo $nome_pgto ?></td>
+<td style="width:15%"><?php echo $nome_pgto ?></td>
 <td style="width:12%"><?php echo $nome_frequencia ?></td>
 
     </tr>
 
 <?php } } ?>
 				</tbody>
-	
-			</thead>
 		</table>
 	
 
 
 </div>
 <hr>
-		<table>
-			<thead>
-				<tbody>
-					<tr>
-						<td style="font-size: 10px; width:300px; text-align: right;"></td>
-						<td style="font-size: 10px; width:70px; text-align: right;"><b>Pendentes: <span style="color:red"><?php echo $pendentes ?></span></td>
-							<td style="font-size: 10px; width:70px; text-align: right;"><b>Pagas: <span style="color:green"><?php echo $pagas ?></span></td>
-								<td style="font-size: 10px; width:140px; text-align: right;"><b>Pendentes: <span style="color:red">R$ <?php echo $total_pendentesF ?></span></td>
-									<td style="font-size: 10px; width:120px; text-align: right;"><b>Pagas: <span style="color:green">R$ <?php echo $total_pagasF ?></span></td>
+		<table style="width:100%;background:#f5f5f5;border-collapse:collapse;"><tbody><tr><td style="font-size: 10px; width:25%; text-align: right;"><b>Pendentes: <span style="color:red"><?php echo $pendentes ?></span></td>
+							<td style="font-size: 10px; width:25%; padding:8px; text-align:center;"><b>Pagas: <span style="color:green"><?php echo $pagas ?></span></td>
+								<td style="font-size: 10px; width:25%; padding:8px; text-align:center;"><b>Pendentes: <span style="color:red">R$ <?php echo $total_pendentesF ?></span></td>
+									<td style="font-size: 10px; width:25%; padding:8px; text-align:center;"><b>Pagas: <span style="color:green">R$ <?php echo $total_pagasF ?></span></td>
 					</tr>
 				</tbody>
-			</thead>
 		</table>
 </body>
 
