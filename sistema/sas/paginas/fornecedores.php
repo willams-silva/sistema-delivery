@@ -40,7 +40,14 @@ html body #modalForm .modal-footer{border-color:#e4e4e7!important}
 html body #modalForm .modal-footer .btn-primary{background:#c2410c!important;border-color:#c2410c!important;color:white!important;border-radius:10px!important}
 html body #modalForm #target{border-radius:14px!important;object-fit:contain;max-width:100%}
 html body #modalForm .btn-close{filter:brightness(0) invert(1)}
-</style><div class="breadcrumb-header bc-supplier-top"><div class="bc-supplier-title"><i class="fa fa-truck"></i><div><h2>Fornecedores</h2><small>Gerencie os fornecedores cadastrados no sistema</small></div></div><button type="button" class="btn bc-supplier-create" onclick="inserir()"><i class="fa fa-truck me-1"></i><i class="fa fa-plus me-1"></i> Cadastrar Fornecedor</button><input id="bc-supplier-search" placeholder="Buscar fornecedor..." aria-label="Buscar fornecedor"><a class="btn btn-danger" href="#" onclick="deletarSel()" id="btn-deletar" style="display:none">Deletar</a></div>
+</style><style id="bc-supplier-header-alignment">
+html body .main-content.app-content:has(.bc-supplier-top),html body .main-content.app-content:has(.bc-supplier-top)>.main-container,html body .main-content.app-content:has(.bc-supplier-top)>.main-container>.container-fluid{background:#F4F4F5!important;background-image:none!important}
+html body .main-content:has(.bc-supplier-top) .container-fluid{display:flow-root;background:#F4F4F5!important;background-image:none!important}
+html body .bc-supplier-title{align-items:flex-start!important}
+html body .bc-supplier-title>i{display:flex;align-items:center;justify-content:center;min-width:38px;height:34px;line-height:1;margin-top:0}
+html body .bc-supplier-title h2{line-height:34px;margin:0}
+</style>
+<div class="breadcrumb-header bc-supplier-top"><div class="bc-supplier-title"><i class="fa fa-truck"></i><div><h2>Fornecedores</h2><small>Gerencie os fornecedores cadastrados no sistema</small></div></div><button type="button" class="btn bc-supplier-create" onclick="inserir()"><i class="fa fa-truck me-1"></i><i class="fa fa-plus me-1"></i> Cadastrar Fornecedor</button><input id="bc-supplier-search" placeholder="Buscar fornecedor..." aria-label="Buscar fornecedor"><a class="btn btn-danger" href="#" onclick="deletarSel()" id="btn-deletar" style="display:none">Deletar</a></div>
 <div class="row row-sm">
 	<div class="col-lg-12">
 		<div class="card custom-card bc-supplier-container">
