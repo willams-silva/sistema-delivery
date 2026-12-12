@@ -11,31 +11,17 @@ if (@$caixas == 'ocultar') {
 ?>
 
 
-<div class="justify-content-between" style="margin-top: 20px">
-	<div class="left-content mt-2 mb-3">
-		<form action="rel/caixas_class.php" method="post" target="_blank">
-			<div style="float:left; margin-right:35px">
-				<button onclick="inserir()" type="button" class="btn btn-primary btn-flat btn-pri"><i class="fa fa-plus me-2"
-						aria-hidden="true"></i>Abrir Caixa</button>
-			</div>
-			<div style="display: inline-block; position:absolute; right:10px; margin-bottom: 10px">
-				<button style="width:40px" type="submit" class="btn btn-danger ocultar_mobile_app" title="Gerar Relatório"><i
-						class="fa fa-file-pdf-o"></i></button>
-			</div>
-
-			<div class="esc ocultar_mobile" style="float:left; margin-right:20px">
-				<input type="date" class="form-control " name="dataInicial" id="data-inicial"
-					value="<?php echo date('Y-m-d') ?>" required onchange="buscar()">
-			</div>
-
-			<div class="esc ocultar_mobile" style="float:left; margin-right:30px">
-				<input type="date" class="form-control " name="dataFinal" id="data-final" value="<?php echo date('Y-m-d') ?>"
-					required onchange="buscar()">
-			</div>
-			<div class="esc" style="float:left; margin-right:10px"><span><small><i title="Filtrar Operador"
-							class="bi bi-search"></i></small></span></div>
-			<div class="esc" style="float:left; margin-right:20px">
-			<select class="form-select sel50"  name="operador" id="status-busca" style="width:350px" onchange="buscar()">
+<style>
+.bc-caixas{display:flow-root;color:#18181b}.bc-caixas-top,.bc-caixas-list{background:#fff!important;border-radius:20px;padding:24px;margin:24px 0;box-shadow:0 4px 18px #00000009}.bc-caixas-top{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.bc-caixas-title{display:flex;align-items:center;gap:14px;margin-right:auto}.bc-caixas-title>i{font-size:34px;color:#ea580c}.bc-caixas-title h2{font-size:28px;font-weight:750;color:#18181b;margin:0}.bc-caixas-title small{color:#52525b}.bc-caixas .bc-add{background:#18181b!important;color:#fff!important;border-radius:10px;padding:12px 18px;min-height:48px;white-space:nowrap}.bc-caixas-filters{display:flex;align-items:end;gap:14px;flex-wrap:wrap;width:100%;margin:0}.bc-caixas-filters label{display:block;color:#52525b;margin-bottom:5px}.bc-caixas-filters .bc-operator{flex:1;min-width:200px}.bc-caixas .form-control,.bc-caixas .form-select,.bc-caixas .select2-selection{background:#fff!important;color:#18181b!important;border:1px solid #ddd!important;border-radius:10px!important;min-height:48px}.bc-caixas .select2-selection__rendered{color:#18181b!important;line-height:46px!important}.bc-caixas .select2-selection__arrow{height:46px!important}.bc-caixas .bc-pdf{min-height:48px;border-radius:10px;padding:12px 18px}.bc-caixas #listar{color:#18181b!important;overflow-x:auto}.bc-caixas #tabela th{background:#18181b!important;color:white!important}.bc-caixas #tabela td{background:white!important;color:#18181b;border-color:#eee!important}.bc-caixas #tabela td.text-danger{color:#b91c1c!important}.bc-caixas #tabela td.verde{color:#15803d!important}.bc-caixas #tabela .btn{border-radius:9px!important;width:38px;height:38px;padding:8px!important}.bc-caixas #tabela .btn.ocultar{display:none!important}.bc-caixas #tabela .btn-info-light{background:#e0f2fe!important;color:#155e75!important}.bc-caixas #tabela .btn-danger-light{background:#fee2e2!important;color:#b91c1c!important}.bc-caixas #tabela .btn-success-light{background:#dcfce7!important;color:#166534!important}.bc-caixas #tabela .btn-dark-light{background:#f4f4f5!important;color:#18181b!important}.bc-caixas #tabela .btn{border:1px solid currentColor!important}.bc-caixas .dataTables_wrapper label,.bc-caixas .dataTables_info{color:#18181b!important}.bc-caixas .dataTables_wrapper input,.bc-caixas .dataTables_wrapper select{background:white!important;color:#18181b!important;border:1px solid #ddd!important;border-radius:8px!important}
+body:has(.bc-caixas) :is(#modalForm,#modalFechar,#modalSangria) :is(.modal-content,.modal-body,.modal-footer){background:#fff!important;color:#18181b!important}body:has(.bc-caixas) :is(#modalForm,#modalFechar,#modalSangria) .modal-header{background:#18181b!important;color:white!important;border-bottom:2px solid #ea580c}body:has(.bc-caixas) :is(#modalForm,#modalFechar,#modalSangria) .modal-title{color:white!important}body:has(.bc-caixas) :is(#modalForm,#modalFechar,#modalSangria) :is(.form-control,.form-select,.select2-selection){background:white!important;color:#18181b!important;border:1px solid #ddd!important;border-radius:10px!important}body:has(.bc-caixas) :is(#modalForm,#modalFechar,#modalSangria) .input-group-text{border:0!important;background:#fff7ed!important;color:#c2410c!important}
+@media(max-width:600px){.bc-caixas-top,.bc-caixas-list{padding:16px}.bc-caixas-filters>div,.bc-caixas .bc-add,.bc-caixas .bc-pdf{width:100%}}
+</style>
+<div class="bc-caixas">
+<div class="bc-caixas-top"><div class="bc-caixas-title"><i class="fa fa-briefcase"></i><div><h2>Caixas</h2><small>Gerencie a abertura, fechamento e movimentação dos caixas</small></div></div><button onclick="inserir()" type="button" class="btn bc-add"><i class="fa fa-plus me-2"></i>Abrir Caixa</button>
+<form class="bc-caixas-filters" action="rel/caixas_class.php" method="post" target="_blank">
+<div><label for="data-inicial">Data inicial</label><input type="date" class="form-control" name="dataInicial" id="data-inicial" value="<?php echo date('Y-m-d') ?>" required onchange="buscar()"></div>
+<div><label for="data-final">Data final</label><input type="date" class="form-control" name="dataFinal" id="data-final" value="<?php echo date('Y-m-d') ?>" required onchange="buscar()"></div>
+<div class="bc-operator"><label for="status-busca">Operador</label><select class="form-select sel50"  name="operador" id="status-busca" style="width:100%" onchange="buscar()">
 						<?php
 				if ($nivel_usuario == 'Administrador' || $nivel_usuario == 'Gerente') {
 					$query = $pdo->query("SELECT * FROM usuarios where nivel != 'Cliente' and acessar_painel != 'Não' and (empresa = 0 or empresa is null) order by id desc");
@@ -50,24 +36,9 @@ if (@$caixas == 'ocultar') {
 					?>
 					<option value="<?php echo $res[$i]['id'] ?>"><?php echo $res[$i]['nome'] ?> </option>
 				<?php } ?>
-			</select>
-			</div>
-		</form>
-	</div>
-</div>
-<br>
-
-
-<div class="row row-sm" style="margin-top: 30px">
-	<div class="col-lg-12">
-		<div class="card custom-card">
-			<div class="card-body" id="listar">
-			</div>
-		</div>
-	</div>
-</div>
-
-
+			</select></div>
+<button type="submit" class="btn btn-danger bc-pdf"><i class="fa fa-file-pdf-o me-2"></i>Gerar PDF</button>
+</form></div><div class="bc-caixas-list"><div id="listar"></div></div></div>
 <input type="hidden" id="ids">
 
 
