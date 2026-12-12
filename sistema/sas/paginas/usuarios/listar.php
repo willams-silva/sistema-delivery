@@ -9,21 +9,7 @@ $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
 if ($linhas > 0) {
 	echo <<<HTML
-<small>
-	<table class="table table-hover table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
-	<thead> 
-	<tr> 
-	<th align="center" width="5%" class="text-center">Selecionar</th>
-	<th>Nome</th>	
-	<th>Empresa</th>	
-	<th>Telefone</th>	
-	<th>Email</th>	
-	<th width="10%">Nível</th>	
-	<th class="text-center">Foto</th>	
-	<th>Ações</th>
-	</tr> 
-	</thead> 
-	<tbody>	
+<div id="bc-user-grid">
 HTML;
 
 
@@ -91,21 +77,7 @@ HTML;
 
 
 		echo <<<HTML
-<tr >
-<td align="center">
-<div class="custom-checkbox custom-control">
-<input type="checkbox" class="custom-control-input" id="seletor-{$id}" onchange="selecionar('{$id}')">
-<label for="seletor-{$id}" class="custom-control-label mt-1 text-dark"></label>
-</div>
-</td>
-<td style="color:{$classe_ativo}">{$nome}</td>
-<td style="color:{$classe_ativo}">{$nome_empresa}</td>
-<td style="color:{$classe_ativo}">{$telefone}</td>
-<td style="color:{$classe_ativo}">{$email}</td>
-<td><span class="badge font-weight-semibold {$cor_adm} tx-12" style="width:100%;">{$nivel}</span></td>
-
-<td class="text-center" style="color:{$classe_ativo}"><img alt="avatar" width="30px" height="30px" class="rounded-circle" onclick="mostrar('{$nome}','{$email}','{$telefone}','{$endereco}','{$ativo}','{$dataF}', '{$senha}', '{$nivel}', '{$foto}','{$numero}','{$bairro}','{$cidade}','{$estado}','{$cep}','{$data_nascF}','{$cpf}','{$pix}','{$complemento}', '{$tipo_chave}')" class="hovv" src="images/perfil/{$foto}" width="25px"></td>
-<td>
+<article class="bc-user-tile"><div class="bc-user-head"><img alt="avatar" width="30px" height="30px" class="rounded-circle" onclick="mostrar('{$nome}','{$email}','{$telefone}','{$endereco}','{$ativo}','{$dataF}', '{$senha}', '{$nivel}', '{$foto}','{$numero}','{$bairro}','{$cidade}','{$estado}','{$cep}','{$data_nascF}','{$cpf}','{$pix}','{$complemento}', '{$tipo_chave}')" class="hovv" src="images/perfil/{$foto}" width="25px"><strong>{$nome}</strong></div><div class="bc-user-body"><div class="bc-user-details"><div><i class="fa fa-building"></i> {$nome_empresa}</div><div><i class="fa fa-phone"></i> {$telefone}</div><div class="bc-user-email"><i class="fa fa-envelope"></i><span>{$email}</span></div><div><span class="badge {$cor_adm}">{$nivel}</span></div></div><div class="bc-user-actions">
 <a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}','{$nome}','{$email}','{$telefone}','{$endereco}','{$nivel}','{$mostrar_registros}','{$numero}','{$bairro}','{$cidade}','{$estado}','{$cep}','{$data_nasc}','{$cpf}','{$pix}','{$complemento}', '{$tipo_chave}', '{$foto}')" title="Editar Dados"><i class="fa fa-edit "></i></a>
 
 
@@ -123,17 +95,13 @@ HTML;
 
 <a class="btn btn-primary-light btn-sm {$mostrar_adm}"  href="#" onclick="permissoes('{$id}', '{$nome}')" title="Dar Permissões"><i class="fa fa-lock "></i></a>
 
-</td>
-</tr>
+</div></div></article>
 HTML;
 	}
 
 
 	echo <<<HTML
-</tbody>
-<small><div align="center" id="mensagem-excluir"></div></small>
-</table>
-</small>
+</div><div id="bc-user-count"></div><div id="mensagem-excluir"></div>
 HTML;
 } else {
 	echo 'Nenhum Registro Encontrado!';
@@ -142,16 +110,8 @@ HTML;
 
 
 
-<script type="text/javascript">
-	$(document).ready(function() {
-		$('#tabela').DataTable({
-			"language": {
-				//"url" : '//cdn.datatables.net/plug-ins/1.13.2/i18n/pt-BR.json'
-			},
-			"ordering": false,
-			"stateSave": true
-		});
-	});
+<script>
+(function(){const input=document.getElementById('bc-user-search');const cards=Array.from(document.querySelectorAll('#bc-user-grid .bc-user-tile'));cards.forEach(c=>{const e=c.querySelector('.bc-user-email span');if(e)e.title=e.textContent.trim()});function filter(){let n=0;cards.forEach(c=>{c.hidden=!c.textContent.toLowerCase().includes((input?.value||'').toLowerCase());if(!c.hidden)n++});const count=document.getElementById('bc-user-count');if(count)count.textContent='Mostrando '+n+' de '+cards.length+' usuários'}if(input)input.oninput=filter;filter()})();
 </script>
 
 <script type="text/javascript">
