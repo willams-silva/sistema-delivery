@@ -648,42 +648,20 @@ html body .side-menu .slide-menu .bc-register-subitem>i{width:18px;flex:0 0 18px
 								
 									<li class="<?php echo @$fornecedores ?>"><a class="slide-item bc-register-subitem" href="fornecedores"><i class="fa fa-truck" aria-hidden="true"></i><span>Fornecedores</span></a>
 									</li>
-								</ul>
+								<li class="<?php echo @$cargos ?>"><a class="slide-item bc-register-subitem" href="cargos"><i class="fa fa-id-card" aria-hidden="true"></i><span>Cargos</span></a></li>
+</ul>
 							</li>
 
 
-							<li class="slide <?php echo @$menu_cadastros ?>">
-								<a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);">
-									<i class="fa fa-save text-white mt-1"></i>
-									<span class="side-menu__label" style="margin-left: 15px">Cadastros auxiliares</span><i
-										class="angle fe fe-chevron-right"></i></a>
-								<ul class="slide-menu">
-									<li class="<?php echo @$formas_pgto ?>"><a class="slide-item" href="formas_pgto"> Formas Pgto</a></li>
-									<li class="<?php echo @$frequencias ?> "><a class="slide-item" href="frequencias"> Frequências</a>
-									</li>
-									<li class="<?php echo @$cargos ?> "><a class="slide-item" href="cargos"> Cargos</a></li>
-
-									<li class="<?php echo @$recursos ?> "><a class="slide-item" href="recursos"> Recursos Sistema</a>
-									</li>
-
-									<li class="<?php echo @$videos ?> "><a class="slide-item" href="videos"> Tutoriais Sistema</a>
-									</li>
-
-									<li class="<?php echo @$alertas ?> "><a class="slide-item" href="alertas">Pop-Up Alerta</a>
-									</li>
-
-
-									<?php if ($alterar_acessos == 'Sim') { ?>
+							<li class="slide"><a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);"><i class="fa fa-cogs text-white"></i><span class="side-menu__label" style="margin-left: 15px">Sistema</span><i class="angle fe fe-chevron-right"></i></a><ul class="slide-menu"><li class="<?php echo @$recursos ?>"><a class="slide-item bc-register-subitem" href="recursos"><i class="fa fa-layer-group" aria-hidden="true"></i><span>Recursos do Sistema</span></a></li>
+<li class="<?php echo @$alertas ?>"><a class="slide-item bc-register-subitem" href="alertas"><i class="fa fa-bell" aria-hidden="true"></i><span>Alertas e Comunicados</span></a></li>
+<?php if ($alterar_acessos == 'Sim') { ?>
 										<li class="<?php echo @$grupo_acessos ?>"><a class="slide-item" href="grupo_acessos"> Grupos de
 												Acessos</a></li>
 										<li class="<?php echo @$acessos ?>"><a class="slide-item" href="acessos">
 												Acessos</a></li>
-									<?php } ?>
-								</ul>
-							</li>
-
-
-							<li class="slide <?php echo @$menu_financeiro ?>">
+									<?php } ?></ul></li>
+<li class="slide <?php echo @$menu_financeiro ?>">
 								<a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);">
 									<i class="fa fa-dollar text-white mt-1"></i>
 									<span class="side-menu__label" style="margin-left: 15px">Financeiro</span><i
@@ -691,7 +669,9 @@ html body .side-menu .slide-menu .bc-register-subitem>i{width:18px;flex:0 0 18px
 								<ul class="slide-menu">
 									<li class="<?php echo @$pagar ?> "><a class="slide-item" href="pagar">Contas a Pagar</a></li>
 									<li class="<?php echo @$receber ?> "><a class="slide-item" href="receber">Contas a Receber</a></li>
-								</ul>
+								<li class="<?php echo @$formas_pgto ?>"><a class="slide-item bc-register-subitem" href="formas_pgto"><i class="fa fa-credit-card" aria-hidden="true"></i><span>Formas de Pagamento</span></a></li>
+<li class="<?php echo @$frequencias ?>"><a class="slide-item bc-register-subitem" href="frequencias"><i class="fa fa-calendar" aria-hidden="true"></i><span>Frequências</span></a></li>
+</ul>
 							</li>
 
 							<li class="slide <?php echo @$menu_relatorios ?>">						
@@ -734,11 +714,9 @@ html body .side-menu .slide-menu .bc-register-subitem>i{width:18px;flex:0 0 18px
 							</li>
 
 
-								<li class="slide">
-								<a class="side-menu__item " href="chamados">
-									<i class="fa fa-phone-square text-white"></i>
-									<span class="side-menu__label" style="margin-left: 15px">Suporte Chamados</span></a>
-							</li>
+								<li class="slide"><a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);"><i class="fa fa-headset text-white"></i><span class="side-menu__label" style="margin-left: 15px">Suporte</span><i class="angle fe fe-chevron-right"></i></a><ul class="slide-menu"><li><a class="slide-item bc-register-subitem" href="chamados"><i class="fa fa-phone-square"></i><span>Chamados</span></a></li><li class="<?php echo @$videos ?>"><a class="slide-item bc-register-subitem" href="videos"><i class="fa fa-book-open" aria-hidden="true"></i><span>Tutoriais do Sistema</span></a></li>
+</ul></li>
+
 
 
 							<li class="slide">
