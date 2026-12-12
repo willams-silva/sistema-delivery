@@ -13,7 +13,7 @@ $chave = htmlspecialchars($registro['chave'], ENT_QUOTES, 'UTF-8');
 $jsNome = htmlspecialchars(json_encode($registro['nome'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8');
 $jsChave = htmlspecialchars(json_encode($registro['chave'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8');
 echo <<<HTML
-<article class="bc-recurso"><div class="bc-recurso-head"><i class="fa fa-layer-group"></i><span>{$nome}</span></div><div class="bc-recurso-meta"><i class="fa fa-key"></i> {$chave}</div><div class="bc-recurso-actions"><button type="button" class="btn btn-info-light" onclick="editar({$id},{$jsNome},{$jsChave})" title="Editar recurso" aria-label="Editar recurso"><i class="fa fa-edit"></i></button><button type="button" class="btn btn-danger-light" onclick="excluir('{$id}')" title="Excluir recurso" aria-label="Excluir recurso"><i class="fa fa-trash-can"></i></button><input type="checkbox" id="seletor-{$id}" onchange="selecionar('{$id}')" aria-label="Selecionar recurso"></div></article>
+<article class="bc-recurso"><div class="bc-recurso-head"><i class="fa fa-layer-group"></i><span>{$nome}</span></div><div class="bc-recurso-meta"><i class="fa fa-key"></i> {$chave}</div><div class="bc-recurso-actions"><button type="button" class="btn btn-info-light" onclick="editar({$id},{$jsNome},{$jsChave})" title="Editar recurso" aria-label="Editar recurso"><i class="fa fa-edit"></i></button><button type="button" class="btn btn-danger-light" onclick="excluir('{$id}')" title="Excluir recurso" aria-label="Excluir recurso"><i class="fa fa-trash-can"></i></button></div></article>
 HTML;
 }
 echo '</div><div id="mensagem-excluir"></div>';
