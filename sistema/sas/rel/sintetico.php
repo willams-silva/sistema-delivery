@@ -23,7 +23,7 @@ if($filtro_tipo == "receber"){
 $filtro_dataF = "";
 if($filtro_data == "data_lanc"){
 	$filtro_dataF = 'DATA DE LANÇAMENTO'; 
-}else if($filtro_data == "data_venc"){
+}else if($filtro_data == "vencimento"){
 	$filtro_dataF = 'DATA DE VENCIMENTO';
 }else{
 	$filtro_dataF = "DATA DE PAGAMENTO";
@@ -93,6 +93,16 @@ body{font-family:DejaVu Sans,sans-serif;font-size:9px;color:#14243d}
 #footer .page:after{content:counter(page)}
 .marca{position:fixed;top:220px;left:90px;width:65%;opacity:.07}
 <?php echo sasRelatorioCss(); ?>
+body{color:#202124}
+#header .report-head{border:1px solid #ddd;border-left:5px solid #ea580c;border-bottom:1px solid #ddd;background:#fff}
+#header .report-title{color:#202124}
+#header .report-logo{width:155px}
+#header .report-logo img{max-width:145px;max-height:48px}
+#content .report-table th{background:#202124;color:#fff;border-right:0;border-bottom:2px solid #ea580c}
+#content .report-table td{border-bottom:1px solid #e5e7eb}
+#content .report-table tbody tr:nth-child(even){background:#f5f5f5}
+#footer{color:#666;border-top:1px solid #ddd}
+
 </style>
 
 </head>
@@ -127,11 +137,12 @@ if($filtro_tabela == 'fornecedores'){
 
 $res9 = $query9->fetchAll(PDO::FETCH_ASSOC);
 $linhas9 = @count($res9);
+$tem_registros = false;
 if($linhas9 > 0){
 for($i9=0; $i9<$linhas9; $i9++){
 	$id_pessoa = $res9[$i9]['id'];
 	$nome_pessoa = $res9[$i9]['nome'];
-	$pix_pessoa = $res9[$i9]['pix'];
+	$pix_pessoa = $res9[$i9]['pix'] ?? '';
 
 
 $total_valor = 0;
@@ -207,6 +218,7 @@ if($data_pgtoF == '00/00/0000'){
   	 ?>
 
   	 
+<?php $tem_registros = true; ?>
 <tr>
 <td style="width:30%"><?php echo htmlspecialchars($nome_pessoa, ENT_QUOTES, 'UTF-8'); ?></td>
 <td style="width:12%">R$ <?php echo $total_valorF ?></td>
@@ -217,5 +229,6 @@ if($data_pgtoF == '00/00/0000'){
 </tr>
 
 <?php } } ?>
+<?php if (!$tem_registros) { ?><tr><td colspan="6" style="text-align:center;color:#666;padding:18px">Nenhum registro encontrado no período.</td></tr><?php } ?>
 </tbody></table></div>
 </body></html>
