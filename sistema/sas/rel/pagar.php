@@ -1,4 +1,6 @@
-<?php 
+<?php
+require_once __DIR__ . '/identidade_pdf.php';
+ 
 include('data_formatada.php');
 
 if ($token_rel != 'M543664') {
@@ -72,6 +74,7 @@ body { font-family: DejaVu Sans,sans-serif; color:#202124; font-size:9px; }
 tr { page-break-inside:avoid; }
 .marca { position:fixed; left:10%; top:25%; width:80%; opacity:.06; }
 hr { border:0; border-top:1px solid #ddd; }
+<?php echo sasRelatorioCss(); ?>
 </style>
 
 </head>
