@@ -1103,6 +1103,33 @@ html body.app .main-footer::before,html body.app .main-footer::after{background:
 #modalConfig .modal-footer .btn-primary:hover{background:#9a3412!important}
 @media(max-width:576px){#modalConfig .modal-body,#modalConfig .modal-footer{padding:16px}#modalConfig .modal-dialog{margin:12px auto}}
 </style>
+<style id="bc-saas-profile-theme">
+#modalPerfil .modal-dialog{margin:24px auto;max-width:min(900px,calc(100% - 32px))}
+#modalPerfil .modal-content{background:#fff!important;color:#18181b!important;border:1px solid #e4e4e7!important;border-radius:20px!important;overflow:hidden;box-shadow:0 16px 48px #0003}
+#modalPerfil .modal-header{background:#18181b!important;color:#fff!important;border-bottom:2px solid #ea580c!important;padding:20px 24px}
+#modalPerfil .modal-title{color:#fff!important;font-weight:600}
+#modalPerfil .modal-header .btn-close{color:#fff!important;opacity:.8}
+#modalPerfil .modal-body,#modalPerfil .modal-footer{background:#fff!important;color:#18181b!important;padding:24px}
+#modalPerfil .modal-footer{border-top:1px solid #e4e4e7!important}
+#modalPerfil label{color:#27272a!important;font-weight:500;margin-bottom:8px}
+#modalPerfil :is(.form-control,.form-select){background-color:#fff!important;color:#18181b!important;border:1px solid #d4d4d8!important;border-radius:10px!important;min-height:44px;box-shadow:none!important;color-scheme:light}
+#modalPerfil :is(.form-control,.form-select):focus{border-color:#ea580c!important;box-shadow:0 0 0 3px #ea580c18!important}
+#modalPerfil .form-control::placeholder{color:#71717a!important;opacity:1}
+#modalPerfil select option{background:#fff;color:#18181b}
+#modalPerfil .input-group{flex-wrap:nowrap}
+#modalPerfil .input-group-prepend{display:flex}
+#modalPerfil .input-group-text{background:#fff7ed!important;color:#c2410c!important;border:1px solid #e4e4e7!important;border-right:0!important;border-radius:10px 0 0 10px!important;box-shadow:none!important}
+#modalPerfil .input-group .form-control{border-radius:0 10px 10px 0!important}
+#modalPerfil .form-control::file-selector-button{background:#f4f4f5!important;color:#27272a!important;border-color:#e4e4e7!important}
+#modalPerfil .dropdown-menu{background:#fff!important;color:#27272a!important;border:1px solid #e4e4e7!important;border-radius:10px!important}
+#modalPerfil .dropdown-item-text{color:#27272a!important}
+#modalPerfil .fa-info-circle{color:#ea580c!important}
+#modalPerfil .modal-footer .btn-primary{background:#c2410c!important;color:#fff!important;border:0!important;border-radius:10px!important;min-height:44px;padding:10px 22px}
+#modalPerfil .modal-footer .btn-primary:hover{background:#9a3412!important}
+@media(max-width:576px){#modalPerfil .modal-body,#modalPerfil .modal-footer{padding:16px}#modalPerfil .modal-dialog{margin:12px auto}}
+
+#modalPerfil .select2-container .select2-selection{background:#fff!important;color:#18181b!important;border:1px solid #d4d4d8!important;border-radius:10px!important;min-height:44px}#modalPerfil .select2-selection__rendered{color:#18181b!important;line-height:42px!important}#modalPerfil .select2-selection__arrow{height:42px!important}#modalPerfil .select2-dropdown,#modalPerfil .select2-search__field,#modalPerfil .select2-results__option{background:#fff!important;color:#18181b!important}#modalPerfil .select2-results__option--highlighted{background:#c2410c!important;color:#fff!important}#modalPerfil .form-control.is-invalid,#modalPerfil .was-validated .form-control:invalid{border-color:#dc2626!important}#modalPerfil .invalid-feedback{color:#b91c1c!important}
+</style>
 <!-- Modal Config -->
 <div class="modal fade" id="modalConfig" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
 	<div class="modal-dialog modal-xl" role="document">
