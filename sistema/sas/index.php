@@ -639,7 +639,7 @@ html body .side-menu .slide-menu .bc-register-subitem>i{width:18px;flex:0 0 18px
 							</li>
 							<li class="slide <?php echo @$menu_pessoas ?>">
 								<a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);">
-									<i class="fa fa-building text-white mt-1"></i>
+									<i class="fa fa-clipboard text-white mt-1"></i>
 									<span class="side-menu__label" style="margin-left: 15px">Cadastros</span><i
 										class="angle fe fe-chevron-right"></i></a>
 								<ul class="slide-menu">
