@@ -26,10 +26,18 @@ if (!function_exists('sasRelatorioLogo')) {
 if (!function_exists('sasRelatorioCss')) {
     function sasRelatorioCss()
     {
-        return '.report-head{border-bottom:3px solid #ffc400;border-collapse:collapse;width:100%}' .
-            '.report-title{color:#061b3a;font-weight:bold}' .
+        return 'body{font-family:DejaVu Sans,sans-serif;color:#202124}' .
+            '#header .report-head,#header>div{border:1px solid #ddd;border-left:5px solid #ea580c;border-bottom:1px solid #ddd;background:#fff}' .
+            '#header .report-title{color:#202124;font-weight:bold}' .
+            '#header .report-logo{width:155px}#header .report-logo img,#header #imag{width:145px;max-width:145px;max-height:48px;height:auto}' .
             '.report-table thead{display:table-header-group}' .
+            '.report-table th,.report-table thead th,#content th,#cabecalhotabela tr:first-child td{background:#202124!important;color:#fff!important;border-bottom:2px solid #ea580c!important;padding:8px 4px}' .
+            '.report-table td,#content td{border-bottom:1px solid #e5e7eb}' .
+            '.report-table tbody tr:nth-child(even),#content tbody tr:nth-child(even){background:#f5f5f5}' .
             '.report-table tbody tr{page-break-inside:avoid}' .
-            '#footer .page:after{content:counter(page)}';
+            '.summary-table,.total-table td,.report-table tfoot td{border-top:2px solid #ea580c;background:#f5f5f5}' .
+            '#footer{color:#666;border-top:1px solid #ddd}#footer .page:after{content:counter(page)}' .
+            '.marca{opacity:.07}hr{border:0;border-top:1px solid #ddd}' .
+            '.receipt-main{border:1px solid #ddd!important;border-left:5px solid #ea580c!important;font-family:DejaVu Sans,sans-serif}.receipt-title{color:#202124}.receipt-footer{background:#f5f5f5!important}';
     }
 }
