@@ -285,6 +285,11 @@ html body .input-group .input-group-append {
  box-shadow: none !important;
 }
 </style>
+<style id="bc-saas-title-alignment">
+html body .main-content :is([class^="bc-"][class$="-title"],[class*=" bc-"][class$="-title"]):has(>i):has(h2,h1,h3){display:flex!important;align-items:flex-start!important;gap:14px}
+html body .main-content :is([class^="bc-"][class$="-title"],[class*=" bc-"][class$="-title"]):has(>i):has(h2,h1,h3)>i{flex-shrink:0;align-self:flex-start!important;display:inline-flex!important;align-items:center!important;justify-content:center;line-height:34px!important;height:34px!important;margin-top:0!important;margin-bottom:0!important}
+html body .main-content :is([class^="bc-"][class$="-title"],[class*=" bc-"][class$="-title"]) :is(h1,h2,h3){margin-top:0!important;line-height:34px!important}
+</style>
 </head>
 
 <body class="ltr main-body app sidebar-mini">
