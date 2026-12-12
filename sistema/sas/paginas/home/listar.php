@@ -67,7 +67,7 @@ if($linhas > 0) {
 
 echo <<<HTML
 
- <div class="company-card" onclick="abrirEmpresa('{$id_empresa}')" data-index="{$i}" style="background-color: {$card_color}">
+ <div class="company-card" data-index="{$i}" style="background-color: {$card_color}">
         <div class="company-card-banner">
             <div class="company-card-badge {$cor_ativo}">
                 <i class="fa fa-{$icone_ativo}"></i>
@@ -96,10 +96,11 @@ echo <<<HTML
           
             
             <div class="company-card-footer">
-                <div class="company-card-action">
+                <button type="button" class="company-card-action" onclick="abrirEmpresa('{$id_empresa}')">
                     <span>Acessar Empresa</span>
                     <i class="fa fa-arrow-right"></i>
-                </div>
+                </button>
+                <a class="bc-company-manage" href="clientes?gerenciar={$id_empresa}"><i class="fa fa-cog"></i> Gerenciar Empresa</a>
             </div>
         </div>
     </div>
