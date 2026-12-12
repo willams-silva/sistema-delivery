@@ -16,20 +16,7 @@ $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
 if ($linhas > 0) {
 	echo <<<HTML
-<small>
-	<table class="table table-hover table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
-	<thead> 
-	<tr>
-	<th>ID</th>
-	<th>Data</th>
-	<th>Empresa</th>		
-	<th>Título</th>
-	<th>Status</th>
-	<th>Respondida</th>
-	<th>Ações</th>
-	</tr> 
-	</thead> 
-	<tbody>	
+<div class="bc-ticket-grid">
 HTML;
 
 	for ($i = 0; $i < $linhas; $i++) {
@@ -91,17 +78,8 @@ if($total_reg2 > 0){
 
 echo <<<HTML
 
-<tr class="">
-<td>{$id}</td>
-<td>{$dataF}</td>
-<td>{$nome_empresa_chamado}</td>
-<td>{$titulo}</td>
-<td><span class="badge font-weight-semibold {$cor_status} tx-12" style="width:90%;">{$status}</span></td>
-<td><span class="badge font-weight-semibold {$cor_respondido} tx-12" style="width:90%;">{$respondido}</span></td>
-
-<td>
-	
-	<big><a href="#" class="btn btn-danger-light btn-sm" onclick="excluir('{$id}')" title="Excluir"><i class="fa fa-trash-can"></i></a></big>
+<article class="bc-ticket-card"><div class="bc-ticket-head"><i class="fa fa-headset"></i><span>{$titulo}</span></div><div class="bc-ticket-info">Chamado #{$id}<br>Data: {$dataF}<br>Empresa: {$nome_empresa_chamado}<br>Status: <span class="{$cor_status}">{$status}</span><br>Respondido: <span class="{$cor_respondido}">{$respondido}</span></div><div class="bc-ticket-actions">
+<big><a href="#" class="btn btn-danger-light btn-sm" onclick="excluir('{$id}')" title="Excluir"><i class="fa fa-trash-can"></i></a></big>
 
 		<a class="btn btn-success-light btn-sm" href="#" onclick="ativar('{$id}', '{$acao}')" title="{$titulo_link}"><i class="fa {$icone} "></i></a>
 
@@ -115,35 +93,23 @@ echo <<<HTML
 
 
 
-</td>
-</tr>
+</div></article>
 HTML;
 	}
+ echo "</div>";
 } else {
-	echo '<small>Não possui nenhuma anotação!</small>';
+	echo '<div class="bc-ticket-empty"><i class="fa fa-headset"></i>Nenhum chamado encontrado!</div>';
 }
 
 
 echo <<<HTML
-</tbody>
-<small><div align="center" id="mensagem-excluir"></div></small>
-</table>
+<div id="mensagem-excluir"></div>
 HTML;
 ?>
 
 
 
-<script type="text/javascript">
-	$(document).ready(function () {
-		$('#tabela').DataTable({
-			"language": {
-				//"url" : '//cdn.datatables.net/plug-ins/1.13.2/i18n/pt-BR.json'
-			},
-			"ordering": false,
-			"stateSave": true
-		});
-	});
-</script>
+<script>if(typeof bcTicketSearch==="function")bcTicketSearch();</script>
 
 
 
