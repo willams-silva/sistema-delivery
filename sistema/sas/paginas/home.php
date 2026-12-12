@@ -389,14 +389,15 @@ html body .bc-sas-dashboard .section-title-large,html body .section-title-large.
        }
 
        function abrirEmpresa(id) {
+           const aba = window.open('about:blank', '_blank');
+           if (!aba) { alert('Permita a abertura de novas abas.'); return; }
+           aba.opener = null;
            $.ajax({
                url: 'pegar_sessao.php',
                method: 'POST',
                data: {id},
-               dataType: "html",
-               success: function(result) {
-                   window.location = "../painel";
-               }
+               success: function() { aba.location.href = "../painel"; },
+               error: function() { aba.close(); alert('Não foi possível acessar a empresa.'); }
            });
        }
 
