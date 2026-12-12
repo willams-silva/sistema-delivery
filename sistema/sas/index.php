@@ -1102,6 +1102,11 @@ html body.app .main-footer::before,html body.app .main-footer::after{background:
 #modalConfig .modal-footer .btn-primary{background:#c2410c!important;color:#fff!important;border:0!important;border-radius:10px!important;min-height:44px;padding:10px 22px}
 #modalConfig .modal-footer .btn-primary:hover{background:#9a3412!important}
 @media(max-width:576px){#modalConfig .modal-body,#modalConfig .modal-footer{padding:16px}#modalConfig .modal-dialog{margin:12px auto}}
+
+#modalConfig .input-group{gap:6px;align-items:stretch}
+#modalConfig .input-group-prepend{margin:0!important;flex:0 0 auto}
+#modalConfig .input-group .input-group-text{display:flex;align-items:center;justify-content:center;width:44px;height:100%;min-height:44px;border:0!important;border-radius:10px!important;box-shadow:none!important;margin:0!important}
+#modalConfig .input-group .form-control{border-radius:10px!important;margin-left:0!important;min-width:0}
 </style>
 <style id="bc-saas-profile-theme">
 #modalPerfil .modal-dialog{margin:24px auto;max-width:min(900px,calc(100% - 32px))}
