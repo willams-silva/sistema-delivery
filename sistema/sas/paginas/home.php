@@ -144,7 +144,7 @@ function getCardColor($index) {
  
 </head>
 <body>
-   <div class="container">
+   <div class="container bc-sas-dashboard">
       
 
        <div class="bc-dashboard-heading"><span class="bc-dashboard-symbol"><i class="fa fa-bar-chart"></i></span><div><h1>Dashboard</h1><p>Visão geral do sistema SaaS</p></div></div>
@@ -153,7 +153,7 @@ function getCardColor($index) {
        <div style="margin-bottom: 2.5rem;"></div>
 
        <!-- Cards de estatísticas -->
-       <div class="section">
+       <div class="section bc-sas-stats">
            <div class="row">
                <!-- Card de Empresas -->
                <div class="col col-xl-3 col-lg-6 col-md-6 col-sm-12">
