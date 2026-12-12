@@ -96,9 +96,9 @@ if($empresa_usuario > 0){
 $query1 = $pdo->query("SELECT * from caixas where operador = '$id_usuario' and data_fechamento is null order by id desc limit 1");
 $res1 = $query1->fetchAll(PDO::FETCH_ASSOC);
 if (@count($res1) > 0) {
-	$texto_caixa = '<small><span style="color:green"> (Aberto)</span></small>';
+	$texto_caixa = '<span class="bc-caixa-status bc-caixa-aberto" title="Caixa aberto"><i class="fa-solid fa-circle-check"></i> ABERTO</span>';
 } else {
-	$texto_caixa = '<small><span style="color:red"> (Fechado)</span></small>';
+	$texto_caixa = '<span class="bc-caixa-status bc-caixa-fechado" title="Caixa fechado"><i class="fa-solid fa-circle-xmark"></i> FECHADO</span>';
 }
 
 
@@ -316,6 +316,18 @@ html body.app .main-content.app-content{background:#f3f3f3!important;border-bott
 html body.app .main-footer{margin-top:0!important;border-top:2px solid #EA580C!important;background:#18181B!important;box-shadow:none!important}
 html body.app .main-footer::before,html body.app .main-footer::after{background:transparent!important;box-shadow:none!important}
 </style>
+<style id="bc-caixa-status-style">
+.app-sidebar .bc-caixa-status {
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 7px;border-radius:12px;
+  color:#fff!important;font-size:10px;font-weight:600;line-height:1;
+  vertical-align:middle;white-space:nowrap;margin-left:5px;
+}
+.app-sidebar .bc-caixa-aberto {background:#10b981!important;}
+.app-sidebar .bc-caixa-fechado {background:#ef4444!important;}
+.app-sidebar .bc-caixa-status i {font-size:9px;}
+</style>
+<style>html body .app-sidebar .bc-register-subitem .bc-caixa-status{display:inline-flex!important;align-items:center;white-space:nowrap!important;margin-left:4px!important;font-size:9px!important;gap:3px}html body .app-sidebar .bc-register-subitem .bc-caixa-status i{width:auto!important;font-size:9px!important;margin:0!important;color:white!important}</style>
 </head>
 
 <body class="ltr main-body app sidebar-mini">
