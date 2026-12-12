@@ -183,47 +183,58 @@ if (@count($res1) > 0) {
 
 <style id="bora-comanda-sas-theme">
 /* Identidade SaaS Bora Comanda — somente apresentação */
-:root{--bc-navy:#061b3a;--bc-dark:#07152d;--bc-yellow:#ffc400;--bc-orange:#ff8900}
-.app-sidebar,.app-sidebar .main-sidebar-header{background-color:var(--bc-dark)!important}
+:root{--bc-navy:#18181B;--bc-dark:#18181B;--bc-yellow:#C2410C;--bc-orange:#EA580C}
+.app-sidebar,.app-sidebar .main-sidebar-header{background-color:#fff!important}
 .app-sidebar .side-menu__item{color:#f8fafc!important;border-radius:12px!important;transition:background .2s,color .2s}
 .app-sidebar .side-menu__icon,.app-sidebar .side-menu__angle{color:#f8fafc!important}
-.app-sidebar .side-menu__item:hover{background:#163354!important}
-.app-sidebar .side-menu__item.active,.app-sidebar .side-menu__item.active:hover,.app-sidebar .side-menu__item[aria-expanded="true"]{background:var(--bc-yellow)!important;color:var(--bc-dark)!important}
-.app-sidebar .side-menu__item.active .side-menu__icon,.app-sidebar .side-menu__item.active .side-menu__angle,.app-sidebar .side-menu__item[aria-expanded="true"] .side-menu__icon{color:var(--bc-dark)!important}
-.header,.app-header{background:linear-gradient(110deg,#06152d 0%,#061b3a 72%,#ffbd00 90%,#ff8900 100%)!important;color:#fff!important}
+.app-sidebar .side-menu__item:hover{background:#27272A!important}
+.app-sidebar .side-menu__item.active,.app-sidebar .side-menu__item.active:hover,.app-sidebar .side-menu__item[aria-expanded="true"]{background:var(--bc-yellow)!important;color:#fff!important}
+.app-sidebar .side-menu__item.active .side-menu__icon,.app-sidebar .side-menu__item.active .side-menu__angle,.app-sidebar .side-menu__item[aria-expanded="true"] .side-menu__icon{color:#fff!important}
+.header,.app-header{background:#18181B!important;color:#fff!important}
 .header .header-icon,.app-header .header-icon,.header .nav-link,.app-header .nav-link{color:#fff!important}
-.main-content,.app-content{background:#f1f5fb}
-@media(max-width:991px){.header,.app-header{background:#061b3a!important}}
+.main-content,.app-content{background:#F4F4F5}
+@media(max-width:991px){.header,.app-header{background:#18181B!important}}
 </style>
 
 <style id="bora-comanda-sas-internal">
 /* Etapa 4: padronização visual das páginas internas do SaaS. */
-:root{--bc-border:#dce5f0;--bc-muted:#64748b;--bc-surface:#fff}
-.main-header.side-header{background:#061b3a!important;border-bottom:3px solid #ffc400!important;box-shadow:0 3px 14px rgba(6,27,58,.13)}
+:root{--bc-border:#E4E4E7;--bc-muted:#71717A;--bc-surface:#fff}
+.main-header.side-header{background:#18181B!important;border-bottom:3px solid #C2410C!important;box-shadow:0 3px 14px rgba(24,24,27,.13)}
 .main-header .main-header-left,.main-header .main-header-right{align-items:center}
 .main-header .nav-link,.main-header .header-icon,.main-header .main-header-center{color:#f8fafc!important}
-.main-header .dropdown-menu{background:#fff;color:#061b3a;border:1px solid var(--bc-border);border-radius:14px;box-shadow:0 15px 30px rgba(6,27,58,.13)}
-.main-header .dropdown-menu .dropdown-item{color:#14243d}
-.main-header .dropdown-menu .dropdown-item:hover{background:#fff8dd;color:#061b3a}
-.main-content .card,.app-content .card{border:1px solid var(--bc-border);border-radius:16px;box-shadow:0 4px 15px rgba(6,27,58,.055)}
+.main-header .dropdown-menu{background:#fff;color:#18181B;border:1px solid var(--bc-border);border-radius:14px;box-shadow:0 15px 30px rgba(24,24,27,.13)}
+.main-header .dropdown-menu .dropdown-item{color:#27272A}
+.main-header .dropdown-menu .dropdown-item:hover{background:#FFF7ED;color:#18181B}
+.main-content .card,.app-content .card{border:1px solid var(--bc-border);border-radius:16px;box-shadow:0 4px 15px rgba(24,24,27,.055)}
 .main-content .card-header,.app-content .card-header{background:#fff;border-bottom:1px solid var(--bc-border);border-radius:16px 16px 0 0}
-.main-content .card-title,.app-content .card-title{color:#061b3a;font-weight:750}
-.main-content .table,.app-content .table{color:#14243d}
-.main-content .table thead th,.app-content .table thead th{background:#f1f5fb;color:#061b3a;font-weight:750;border-color:#dce5f0;vertical-align:middle}
-.main-content .table tbody td,.app-content .table tbody td{vertical-align:middle;border-color:#e8edf4}
-.main-content .table tbody tr:hover,.app-content .table tbody tr:hover{background:#fffbee}
-.main-content .form-control,.app-content .form-control,.main-content .form-select,.app-content .form-select{border:1px solid #cbd5e1;border-radius:10px;min-height:40px}
-.main-content .form-control:focus,.app-content .form-control:focus,.main-content .form-select:focus,.app-content .form-select:focus{border-color:#e7a900;box-shadow:0 0 0 3px rgba(255,196,0,.16)}
-.main-content .btn-primary,.app-content .btn-primary{background:#061b3a;border-color:#061b3a;color:#fff;border-radius:10px}
-.main-content .btn-primary:hover,.app-content .btn-primary:hover{background:#103b66;border-color:#103b66}
-.main-content .btn-warning,.app-content .btn-warning{background:#ffc400;border-color:#ffc400;color:#061b3a;border-radius:10px}
-.main-content .btn-warning:hover,.app-content .btn-warning:hover{background:#ffae00;border-color:#ffae00}
+.main-content .card-title,.app-content .card-title{color:#18181B;font-weight:750}
+.main-content .table,.app-content .table{color:#27272A}
+.main-content .table thead th,.app-content .table thead th{background:#F4F4F5;color:#18181B;font-weight:750;border-color:#E4E4E7;vertical-align:middle}
+.main-content .table tbody td,.app-content .table tbody td{vertical-align:middle;border-color:#E4E4E7}
+.main-content .table tbody tr:hover,.app-content .table tbody tr:hover{background:#FFF7ED}
+.main-content .form-control,.app-content .form-control,.main-content .form-select,.app-content .form-select{border:1px solid #D4D4D8;border-radius:10px;min-height:40px}
+.main-content .form-control:focus,.app-content .form-control:focus,.main-content .form-select:focus,.app-content .form-select:focus{border-color:#EA580C;box-shadow:0 0 0 3px rgba(234,88,12,.16)}
+.main-content .btn-primary,.app-content .btn-primary{background:#C2410C;border-color:#C2410C;color:#fff;border-radius:10px}
+.main-content .btn-primary:hover,.app-content .btn-primary:hover{background:#9A3412;border-color:#9A3412}
+.main-content .btn-warning,.app-content .btn-warning{background:#C2410C;border-color:#C2410C;color:#fff;border-radius:10px}
+.main-content .btn-warning:hover,.app-content .btn-warning:hover{background:#FB923C;border-color:#FB923C}
 .main-content .modal-content,.app-content .modal-content{border-radius:16px;border:1px solid var(--bc-border);overflow:hidden}
-.main-content .modal-header,.app-content .modal-header{background:#061b3a;color:#fff}
+.main-content .modal-header,.app-content .modal-header{background:#18181B;color:#fff}
 .main-content .modal-header .modal-title,.app-content .modal-header .modal-title{color:#fff}
-.main-content .pagination .page-link,.app-content .pagination .page-link{color:#061b3a;border-color:#dce5f0}
-.main-content .pagination .active .page-link,.app-content .pagination .active .page-link{background:#061b3a;border-color:#061b3a;color:#fff}
+.main-content .pagination .page-link,.app-content .pagination .page-link{color:#18181B;border-color:#E4E4E7}
+.main-content .pagination .active .page-link,.app-content .pagination .active .page-link{background:#18181B;border-color:#18181B;color:#fff}
 @media(max-width:767px){.main-content .card,.app-content .card{border-radius:12px}.main-content .table-responsive,.app-content .table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch}.main-header.side-header{border-bottom-width:2px!important}}
+</style>
+<style id="bc-sas-orange-controls">
+body{--primary-color:#C2410C;--primary-rgb:194,65,12;--bs-primary:#C2410C;--bs-primary-rgb:194,65,12}
+body .btn-primary,body .bg-primary,body .page-item.active .page-link{background-color:#C2410C!important;border-color:#C2410C!important;color:#fff!important}
+body .btn-primary:hover{background-color:#9A3412!important;border-color:#9A3412!important}
+body .text-primary,body .app-sidebar .slide-item.active{color:#EA580C!important}
+body .btn-outline-primary{color:#C2410C;border-color:#C2410C}
+body .btn-outline-primary:hover{background:#C2410C;color:#fff}
+body .app-sidebar .slide-item:hover{color:#FB923C!important}
+body .form-check-input:checked{background-color:#C2410C;border-color:#C2410C}
+body .main-header.side-header{border-bottom-color:#EA580C!important}
 </style>
 </head>
 
