@@ -325,11 +325,11 @@ function getCardColor($index) {
 <style>
 /* Barra de busca do dashboard SAS: campo legível e contador separado. */
 .sas-company-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:100%}
-.sas-company-search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:0 14px;min-height:46px;width:320px;max-width:100%;margin:0;color:#64748b;box-shadow:0 2px 7px rgba(15,23,42,.04)}
-.sas-company-search:focus-within{border-color:#1d5b94;box-shadow:0 0 0 3px rgba(29,91,148,.12)}
-.sas-company-search input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#172b4d!important;font-size:14px;padding:10px 0}
-.sas-company-search input::placeholder{color:#94a3b8;opacity:1}
-.sas-company-count{display:inline-flex;align-items:center;gap:8px;border-radius:12px;background:#15548a;color:#fff;padding:11px 16px;white-space:nowrap;font-weight:600;min-height:46px}
+.sas-company-search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #D4D4D8;border-radius:12px;padding:0 14px;min-height:46px;width:320px;max-width:100%;margin:0;color:#71717A;box-shadow:0 2px 7px rgba(15,23,42,.04)}
+.sas-company-search:focus-within{border-color:#EA580C;box-shadow:0 0 0 3px rgba(234,88,12,.12)}
+.sas-company-search input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#27272A!important;font-size:14px;padding:10px 0}
+.sas-company-search input::placeholder{color:#A1A1AA;opacity:1}
+.sas-company-count{display:inline-flex;align-items:center;gap:8px;border-radius:12px;background:#C2410C;color:#fff;padding:11px 16px;white-space:nowrap;font-weight:600;min-height:46px}
 @media(max-width:767px){.sas-company-tools{width:100%;gap:8px}.sas-company-search{flex:1 1 190px;width:auto}.sas-company-count{padding:10px 12px}}
 </style>
        <!-- Grid de Empresas -->
@@ -563,7 +563,7 @@ companyCards.forEach((card, index) => {
         const action = card.querySelector('.company-card-action');
         gsap.to(action, {
             scale: 1.03,
-            boxShadow: '0 6px 15px rgba(15, 76, 129, 0.3)',
+            boxShadow: '0 6px 15px rgba(194, 65, 12, 0.3)',
             duration: 0.3
         });
     });
@@ -590,7 +590,7 @@ companyCards.forEach((card, index) => {
         const action = card.querySelector('.company-card-action');
         gsap.to(action, {
             scale: 1,
-            boxShadow: '0 4px 10px rgba(15, 76, 129, 0.2)',
+            boxShadow: '0 4px 10px rgba(194, 65, 12, 0.2)',
             duration: 0.3
         });
     });
