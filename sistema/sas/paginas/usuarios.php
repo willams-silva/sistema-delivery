@@ -219,6 +219,20 @@ html body .card:has(#bc-user-grid),html body #listar:has(#bc-user-grid){backgrou
 
 
 
+<style>
+html body #modalDados .modal-content{background:#fff!important;color:#18181b!important;border:0!important;border-radius:20px!important;overflow:hidden}
+html body #modalDados .modal-header{background:#18181b!important;color:#fff!important;border-bottom:2px solid #ea580c!important;padding:18px 22px}
+html body #modalDados .modal-title{color:#fff!important}
+html body #modalDados .modal-body,html body #modalDados .tile,html body #modalDados .table-responsive{background:#fff!important;color:#18181b!important}
+html body #modalDados .modal-body{padding:24px!important}
+html body #modalDados table{background:#fff!important;color:#18181b!important;border-color:#e4e4e7!important;--bs-table-bg:#fff;--bs-table-color:#18181b}
+html body #modalDados table td{background:#fff!important;color:#18181b!important;border-color:#e4e4e7!important;padding:10px 12px;overflow-wrap:anywhere}
+html body #modalDados table td.bg-primary{background:#f4f4f5!important;color:#27272a!important;font-weight:600}
+html body #modalDados table td span{color:#18181b!important}
+html body #modalDados .col-md-4 table,html body #modalDados .col-md-4 td{border:0!important}
+html body #modalDados #foto_dados{max-width:100%;height:auto;border-radius:16px!important;object-fit:contain}
+html body #modalDados .btn-close{filter:brightness(0) invert(1)}
+</style>
 <!-- Modal Dados -->
 <div class="modal fade" id="modalDados" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
 	<div class="modal-dialog modal-lg">
