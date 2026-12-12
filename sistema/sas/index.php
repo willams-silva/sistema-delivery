@@ -253,7 +253,12 @@ html body input[type="checkbox"]:not([role="switch"]):not(.form-switch input):ch
 html body #modalPermissoes .modal-header #input-todos{position:static!important;float:none!important;margin:0!important;flex-shrink:0;align-self:center!important;vertical-align:middle!important}
 html body #modalPermissoes .modal-header span:has(>#input-todos){display:inline-flex!important;align-items:center!important;gap:8px!important;line-height:1.4!important}
 html body #modalPermissoes .modal-header span:has(>#input-todos)>label{margin:0!important;padding:0!important;line-height:1.4!important;align-self:center!important}
-</style></head>
+</style><style id="bc-register-sidebar-icons">
+html body .side-menu .slide-menu .bc-register-subitem:before,html body .side-menu .slide-menu .bc-register-subitem:after{content:none!important;display:none!important}
+html body .side-menu .slide-menu .bc-register-subitem{display:flex!important;align-items:center;gap:10px}
+html body .side-menu .slide-menu .bc-register-subitem>i{width:18px;flex:0 0 18px;text-align:center;font-size:15px;line-height:1;color:inherit}
+</style>
+</head>
 
 <body class="ltr main-body app sidebar-mini">
 
@@ -634,14 +639,14 @@ html body #modalPermissoes .modal-header span:has(>#input-todos)>label{margin:0!
 							</li>
 							<li class="slide <?php echo @$menu_pessoas ?>">
 								<a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);">
-									<i class="fa fa-users text-white mt-1"></i>
-									<span class="side-menu__label" style="margin-left: 15px">Pessoas</span><i
+									<i class="fa fa-building text-white mt-1"></i>
+									<span class="side-menu__label" style="margin-left: 15px">Cadastros</span><i
 										class="angle fe fe-chevron-right"></i></a>
 								<ul class="slide-menu">
-									<li class="<?php echo @$clientes ?>"><a class="slide-item" href="clientes"> Empresas</a></li>
-									<li class="<?php echo @$usuarios ?>"><a class="slide-item" href="usuarios"> Usuários</a></li>
+									<li class="<?php echo @$clientes ?>"><a class="slide-item bc-register-subitem" href="clientes"><i class="fa fa-building" aria-hidden="true"></i><span>Empresas</span></a></li>
+									<li class="<?php echo @$usuarios ?>"><a class="slide-item bc-register-subitem" href="usuarios"><i class="fa fa-users" aria-hidden="true"></i><span>Usuários</span></a></li>
 								
-									<li class="<?php echo @$fornecedores ?>"><a class="slide-item" href="fornecedores"> Fornecedores</a>
+									<li class="<?php echo @$fornecedores ?>"><a class="slide-item bc-register-subitem" href="fornecedores"><i class="fa fa-truck" aria-hidden="true"></i><span>Fornecedores</span></a>
 									</li>
 								</ul>
 							</li>
@@ -650,7 +655,7 @@ html body #modalPermissoes .modal-header span:has(>#input-todos)>label{margin:0!
 							<li class="slide <?php echo @$menu_cadastros ?>">
 								<a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);">
 									<i class="fa fa-save text-white mt-1"></i>
-									<span class="side-menu__label" style="margin-left: 15px">Cadastros</span><i
+									<span class="side-menu__label" style="margin-left: 15px">Cadastros auxiliares</span><i
 										class="angle fe fe-chevron-right"></i></a>
 								<ul class="slide-menu">
 									<li class="<?php echo @$formas_pgto ?>"><a class="slide-item" href="formas_pgto"> Formas Pgto</a></li>
