@@ -7,20 +7,7 @@ $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
 if ($linhas > 0) {
 	echo <<<HTML
-<small>
-	<table class="table table-striped table-hover table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
-	<thead> 
-	<tr> 
-	<th align="center" width="5%" class="text-center">Selecionar</th>
-	<th>Nome</th>	
-	<th>Valor</th>		
-	<th>Limite Clientes</th>		
-	<th>Limite Usuários</th>
-	<th>Limite Dispositivos</th>			
-	<th>Ações</th>
-	</tr> 
-	</thead> 
-	<tbody>	
+<div class="bc-planos-grid">	
 HTML;
 
 
@@ -46,31 +33,19 @@ HTML;
 
 		if ($ativo == 'Sim') {
 			$icone = 'fa-check-square';
-			$titulo_link = 'Desativar Usuário';
+			$titulo_link = 'Desativar Plano';
 			$acao = 'Não';
 			$classe_ativo = '';
 		} else {
 			$icone = 'fa-square-o';
-			$titulo_link = 'Ativar Usuário';
+			$titulo_link = 'Ativar Plano';
 			$acao = 'Sim';
 			$classe_ativo = '#c4c4c4';
 		}
 
 		echo <<<HTML
-<tr>
-<td align="center">
-<div class="custom-checkbox custom-control">
-<input type="checkbox" class="custom-control-input" id="seletor-{$id}" onchange="selecionar('{$id}')">
-<label for="seletor-{$id}" class="custom-control-label mt-1 text-dark"></label>
-</div>
-</td>
-<td style="color:{$classe_ativo}">{$nome}</td>
-<td class="esc" style="color:{$classe_ativo}">{$valorF}</td>
-<td class="esc" style="color:{$classe_ativo}">{$clientes}</td>
-<td class="esc" style="color:{$classe_ativo}">{$usuarios}</td>
-<td class="esc" style="color:{$classe_ativo}">{$dispositivos}</td>
-<td>
-	<big><a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}','{$nome}','{$valorF}','{$clientes}','{$usuarios}','{$dispositivos}')" title="Editar Dados"><i class="fa fa-edit "></i></a></big>
+<article class="bc-plano"><div class="bc-plano-head"><i class="fa fa-list-alt"></i><span>{$nome}</span></div><div class="bc-plano-info"><strong>R$ {$valorF}</strong><br>Limite de clientes: {$clientes}<br>Limite de usuários: {$usuarios}<br>Limite de dispositivos: {$dispositivos}<br>Status: {$ativo}</div><div class="bc-plano-actions">
+<big><a class="btn btn-info-light btn-sm" href="#" onclick="editar('{$id}','{$nome}','{$valorF}','{$clientes}','{$usuarios}','{$dispositivos}')" title="Editar Dados"><i class="fa fa-edit "></i></a></big>
 
 		<big><a href="#" class="btn btn-danger-light btn-sm" onclick="excluir('{$id}')" title="Excluir"><i class="fa fa-trash-can text-danger"></i></a></big>
 
@@ -79,16 +54,12 @@ HTML;
 		<big><a href="#" class="btn btn-secondary btn-sm" onclick="recursos('{$id}', '{$nome}')" title="Recursos do Plano"><i class="fa fa-plus-square-o "></i></a></big>
 
 		<a class="btn btn-success-light btn-sm" href="#" onclick="ativar('{$id}', '{$acao}')" title="{$titulo_link}"><i class="fa {$icone} "></i></a>
-</td>
-</tr>
+<input type="checkbox" id="seletor-{$id}" onchange="selecionar('{$id}')" aria-label="Selecionar plano"></div></article>
 HTML;
 	}
 
 	echo <<<HTML
-</tbody>
-<small><div align="center" id="mensagem-excluir"></div></small>
-</table>
-</small>
+</div><div id="mensagem-excluir"></div>
 HTML;
 } else {
 	echo 'Nenhum Registro Encontrado!';
@@ -98,17 +69,7 @@ HTML;
 
 
 
-<script type="text/javascript">
-	$(document).ready(function() {
-		$('#tabela').DataTable({
-			"language": {
-				//"url" : '//cdn.datatables.net/plug-ins/1.13.2/i18n/pt-BR.json'
-			},
-			"ordering": false,
-			"stateSave": true
-		});
-	});
-</script>
+
 
 <script type="text/javascript">
 	function editar(id, nome, valor, clientes, usuarios, dispositivos) {
