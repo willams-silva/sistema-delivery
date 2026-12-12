@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/identidade_pdf.php';
+
 include('data_formatada.php');
 
 if ($token_rel != 'M543664') {
@@ -128,7 +130,10 @@ if (@count($res) > 0) {
         top: 30px;
 
       }
-  </style>
+  }
+<?php echo sasRelatorioCss(); ?>
+.receipt-main .imagem{width:145px;position:static;display:block;margin-bottom:12px}
+</style>
 
 
 </head>
@@ -139,7 +144,7 @@ if (@count($res) > 0) {
 
   <div class="receipt-main">
 
-    <img class="imagem" src="<?php echo $url_sistema ?>sistema/img/logo.jpg">
+    <img class="imagem" src="<?php echo sasRelatorioLogo(); ?>">
 
 
 
