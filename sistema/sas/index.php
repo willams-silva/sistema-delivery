@@ -699,8 +699,8 @@ html body .main-content :is([class^="bc-"][class$="-title"],[class*=" bc-"][clas
 									<span class="side-menu__label" style="margin-left: 15px">Financeiro</span><i
 										class="angle fe fe-chevron-right"></i></a>
 								<ul class="slide-menu">
-									<li class="<?php echo @$pagar ?> "><a class="slide-item" href="pagar">Contas a Pagar</a></li>
-									<li class="<?php echo @$receber ?> "><a class="slide-item" href="receber">Contas a Receber</a></li>
+									<li class="<?php echo @$pagar ?> "><a class="slide-item bc-register-subitem" href="pagar"><i class="fa fa-arrow-circle-up" aria-hidden="true"></i><span>Contas a Pagar</span></a></li>
+									<li class="<?php echo @$receber ?> "><a class="slide-item bc-register-subitem" href="receber"><i class="fa fa-arrow-circle-down" aria-hidden="true"></i><span>Contas a Receber</span></a></li>
 								<li class="<?php echo @$formas_pgto ?>"><a class="slide-item bc-register-subitem" href="formas_pgto"><i class="fa fa-credit-card" aria-hidden="true"></i><span>Formas de Pagamento</span></a></li>
 <li class="<?php echo @$frequencias ?>"><a class="slide-item bc-register-subitem" href="frequencias"><i class="fa fa-calendar" aria-hidden="true"></i><span>Frequências</span></a></li>
 </ul>
