@@ -175,7 +175,7 @@ html body .bc-sas-dashboard .section-title-large,html body .section-title-large.
                                    </span>
                                </p>
                                <div class="stats-card-icon icon-primary">
-                                   <i class="fe fe-user"></i>
+                                   <i class="fa fa-building" aria-hidden="true"></i>
                                </div>
                            </div>
                        </div>
