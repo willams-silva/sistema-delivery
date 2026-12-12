@@ -707,7 +707,7 @@ html body.app .main-footer::before,html body.app .main-footer::after{background:
 									<i class="fa fa-home text-white"></i>
 									<span class="side-menu__label" style="margin-left: 15px">Dashboard</span></a>
 							</li>
-							<li class="slide <?php echo @$menu_pessoas ?>">
+							<li class="slide <?php echo @$menu_pessoas ?> <?php echo @$planos ?>">
 								<a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0);">
 									<i class="fa fa-clipboard text-white mt-1"></i>
 									<span class="side-menu__label" style="margin-left: 15px">Cadastros</span><i
@@ -719,6 +719,7 @@ html body.app .main-footer::before,html body.app .main-footer::after{background:
 									<li class="<?php echo @$fornecedores ?>"><a class="slide-item bc-register-subitem" href="fornecedores"><i class="fa fa-truck" aria-hidden="true"></i><span>Fornecedores</span></a>
 									</li>
 								<li class="<?php echo @$cargos ?>"><a class="slide-item bc-register-subitem" href="cargos"><i class="fa fa-id-card" aria-hidden="true"></i><span>Cargos</span></a></li>
+<li class="<?php echo @$planos ?>"><a class="slide-item bc-register-subitem" href="planos"><i class="fa fa-list-alt" aria-hidden="true"></i><span>Planos e Assinaturas</span></a></li>
 </ul>
 							</li>
 
@@ -773,11 +774,7 @@ html body.app .main-footer::before,html body.app .main-footer::after{background:
 
 
 
-							<li class="slide">
-								<a class="side-menu__item " href="planos">
-									<i class="fa fa-list text-white"></i>
-									<span class="side-menu__label" style="margin-left: 15px">Planos Assinaturas</span></a>
-							</li>
+							
 
 
 							<li class="slide">
