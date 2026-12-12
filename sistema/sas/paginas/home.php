@@ -135,7 +135,13 @@ function getCardColor($index) {
    
    <title>Dashboard</title>
    
-   <!-- Adicionar no head, antes do fechamento da tag </head> -->
+   <!-- Adicionar no head, antes do fechamento da tag <style>
+html body .bc-sas-dashboard .section-title-large,html body .section-title-large.text-primary{color:#18181B!important}
+.sas-company-tools .sas-company-create{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:11px 16px;border-radius:12px;background:#27272A;color:#fff!important;text-decoration:none;font-weight:600;white-space:nowrap}
+.sas-company-tools .sas-company-create:hover{background:#3F3F46}
+@media(max-width:767px){.sas-company-tools{flex-wrap:wrap}.sas-company-create{flex:1 1 auto}}
+</style>
+</head> -->
    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 
@@ -343,6 +349,7 @@ function getCardColor($index) {
                        <input type="search" id="buscar_empresas" placeholder="Buscar empresa..." aria-label="Buscar empresas cadastradas" oninput="buscar()" autocomplete="off">
                    </label>
                    <span class="sas-company-count"><i class="fa fa-building" aria-hidden="true"></i> <?php echo $total_empresas ?> empresas</span>
+                   <?php if (@$clientes != 'ocultar') { ?><a class="sas-company-create" href="clientes?novo=1"><i class="fa fa-plus" aria-hidden="true"></i> Cadastrar empresa</a><?php } ?>
                </div>
            </div>
            
