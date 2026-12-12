@@ -1209,3 +1209,19 @@ body{background:#F4F4F5;color:#27272A}
 .stats-card.bg-white:first-child .stats-card-value{color:#FB923C!important}
 .company-card-banner{background:linear-gradient(120deg,#18181B,#27272A 75%,#C2410C)!important}
 .section-title-large{color:#C2410C!important}
+
+/* Espaçamento inspirado no SaaS automotivo, isolado no dashboard */
+body .container.bc-sas-dashboard{width:100%;max-width:none!important;padding:32px!important;margin:0 auto!important}
+.bc-sas-dashboard .bc-dashboard-heading{margin:0 0 32px!important;padding:32px!important;min-height:144px;gap:22px}
+.bc-sas-dashboard .bc-sas-stats{margin-bottom:36px!important}
+.bc-sas-dashboard .bc-sas-stats>.row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0!important}
+.bc-sas-dashboard .bc-sas-stats>.row>.col{width:auto!important;max-width:none!important;padding:0!important;min-width:0}
+.bc-sas-dashboard .stats-card-content{min-height:180px;padding:24px!important;gap:8px}
+.bc-sas-dashboard .stats-card-title{padding-right:64px}
+.bc-sas-dashboard .stats-card-value{margin:8px 0!important}
+.bc-sas-dashboard .section-header{gap:16px;padding-bottom:18px;margin-bottom:26px!important}
+.bc-sas-dashboard .section-header::after{bottom:0}
+.bc-sas-dashboard .company-grid{gap:20px!important}
+@media(max-width:1199px){.bc-sas-dashboard .bc-sas-stats>.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){body .container.bc-sas-dashboard{padding:20px!important}.bc-sas-dashboard .bc-dashboard-heading{padding:20px!important;min-height:100px;margin-bottom:24px!important}.bc-sas-dashboard .bc-sas-stats>.row{gap:14px}.bc-sas-dashboard .stats-card-content{padding:18px!important;min-height:150px}}
+@media(max-width:575px){body .container.bc-sas-dashboard{padding:14px!important}.bc-sas-dashboard .bc-sas-stats>.row{grid-template-columns:minmax(0,1fr)}.bc-sas-dashboard .section-header{gap:12px}}
