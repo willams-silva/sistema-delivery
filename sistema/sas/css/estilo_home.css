@@ -1232,3 +1232,8 @@ body .bc-dashboard-heading{margin-top:32px!important}
 
 /* Valores principais dos indicadores em branco */
 html body .stats-card.bg-white:first-child .stats-card-value{color:#FFFFFF!important}
+
+.company-card-footer{display:flex!important;flex-direction:column;gap:10px}
+.company-card-footer .company-card-action,.company-card-footer .bc-company-manage{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:12px;font-weight:700;cursor:pointer;text-decoration:none}
+.company-card-footer .bc-company-manage{background:#27272A;color:#fff!important}
+.company-card-footer .bc-company-manage:hover{background:#3F3F46}
