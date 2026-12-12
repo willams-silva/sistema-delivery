@@ -54,7 +54,7 @@ HTML;
 		<big><a href="#" class="btn btn-secondary btn-sm" onclick="recursos('{$id}', '{$nome}')" title="Recursos do Plano"><i class="fa fa-plus-square-o "></i></a></big>
 
 		<a class="btn btn-success-light btn-sm" href="#" onclick="ativar('{$id}', '{$acao}')" title="{$titulo_link}"><i class="fa {$icone} "></i></a>
-<input type="checkbox" id="seletor-{$id}" onchange="selecionar('{$id}')" aria-label="Selecionar plano"></div></article>
+</div></article>
 HTML;
 	}
 
