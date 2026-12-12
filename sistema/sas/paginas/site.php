@@ -59,7 +59,11 @@ $nova_posicao_perguntas = $posicao_perguntas + 1;
 
 ?>
 
-<div class="justify-content-between" style="margin-top: 20px">
+<style>
+.bc-site-heading{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:24px;margin:24px 0;color:#18181b}.bc-site-heading>i{font-size:34px;color:#ea580c}.bc-site-heading h2{margin:0;font-size:28px;font-weight:750}.bc-site-heading small{color:#52525b}.bc-site-tabs .nav-tabs{display:flex;flex-wrap:wrap;gap:10px;border:0}.bc-site-tabs .nav-link{background:#fff!important;color:#18181b!important;border:1px solid #ddd!important;border-radius:10px!important;padding:14px 22px}.bc-site-tabs .nav-link.active{background:#18181b!important;color:#fff!important;border-bottom:2px solid #ea580c!important}.bc-site-form .tab-pane{background:#fff!important;color:#18181b!important;border-radius:20px;padding:24px;overflow:hidden}.bc-site-form .row{row-gap:12px;margin-bottom:20px}.bc-site-form label{color:#18181b!important;margin-bottom:8px}.bc-site-form :is(.form-control,.form-select){background-color:#fff!important;color:#18181b!important;border:1px solid #d4d4d8!important;border-radius:10px!important;min-height:46px;max-width:100%;color-scheme:light}.bc-site-form :is(.form-control,.form-select):focus{border-color:#c2410c!important;box-shadow:0 0 0 2px #ea580c22!important}.bc-site-form input::placeholder{color:#71717a!important}.bc-site-form input::file-selector-button{background:#f4f4f5!important;color:#18181b!important;border:0!important}.bc-site-form .btn-primary,.bc-site-form .btn-success{background:#c2410c!important;color:white!important;border:0!important;border-radius:10px!important;padding:13px 20px;white-space:normal}.bc-site-form #nav-home img{display:block;width:100%!important;max-width:180px;height:100px!important;object-fit:contain;border-radius:12px;background:#fafafa;border:1px solid #e4e4e7}.bc-site-form #target_fundo_topo_mobile{height:130px!important}.bc-site-form :is(#listar_recursos,#listar_perguntas){overflow-x:auto}.bc-site-form table{background:#fff!important;color:#18181b!important}.bc-site-form table thead th{background:#18181b!important;color:white!important;border-bottom:2px solid #ea580c!important}.bc-site-form table tbody td{background:#fff!important;color:#18181b!important;border-color:#e4e4e7!important}.bc-site-form table tbody tr:nth-child(even) td{background:#fafafa!important}.bc-site-form :is(.dataTables_wrapper,.dataTables_info,.dataTables_length,.dataTables_filter){color:#18181b!important}.bc-site-form .dataTables_wrapper :is(input,select){background:#fff!important;color:#18181b!important;border:1px solid #ddd!important;border-radius:8px}.bc-site-form .btn-info-light{background:#e0f2fe!important;color:#155e75!important;border:1px solid currentColor!important;border-radius:10px!important}.bc-site-form .btn-danger-light{background:#fee2e2!important;color:#b91c1c!important;border:1px solid currentColor!important;border-radius:10px!important}@media(max-width:767px){.bc-site-form .tab-pane{padding:16px}.bc-site-heading{padding:18px}.bc-site-tabs .nav-link{padding:12px}}
+</style>
+<div class="bc-site-heading"><i class="fa fa-globe"></i><div><h2>Site ERP</h2><small>Gerencie o conteúdo e a identidade visual do site</small></div></div>
+<div class="justify-content-between bc-site-tabs">
 	<nav style="margin-bottom: 20px">
 		<div class="nav nav-tabs" id="nav-tab" role="tablist">
 			<button class="nav-link active" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home" type="button"
@@ -77,7 +81,7 @@ $nova_posicao_perguntas = $posicao_perguntas + 1;
 	<i class="fa fa-question "></i>
 Perguntas</button>
 
-<button class="nav-link" id="nav-perguntas-tab" data-bs-toggle="tab"
+<button class="nav-link" id="nav-rodape-tab" data-bs-toggle="tab"
 data-bs-target="#nav-rodape" type="button" role="tab" aria-controls="nav-rodape" aria-selected="false">
 <i class="fa fa-globe "></i>
 Rodapé</button>
@@ -85,7 +89,7 @@ Rodapé</button>
 </nav>
 </div>
 
-<form id="form">
+<form id="form" class="bc-site-form">
 	<div class="tab-content" id="nav-tabContent">
 		<div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
 
@@ -129,11 +133,11 @@ Rodapé</button>
 				</div>
 
 
-				<div class="col-md-5 mb-2">
+				<div class="col-md-4 mb-2">
 					<label>Fundo Topo (Vertical) Ex:500 x 900  <a title="Excluir Imagem" href="#" onclick="excluirFundoMobile('0')"><i class="fa fa-trash-can text-danger"></i></a></label>
 					<input type="file" class="form-control" id="fundo_topo_mobile" name="fundo_topo_mobile" onchange="carregarImgFundoTopoMobile()">
 				</div>
-				<div class="col-md-1">
+				<div class="col-md-2">
 					<img width="100px" id="target_fundo_topo_mobile" src="../img/logos/<?php echo $fundo_topo_mobile ?>">
 				</div>
 			</div>
@@ -280,7 +284,7 @@ Rodapé</button>
 
 
 
-		<div class="tab-pane fade" id="nav-perguntas" role="perguntas" aria-labelledby="nav-perguntas-tab">
+		<div class="tab-pane fade" id="nav-perguntas" role="tabpanel" aria-labelledby="nav-perguntas-tab">
 			
 			<div class="row">
 				<div class="col-md-10 mb-2  needs-validation was-validated">
@@ -333,7 +337,7 @@ Rodapé</button>
 
 
 
-		<div class="tab-pane fade" id="nav-rodape" role="rodape" aria-labelledby="nav-rodape-tab">
+		<div class="tab-pane fade" id="nav-rodape" role="tabpanel" aria-labelledby="nav-rodape-tab">
 			
 			<div class="row">
 
