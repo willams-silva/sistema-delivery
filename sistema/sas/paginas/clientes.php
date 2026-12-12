@@ -37,10 +37,11 @@ if (@$clientes == 'ocultar') {
 #modalForm .modal-body .form-control,#modalForm .modal-body .form-select{border-radius:9px;min-height:40px}
 #modalForm .modal-body .form-control:focus,#modalForm .modal-body .form-select:focus{border-color:#ffc400;box-shadow:0 0 0 3px rgba(255,196,0,.16)}
 @media(max-width:767px){.bc-empresas-page .breadcrumb-header{padding:12px}.bc-empresas-page .left-content{gap:8px}.bc-empresas-page .left-content>.btn{font-size:12px;padding:9px 12px}.bc-empresas-page .left-content>.btn-success{margin-left:0!important}.bc-empresas-page .card-body{padding:12px}.bc-empresas-page #tabela{font-size:12px}}
-</style>
+.bc-empresas-page .bc-company-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(180px,300px);align-items:center;gap:20px;background:#fff!important;margin-top:24px!important}.bc-top-title{display:flex;align-items:center;gap:14px;color:#18181B}.bc-top-title i{font-size:36px;color:#EA580C}.bc-top-title h2{font-size:28px;font-weight:750;margin:0;color:#18181B}.bc-top-title small{color:#52525B}.bc-company-top #bc-tile-search{width:100%;padding:12px 14px;border:1px solid #EA580C;border-radius:10px;background:white;color:#18181B}.bc-company-top .left-content{justify-content:center}.bc-empresas-page .bc-tile-toolbar{display:none!important}@media(max-width:1100px){.bc-empresas-page .bc-company-top{grid-template-columns:1fr 1fr}.bc-company-top #bc-tile-search{grid-column:1/-1}}@media(max-width:650px){.bc-empresas-page .bc-company-top{grid-template-columns:1fr}.bc-company-top .left-content{justify-content:flex-start}}</style>
 
 <div class="bc-empresas-page">
-<div class="breadcrumb-header justify-content-between">
+<div class="breadcrumb-header bc-company-top">
+<div class="bc-top-title"><i class="fa fa-building" aria-hidden="true"></i><div><h2>Empresas</h2><small>Gerencie as empresas cadastradas no sistema</small></div></div>
 	<div class="left-content mt-2">
 		<a class="btn ripple btn-primary text-white" onclick="inserir()" type="button"><i class="fe fe-user-plus me-1"></i>
 			Adicionar Empresa</a>
@@ -49,6 +50,7 @@ if (@$clientes == 'ocultar') {
 		<a class="btn btn-danger" href="#" onclick="deletarSel()" title="Excluir" id="btn-deletar"
 			style="display:none"><i class="fe fe-trash-2"></i> Deletar</a>
 	</div>
+<input id="bc-tile-search" placeholder="Buscar empresa..." aria-label="Buscar empresa">
 </div>
 
 
