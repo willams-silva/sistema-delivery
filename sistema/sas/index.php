@@ -310,6 +310,12 @@ html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) .input-group-text{b
 html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) .modal-footer{border-top:1px solid #e5e7eb!important}
 html body :is(#modalRelFin,#modalRelSinDesp,#modalRelSinRec) .modal-footer .btn-primary{background:#c2410c!important;border:0!important;border-radius:10px!important;color:#fff!important}
 </style>
+<style id="bc-sas-footer-gap">
+html body.app .page{background:#f3f3f3!important}
+html body.app .main-content.app-content{background:#f3f3f3!important;border-bottom:0!important;box-shadow:none!important}
+html body.app .main-footer{margin-top:0!important;border-top:2px solid #EA580C!important;background:#18181B!important;box-shadow:none!important}
+html body.app .main-footer::before,html body.app .main-footer::after{background:transparent!important;box-shadow:none!important}
+</style>
 </head>
 
 <body class="ltr main-body app sidebar-mini">
