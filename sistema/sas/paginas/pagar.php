@@ -35,13 +35,19 @@ if (@count($res2) > 0) {
 .card-group:has(#total_vencidas)>.card:focus-within{outline:3px solid #ffc400;outline-offset:2px}
 @media(max-width:1000px){.card-group:has(#total_vencidas){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:575px){.card-group:has(#total_vencidas){grid-template-columns:minmax(0,1fr);gap:10px}.card-group:has(#total_vencidas)>.card{min-height:92px}}
+ 
+#bc-pagar{padding-top:20px}.bc-pagar-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-radius:18px;padding:18px 22px;margin-bottom:24px}.bc-pagar-title{display:flex;align-items:center;gap:14px;margin-right:auto;color:#18181b}.bc-pagar-title>i{font-size:32px;color:#c2410c}.bc-pagar-title h2{font-weight:800;margin:0}.bc-pagar-toolbar>a.btn-primary{background:#18181b!important;border-color:#18181b!important;margin:0!important}.bc-pagar-toolbar .btn{border-radius:12px;min-height:44px}.bc-pagar-toolbar>div[style]{position:static!important;margin:0!important}.bc-pagar-toolbar .cab_mobile{display:none}.bc-pagar-toolbar input[type=date]{background:white!important;color:#18181b!important;border:1px solid #ddd;border-radius:10px;padding:8px;width:auto!important;height:44px!important}
+#bc-pagar .card-group>.card{background:#18181b!important;border:0!important;border-radius:20px!important}#bc-pagar .card-group .card-header{background:#18181b!important;border-bottom:0!important}#bc-pagar .card-corpo{background:#18181b!important}#bc-pagar .card-corpo h5 span{color:#fff!important;background:transparent!important}
+body:has(#bc-pagar) .custom-card:has(>#listar){background:white!important;border:0!important;border-radius:20px!important}body:has(#bc-pagar) #listar{background:white!important;color:#18181b!important;border-radius:20px!important}
+.bc-pagar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:22px}.bc-pagar-item{background:white;border-radius:20px;overflow:hidden;box-shadow:0 6px 20px #0001;display:flex;flex-direction:column}.bc-pagar-head{background:linear-gradient(115deg,#18181b 65%,#c2410c);color:white;padding:22px;font-weight:700;overflow-wrap:anywhere}.bc-pagar-info{padding:18px 22px;display:grid;grid-template-columns:1fr 1fr;gap:12px;color:#18181b;overflow-wrap:anywhere}.bc-pagar-info strong{display:block;font-size:12px;color:#666}.bc-pagar-actions{padding:0 22px 20px;display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.bc-pagar-actions .btn{border-radius:9px!important;min-width:38px;min-height:38px;display:inline-flex;align-items:center;justify-content:center}.bc-pagar-actions .ocultar{display:none!important}.bc-pagar-item[hidden]{display:none!important}.bc-pagar-search{width:100%;max-width:340px;margin-bottom:20px;border:1px solid #c2410c;border-radius:10px;padding:12px;background:white;color:#18181b}
+body:has(#bc-pagar) .modal-content{background:white!important;color:#18181b!important;border-radius:20px!important;overflow:hidden}body:has(#bc-pagar) .modal-header{background:#18181b!important;color:white!important;border-bottom:2px solid #c2410c!important}body:has(#bc-pagar) .modal-body,body:has(#bc-pagar) .modal-footer{background:white!important;color:#18181b!important}body:has(#bc-pagar) .modal-body label{color:#18181b!important}body:has(#bc-pagar) .modal-body :is(.form-control,.form-select,.select2-selection){background:white!important;color:#18181b!important;border:1px solid #ddd!important;border-radius:10px!important}body:has(#bc-pagar) .modal-body .input-group{gap:6px}body:has(#bc-pagar) .modal-body .input-group-text{background:#fff4e8!important;color:#c2410c!important;border-radius:10px!important}body:has(#bc-pagar) .modal-body td{background:white!important;color:#18181b!important;border-color:#ddd!important}body:has(#bc-pagar) .modal-body td.bg-primary{background:#f5f5f5!important}body:has(#bc-pagar) .modal-body img{border-radius:12px}
 </style>
 
-<div class="justify-content-between">
+<div id="bc-pagar" class="justify-content-between">
 	<form action="rel/pagar_class.php" target="_blank" method="POST">
-		<div class="left-content mt-2">
+		<div class="left-content mt-2"><div class="bc-pagar-toolbar"><div class="bc-pagar-title"><i class="fa fa-wallet"></i><div><h2>Contas a Pagar</h2><small>Gerencie as despesas do sistema</small></div></div>
 			<a style="margin-bottom: 20px; margin-top: 20px" class="btn ripple btn-primary text-white" onclick="inserir()"
-				type="button"><i class="fe fe-plus me-2"></i>Adicionar Conta</a>
+				type="button"><i class="fe fe-plus me-2"></i>Cadastrar Conta</a>
 			<div style="display: inline-block; position:absolute; right:10px; margin-bottom: 10px">
 				<button style="width:40px" type="submit" class="btn btn-danger ocultar_mobile_app" title="Gerar Relatório"><i
 						class="fa fa-file-pdf-o"></i></button>
@@ -62,7 +68,7 @@ if (@count($res2) > 0) {
 			</div>
 
 
-			<div class="card-group" style="margin-bottom: -30px">
+			</div><div class="card-group" style="margin-bottom: -30px">
 				<div class="card text-center mb-5" style="width: 100%; margin-right: 10px; border-radius: 10px; height:90px">
 					<a class="text-white" href="#"
 						onclick="$('#tipo_data_filtro').val('Vencidas'); $('#pago').val('Vencidas'); buscar(); ">
@@ -106,7 +112,7 @@ if (@count($res2) > 0) {
 				<div class="card text-center mb-5" style="width: 100%; margin-right: 10px; border-radius: 10px; height:90px">
 					<a href="#" onclick=" $('#tipo_data_filtro').val('Recebidas'); $('#pago').val('Sim'); buscar();">
 						<div class="card-header" style="background: #2b7a00">
-							Recebidas
+							Pagas
 							<i class="fa fa-external-link pull-right"></i>
 						</div>
 						<div class="card-corpo">
