@@ -247,7 +247,13 @@ html body.app .main-footer{border-top:2px solid #EA580C!important}
 html body.app .main-footer strong{color:#FB923C!important}
 </style>
 <style id="bc-saas-placeholder">html body img[src$="sem-foto.png"],html body img[src$="sem-foto.jpg"],html body img[src$="sem-foto.jpeg"],html body img[src$="sem-foto.webp"]{content:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2216%22%20fill%3D%22%23fff1e5%22%2F%3E%3Cg%20stroke%3D%22%23c2410c%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2217%22%20y%3D%2216%22%20width%3D%2243%22%20height%3D%2236%22%20rx%3D%226%22%20fill%3D%22%23fed7aa%22%20transform%3D%22rotate(-9%2038%2034)%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2223%22%20width%3D%2243%22%20height%3D%2236%22%20rx%3D%226%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%224%22%20fill%3D%22%23fb923c%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M25%2053l13-13%209%208%207-7%208%2012%22%20fill%3D%22%23fdba74%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%2260%22%20r%3D%2212%22%20fill%3D%22%23ea580c%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M61%2054v12m-6-6h12%22%20stroke%3D%22white%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E")!important;border-radius:14px!important;object-fit:contain!important;background:#fff1e5!important;}</style>
-</head>
+<style id="bc-saas-checkboxes">
+html body input[type="checkbox"]:not([role="switch"]):not(.form-switch input){appearance:auto!important;accent-color:#c2410c!important;color-scheme:light!important;background-color:#fff!important;border-color:#a1a1aa!important;vertical-align:middle!important}
+html body input[type="checkbox"]:not([role="switch"]):not(.form-switch input):checked{background-color:#c2410c!important;border-color:#c2410c!important}
+html body #modalPermissoes .modal-header #input-todos{position:static!important;float:none!important;margin:0!important;flex-shrink:0;align-self:center!important;vertical-align:middle!important}
+html body #modalPermissoes .modal-header span:has(>#input-todos){display:inline-flex!important;align-items:center!important;gap:8px!important;line-height:1.4!important}
+html body #modalPermissoes .modal-header span:has(>#input-todos)>label{margin:0!important;padding:0!important;line-height:1.4!important;align-self:center!important}
+</style></head>
 
 <body class="ltr main-body app sidebar-mini">
 
