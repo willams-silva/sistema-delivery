@@ -16,8 +16,9 @@ $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
 if ($linhas > 0) {
 echo <<<HTML
-<small>
-	<table class="table table-hover table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
+<style>
+#bc-company-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:18px 0;color:#18181B} .bc-company-tile{background:white;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px #0002;min-width:0}.bc-tile-head{display:flex;align-items:center;gap:12px;padding:18px;background:linear-gradient(125deg,#18181B 65%,#C2410C);color:white}.bc-tile-head img{width:62px;height:62px;object-fit:contain;background:white;border-radius:12px}.bc-tile-head strong{flex:1;overflow-wrap:anywhere}.bc-tile-body{padding:18px;display:grid;gap:10px}.bc-tile-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;overflow-wrap:anywhere}.bc-tile-actions{display:flex;flex-wrap:wrap;gap:6px}.bc-tile-actions a{min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center}.bc-tile-actions [data-bc-edit-id]{background:#27272A!important;color:white!important;order:9;flex:1}.bc-tile-actions [data-bc-edit-id] i{color:white!important}.bc-tile-actions [data-bc-edit-id]:after{content:"Editar";margin-left:6px}.bc-tile-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#18181B}.bc-tile-toolbar input{background:white;color:#18181B;border:1px solid #EA580C;border-radius:10px;padding:10px 14px}.bc-tile-head .badge{white-space:nowrap}.bc-tile-head a{color:white!important}.bc-company-tile[hidden]{display:none!important}@media(max-width:1200px){#bc-company-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){#bc-company-grid{grid-template-columns:1fr}.bc-tile-details{grid-template-columns:1fr}}
+</style><div class="bc-tile-toolbar"><strong>Empresas cadastradas</strong><input id="bc-tile-search" placeholder="Buscar empresa..." aria-label="Buscar empresa"></div><div id="bc-company-grid"><template><table class="table table-hover table-bordered text-nowrap border-bottom dt-responsive" id="tabela">
 	<thead>
 	<tr>
 	<th align="center" width="5%" class="text-center">Selecionar</th>
@@ -29,8 +30,7 @@ echo <<<HTML
 	<th >Data Cadastro</th>
 	<th>Ações</th>
 	</tr>
-	</thead>
-	<tbody>
+	</thead></table></template>
 HTML;
 
 	for ($i = 0; $i < $linhas; $i++) {
@@ -165,20 +165,18 @@ if ($logo_painel == "" || !file_exists("../../../img/".$logo_painel)) {
 		$nomeF = mb_strimwidth($nome, 0, 40, "...");
 
 		echo <<<HTML
-<tr style="background: {$debito2}">
-<td align="center">
+<article class="bc-company-tile"><div class="bc-tile-head"><img src="../img/{$logo}" alt="Logo"><strong><a href="#" onclick="abrirEmpresa('{$id}');return false;">{$nomeF}</a> {$mostrar_dias_teste}</strong><span class="badge {$cor_ativo}">{$ativo}</span></div><div class="bc-tile-body"><div class="bc-tile-details">
+<div>
 <div class="custom-checkbox custom-control">
 <input type="checkbox" class="custom-control-input" id="seletor-{$id}" onchange="selecionar('{$id}')">
 <label for="seletor-{$id}" class="custom-control-label mt-1 text-dark"></label>
 </div>
-</td>
-<td style="color:{$classe_ativo}" class="{$debito}"> <a title="Acessar Empresa" style="text-decoration: underline;" href="#" onclick="abrirEmpresa('{$id}')">{$nomeF}</a> {$mostrar_dias_teste}</td>
-<td style="color:{$classe_ativo}">{$telefone}</td>
-<td style="color:{$classe_ativo}">{$email}</td>
-<td><span class="badge font-weight-semibold {$cor_ativo} tx-12" style="width:90%;">{$ativo}</span></td>
-<td><span class="badge font-weight-semibold {$cor_adm} tx-12" style="width:90%;">{$tipo_pessoa}</span></td>
-<td style="color:{$classe_ativo}">{$data_cadF}</td>
-<td>
+</div>
+<div><i class="fa fa-phone"></i> {$telefone}</div>
+<div><i class="fa fa-envelope"></i> {$email}</div>
+
+<div><i class="fa fa-user"></i> {$tipo_pessoa}</div>
+<div><i class="fa fa-calendar"></i> {$data_cadF}</div></div><div class="bc-tile-actions">
 <a class="btn btn-info-light btn-sm" class="" href="#" onclick="editar('{$id}','{$nome}','{$email}','{$telefone}','{$endereco}','{$cpf}','{$tipo_pessoa}','{$data_nascF}','{$numero}','{$bairro}','{$cidade}','{$estado}','{$cep}','{$complemento}','{$dias_teste}','{$mensalidade}','{$logo}','{$icone}','{$logo_rel}','{$logo_painel}','{$plano}','{$url_site}','{$frequencia}','{$dispositivos}')" data-bc-edit-id="{$id}" title="Editar Dados"><i class="fa fa-edit text-info"></i></a>
 
 <a class="btn btn-danger-light btn-sm" href="#" onclick="excluir('{$id}')" title="Excluir"><i class="fa fa-trash-can text-danger"></i></a>
@@ -197,8 +195,7 @@ if ($logo_painel == "" || !file_exists("../../../img/".$logo_painel)) {
 <a class="btn btn-primary-light btn-sm"  href="#" onclick="permissoes('{$id}', '{$nome}')" title="Dar Permissões Recursos"><i class="fa fa-lock "></i></a>
 
 
-</td>
-</tr>
+</div></div></article>
 HTML;
 	}
 } else {
@@ -207,29 +204,14 @@ HTML;
 
 
 echo <<<HTML
-</tbody>
-<small><div align="center" id="mensagem-excluir"></div></small>
-</table>
+</div><div id="bc-tile-count"></div><div align="center" id="mensagem-excluir"></div>
 HTML;
 ?>
 
 
 
-<script type="text/javascript">
-	$(document).ready(function() {
-
-		 if ($.fn.DataTable.isDataTable('#tabela')) {
-        $('#tabela').DataTable().destroy();
-    }
-    
-		$('#tabela').DataTable({
-			"language": {
-				//"url" : '//cdn.datatables.net/plug-ins/1.13.2/i18n/pt-BR.json'
-			},
-			"ordering": false,
-			"stateSave": true
-		});
-	});
+<script>
+(function(){const input=document.getElementById('bc-tile-search');if(!input)return;const cards=Array.from(document.querySelectorAll('.bc-company-tile'));function filter(){let n=0;cards.forEach(c=>{c.hidden=!c.textContent.toLowerCase().includes(input.value.toLowerCase());if(!c.hidden)n++});document.getElementById('bc-tile-count').textContent='Mostrando '+n+' de '+cards.length+' empresas';}input.addEventListener('input',filter);filter();})();
 </script>
 
 <script type="text/javascript">
