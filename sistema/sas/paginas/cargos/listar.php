@@ -12,7 +12,7 @@ $id = (int)$cargo['id'];
 $nome = htmlspecialchars($cargo['nome'], ENT_QUOTES, 'UTF-8');
 $jsNome = htmlspecialchars(json_encode($cargo['nome'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8');
 echo <<<HTML
-<article class="bc-cargo"><div class="bc-cargo-head"><i class="fa fa-id-card"></i><span>{$nome}</span></div><div class="bc-cargo-actions"><button type="button" class="btn btn-info-light" onclick="editar({$id},{$jsNome})" title="Editar Cargo" aria-label="Editar Cargo"><i class="fa fa-edit"></i></button><button type="button" class="btn btn-danger-light" onclick="excluir('{$id}')" title="Excluir Cargo" aria-label="Excluir Cargo"><i class="fa fa-trash-can"></i></button><input type="checkbox" id="seletor-{$id}" onchange="selecionar('{$id}')" aria-label="Selecionar cargo"></div></article>
+<article class="bc-cargo"><div class="bc-cargo-head"><i class="fa fa-id-card"></i><span>{$nome}</span></div><div class="bc-cargo-actions"><button type="button" class="btn btn-info-light" onclick="editar({$id},{$jsNome})" title="Editar Cargo" aria-label="Editar Cargo"><i class="fa fa-edit"></i></button><button type="button" class="btn btn-danger-light" onclick="excluir('{$id}')" title="Excluir Cargo" aria-label="Excluir Cargo"><i class="fa fa-trash-can"></i></button></div></article>
 HTML;
 }
 echo '</div><div id="mensagem-excluir"></div>';
