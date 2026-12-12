@@ -15,7 +15,7 @@ $taxaHtml = htmlspecialchars((string)$taxa, ENT_QUOTES, 'UTF-8');
 $args = htmlspecialchars(json_encode($item['frequencia'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8');
 $taxaJs = htmlspecialchars(json_encode($taxa), ENT_QUOTES, 'UTF-8');
 echo <<<HTML
-<article class="bc-frequencia"><div class="bc-frequencia-head"><i class="fa fa-calendar"></i><span>{$nome}</span></div><div class="bc-frequencia-info">Dias: <strong>{$taxaHtml}</strong></div><div class="bc-frequencia-actions"><button type="button" class="btn btn-info-light" onclick="editar({$id},{$args},{$taxaJs})" title="Editar" aria-label="Editar"><i class="fa fa-edit"></i></button><button type="button" class="btn btn-danger-light" onclick="excluir('{$id}')" title="Excluir" aria-label="Excluir"><i class="fa fa-trash-can"></i></button><input type="checkbox" id="seletor-{$id}" onchange="selecionar('{$id}')" aria-label="Selecionar frequência"></div></article>
+<article class="bc-frequencia"><div class="bc-frequencia-head"><i class="fa fa-calendar"></i><span>{$nome}</span></div><div class="bc-frequencia-info">Dias: <strong>{$taxaHtml}</strong></div><div class="bc-frequencia-actions"><button type="button" class="btn btn-info-light" onclick="editar({$id},{$args},{$taxaJs})" title="Editar" aria-label="Editar"><i class="fa fa-edit"></i></button><button type="button" class="btn btn-danger-light" onclick="excluir('{$id}')" title="Excluir" aria-label="Excluir"><i class="fa fa-trash-can"></i></button></div></article>
 HTML;
 }
 echo '</div><div id="mensagem-excluir"></div>';
