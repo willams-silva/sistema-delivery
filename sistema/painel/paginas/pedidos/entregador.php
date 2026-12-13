@@ -1,29 +1,55 @@
 <?php
-@session_start();
-$id_empresa = $_SESSION['empresa'];
-require_once("../../../conexao.php");
-require_once("../../buscar_config.php");
-if($id_empresa == ""){
-  echo 'Sem Sessão da Empresa, refaça o Login!';
-  exit();
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+require_once __DIR__ . '/../../../conexao.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit('Método não permitido'); }
+$empresa = (int) ($_SESSION['empresa'] ?? 0);
+$operador = (int) ($_SESSION['id'] ?? 0);
+if ($empresa < 1 || $operador < 1 || empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
+$stmt = $pdo->prepare("SELECT empresa, nivel FROM usuarios WHERE id = ? AND ativo = 'Sim' LIMIT 1");
+$stmt->execute([$operador]);
+$user = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$user || ((int)$user['empresa'] !== $empresa && !((int)$user['empresa'] === 0 && $user['nivel'] === 'Administrador'))) { http_response_code(403); exit('Operador não autorizado'); }
+if ($user['nivel'] !== 'Administrador') {
+    $stmt = $pdo->prepare("SELECT 1 FROM usuarios_permissoes up JOIN acessos a ON a.id = up.permissao WHERE up.usuario = ? AND a.empresa = ? AND a.chave = 'pedidos' LIMIT 1");
+    $stmt->execute([$operador, $empresa]);
+    if (!$stmt->fetchColumn()) { http_response_code(403); exit('Sem permissão para gerenciar pedidos'); }
 }
-$id_usuario = $_SESSION['id'];
-
-$tabela = 'vendas';
-
-$id = $_POST['id'];
-$id_pedido = $_POST['id'];
-$entregador = $_POST['entregador'];
-
-$pdo->query("UPDATE $tabela SET entregador = '$entregador' where id = '$id'");
-
-echo 'Salvo com Sucesso';
 
 
-//BUSCAR AS INFORMAÇÕES DO PEDIDO
-$query = $pdo->query("SELECT * from vendas where id = '$id' ");
-$res = $query->fetchAll(PDO::FETCH_ASSOC);
-
+$id_empresa=$empresa;
+$id_usuario=$operador;
+require_once("../../buscar_config.php");
+$id=filter_var($_POST['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+$entregador=filter_var($_POST['entregador']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+if (!$id || !$entregador) exit('Pedido ou entregador inválido');
+$id_pedido=$id;
+try {
+ $pdo->beginTransaction();
+ $q=$pdo->prepare("SELECT * FROM vendas WHERE id=? AND empresa=? FOR UPDATE");
+ $q->execute([$id,$empresa]);
+ $v=$q->fetch(PDO::FETCH_ASSOC);
+ if (!$v || $v['entrega']!=='Delivery' || in_array($v['status'],['Cancelado','Finalizado'],true)) throw new RuntimeException('Pedido indisponível');
+ $q=$pdo->prepare("SELECT id FROM usuarios WHERE id=? AND empresa=? AND ativo='Sim' AND nivel IN ('Entregador','Motoboy','Motoboys','Entregadores')");
+ $q->execute([$entregador,$empresa]);
+ if (!$q->fetchColumn()) throw new RuntimeException('Entregador inválido');
+ $q=$pdo->prepare("SELECT id,funcionario FROM pagar WHERE empresa=? AND referencia='Comissão' AND comissao='Entregador' AND id_ref=? FOR UPDATE");
+ $q->execute([$empresa,$v['pedido']]);
+ $comissoes=$q->fetchAll(PDO::FETCH_ASSOC);
+ if ($comissoes) {
+  if (count($comissoes)===1 && (int)$v['entregador']===$entregador && (int)$comissoes[0]['funcionario']===$entregador) { $pdo->commit(); exit('Salvo com Sucesso'); }
+  throw new RuntimeException('Comissão existente: revise no financeiro antes de trocar o entregador');
+ }
+ $q=$pdo->prepare("UPDATE vendas SET entregador=? WHERE id=? AND empresa=?");
+ if (!$q->execute([$entregador,$id,$empresa])) throw new RuntimeException('Falha ao vincular');
+ $q=$pdo->prepare("INSERT INTO pagar SET descricao='Comissão Entrega',tipo='Comissão',valor=?,data_lanc=CURDATE(),vencimento=CURDATE(),usuario_lanc=?,foto='sem-foto.png',arquivo='sem-foto.jpg',pessoa=0,pago='Não',funcionario=?,referencia='Comissão',id_ref=?,comissao='Entregador',empresa=?");
+ if (!$q->execute([$v['taxa_entrega'],$operador,$entregador,$v['pedido'],$empresa])) throw new RuntimeException('Falha na comissão');
+ $pdo->commit();
+ $res=[$v];
+} catch(Throwable $e) {
+ if ($pdo->inTransaction()) $pdo->rollBack();
+ error_log('Vinculação entregador: '.$e->getMessage());
+ exit('Não foi possível vincular. Confira o pedido, entregador e comissão no financeiro.');
+}
 $id = $res[0]['id'];
 $cliente = $res[0]['cliente'];
 $valor = $res[0]['valor'];
@@ -57,7 +83,8 @@ $valor_dos_itensF = number_format($valor_dos_itens, 2, ',', '.');
 
 $hora_pedido = date('H:i', strtotime("+$previsao_entrega minutes", strtotime($hora)));
 
-$query2 = $pdo->query("SELECT * FROM clientes where id = '$cliente'");
+$query2 = $pdo->prepare("SELECT * FROM clientes WHERE id=? AND empresa=? ");
+$query2->execute([$cliente,$empresa]);
 $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
 $total_reg2 = @count($res2);
 
@@ -71,7 +98,8 @@ $total_reg2 = @count($res2);
 
 
 if ($api_whatsapp != 'Não') {
-  $query2 = $pdo->query("SELECT * FROM usuarios where id = '$entregador'");
+  $query2 = $pdo->prepare("SELECT * FROM usuarios WHERE id=? AND empresa=? ");
+$query2->execute([$entregador,$empresa]);
   $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
   $tel_entregador = $res2[0]['telefone'];
   $nome_entregador = $res2[0]['nome'];
@@ -94,7 +122,8 @@ if ($api_whatsapp != 'Não') {
 
   //ABAIXO É PARA PEGAR OS PRODUTOS COMPRADOS
   $nome_produto2 = '';
-  $res = $pdo->query("SELECT * from carrinho where pedido = '$id' order by id asc");
+  $res = $pdo->prepare("SELECT * FROM carrinho WHERE pedido=? AND empresa=?  order by id asc");
+$res->execute([$id,$empresa]);
   $dados = $res->fetchAll(PDO::FETCH_ASSOC);
   $linhas = count($dados);
 
@@ -117,7 +146,8 @@ if ($api_whatsapp != 'Não') {
     $categoria = $dados[$i]['categoria'];
     $valor_unitario = $dados[$i]['valor_unitario'];
 
-    $query2 = $pdo->query("SELECT * FROM variacoes where id = '$variacao'");
+    $query2 = $pdo->prepare("SELECT * FROM variacoes WHERE id=? AND empresa=? ");
+$query2->execute([$variacao,$empresa]);
     $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
     if (@count(@$res2) > 0) {
       $sigla_variacao = '(' . $res2[0]['sigla'] . ')';
@@ -132,7 +162,8 @@ if ($api_whatsapp != 'Não') {
     $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
     $id_do_item = @$res2[0]['id_item'];
 
-    $query2 = $pdo->query("SELECT * FROM itens_grade where id = '$id_do_item'");
+    $query2 = $pdo->prepare("SELECT * FROM itens_grade WHERE id=? AND empresa=? ");
+$query2->execute([$id_do_item,$empresa]);
     $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
     if (@$res2[0]['texto'] != "") {
       $sigla_grade = @$res2[0]['texto'];
@@ -140,7 +171,8 @@ if ($api_whatsapp != 'Não') {
       $sigla_grade = '';
     }
 
-    $query2 = $pdo->query("SELECT * FROM produtos where id = '$id_produto'");
+    $query2 = $pdo->prepare("SELECT * FROM produtos WHERE id=? AND empresa=? ");
+$query2->execute([$id_produto,$empresa]);
     $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
     if (@count(@$res2) > 0) {
       $nome_produto = $res2[0]['nome'];
@@ -215,7 +247,8 @@ if ($api_whatsapp != 'Não') {
 
 
     //percorrer as grades do produto
-    $query20 = $pdo->query("SELECT * FROM grades where produto = '$id_produto' and tipo_item != 'Variação'");
+    $query20 = $pdo->prepare("SELECT * FROM grades WHERE produto=? AND empresa=?  and tipo_item != 'Variação'");
+$query20->execute([$id_produto,$empresa]);
     $res20 = $query20->fetchAll(PDO::FETCH_ASSOC);
     $total_reg20 = @count($res20);
     if ($total_reg20 > 0) {
@@ -250,7 +283,8 @@ if ($api_whatsapp != 'Não') {
 
 
 
-            $query3 = $pdo->query("SELECT * FROM itens_grade where id = '$id_item'");
+            $query3 = $pdo->prepare("SELECT * FROM itens_grade WHERE id=? AND empresa=? ");
+$query3->execute([$id_item,$empresa]);
             $res3 = $query3->fetchAll(PDO::FETCH_ASSOC);
             $total_reg3 = @count($res3);
             $nome_item = $res3[0]['texto'];
@@ -300,7 +334,5 @@ if ($api_whatsapp != 'Não') {
 
 
 
-$query = $pdo->prepare("INSERT INTO pagar SET descricao = 'Comissão Entrega', tipo = 'Comissão', valor = :valor, data_lanc = curDate(), vencimento = curDate(), usuario_lanc = '$id_usuario', foto = 'sem-foto.png', arquivo = 'sem-foto.jpg', pessoa = '0', pago = 'Não', funcionario = '$entregador', referencia = 'Comissão', id_ref = '$n_pedido', comissao = 'Entregador', empresa = '$id_empresa' ");
-$query->bindValue(":valor", "$taxa_entrega");
-$query->execute();
-?>
+
+echo 'Salvo com Sucesso';
