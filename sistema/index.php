@@ -186,7 +186,7 @@ if (@$mensagem_auto == 'Sim' and strtotime($data_cobranca) != strtotime($data_at
 <style id="bora-comanda-login-theme">
 :root{--bc-navy:#061b3a;--bc-dark:#041229;--bc-yellow:#ffc400;--bc-light:#f5f8fd}
 body#pagina{background-color:var(--bc-dark)!important;color:var(--bc-navy);min-height:100vh}
-body#pagina{background:radial-gradient(ellipse at 20% 15%,#17375b 0%,#061b3a 48%,#041229 100%)!important;background-image:radial-gradient(ellipse at 20% 15%,#17375b 0%,#061b3a 48%,#041229 100%)!important}
+body#pagina{background:radial-gradient(ellipse at 20% 15%,#383838 0%,#191919 48%,#101010 100%)!important;background-image:radial-gradient(ellipse at 20% 15%,#383838 0%,#191919 48%,#101010 100%)!important}
 body#pagina .square-box{opacity:.14;pointer-events:none}
 body#pagina .page-single{min-height:100vh;display:flex;align-items:center}
 body#pagina .card-sigin-main{max-width:510px;width:100%;padding:12px!important}
@@ -232,8 +232,8 @@ body#pagina .form-check-input:checked{background-color:#c44a08!important;border-
 
 <?php
 $login_bg = basename((string)($fundo_login ?? ''));
-if ($login_bg !== '' && $login_bg !== 'sem-foto.png' && is_file(__DIR__ . '/img/' . $login_bg)) {
-    $login_bg_url = 'img/' . rawurlencode($login_bg) . '?v=' . filemtime(__DIR__ . '/img/' . $login_bg);
+if ($login_bg !== '' && $login_bg !== 'sem-foto.png' && is_file(dirname(__DIR__, 2) . '/upload_delivery/bora_comanda/' . $login_bg)) {
+    $login_bg_url = '/media-delivery.php?tipo=bora_comanda&arquivo=' . rawurlencode($login_bg);
 ?>
 body#pagina{background:#191919 url("<?php echo $login_bg_url; ?>") center center / cover no-repeat fixed!important}
 body#pagina .square-box{display:none!important}
