@@ -18,8 +18,18 @@ if (@$estoque == 'ocultar') {
 
 ?>
 <?php
-$bcEmpresa = (int)($_SESSION['empresa_admin'] ?? 0);
-if ($bcEmpresa <= 0) $bcEmpresa = (int)($_SESSION['empresa'] ?? 0);
+$bcEmpresa = (int)($_SESSION['empresa'] ?? 0);
+$bcOperador = (int)($_SESSION['id'] ?? 0);
+if ($bcEmpresa <= 0 || $bcOperador <= 0 || empty($_SESSION['aut_token_SaL1P'])) { echo 'Sessão inválida.'; return; }
+$bcAuth=$pdo->prepare("SELECT nivel FROM usuarios WHERE id=? AND empresa=? AND ativo='Sim'");
+$bcAuth->execute([$bcOperador,$bcEmpresa]);
+$bcNivel=$bcAuth->fetchColumn();
+if ($bcNivel===false) { echo 'Operador não autorizado.'; return; }
+if ($bcNivel!=='Administrador') {
+ $bcAuth=$pdo->prepare("SELECT 1 FROM usuarios_permissoes up JOIN acessos a ON a.id=up.permissao WHERE up.usuario=? AND a.empresa=? AND a.chave='estoque' LIMIT 1");
+ $bcAuth->execute([$bcOperador,$bcEmpresa]);
+ if (!$bcAuth->fetchColumn()) { echo 'Sem permissão.'; return; }
+}
 $bcEsc = static function($v){return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');};
 ?>
 <div class="card mb-3"><div class="card-body">
