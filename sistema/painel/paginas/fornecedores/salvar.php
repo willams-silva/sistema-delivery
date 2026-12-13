@@ -1,7 +1,9 @@
 <?php
-@session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+if (empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
 $id_empresa = (int) ($_SESSION['empresa'] ?? 0);
 $id_operador = (int) ($_SESSION['id'] ?? 0);
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit('Método não permitido'); }
 require_once("../../../conexao.php");
 require_once("../../buscar_config.php");
 if($id_empresa <= 0 || $id_operador <= 0){
@@ -9,7 +11,7 @@ if($id_empresa <= 0 || $id_operador <= 0){
 	exit();
 }
 $tabela = 'fornecedores';
-$operador = $pdo->prepare("SELECT nivel FROM usuarios WHERE id = :id AND empresa = :empresa LIMIT 1");
+$operador = $pdo->prepare("SELECT nivel FROM usuarios WHERE id = :id AND empresa = :empresa AND ativo = 'Sim' LIMIT 1");
 $operador->execute([':id' => $id_operador, ':empresa' => $id_empresa]);
 $nivel_operador = $operador->fetchColumn();
 if ($nivel_operador === false) {
@@ -31,7 +33,9 @@ $email = $_POST['email'];
 $telefone = $_POST['telefone'];
 $endereco = $_POST['endereco'];
 $pix = $_POST['pix'];
-$id = (int) ($_POST['id'] ?? 0);
+$id_raw = $_POST['id'] ?? '';
+$id = $id_raw === '' ? 0 : filter_var($id_raw,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
+if ($id === false) { http_response_code(400); exit('Registro inválido'); }
 if ($id > 0) {
     $verificar = $pdo->prepare("SELECT 1 FROM fornecedores WHERE id = :id AND empresa = :empresa LIMIT 1");
     $verificar->execute([':id' => $id, ':empresa' => $id_empresa]);
@@ -108,7 +112,7 @@ $query->bindValue(":estado", "$estado");
 $query->bindValue(":cep", "$cep");
 $query->bindValue(":cnpj", "$cnpj");
 $query->bindValue(":complemento", "$complemento");
-$query->execute();
+if (!$query->execute()) exit('Não foi possível salvar o registro');
 
 echo 'Salvo com Sucesso';
 
