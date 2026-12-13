@@ -1,10 +1,25 @@
 <?php
-require_once ("../../../conexao.php");
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+require_once __DIR__ . '/../../../conexao.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit('Método não permitido'); }
+$empresa = (int) ($_SESSION['empresa'] ?? 0);
+$operador = (int) ($_SESSION['id'] ?? 0);
+if ($empresa < 1 || $operador < 1 || empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
+$stmt = $pdo->prepare("SELECT empresa, nivel FROM usuarios WHERE id = ? AND ativo = 'Sim' LIMIT 1");
+$stmt->execute([$operador]);
+$user = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$user || ((int)$user['empresa'] !== $empresa && !((int)$user['empresa'] === 0 && $user['nivel'] === 'Administrador'))) { http_response_code(403); exit('Operador não autorizado'); }
+if ($user['nivel'] !== 'Administrador') {
+    $stmt = $pdo->prepare("SELECT 1 FROM usuarios_permissoes up JOIN acessos a ON a.id = up.permissao WHERE up.usuario = ? AND a.empresa = ? AND a.chave = 'produtos' LIMIT 1");
+    $stmt->execute([$operador, $empresa]);
+    if (!$stmt->fetchColumn()) { http_response_code(403); exit('Sem permissão para gerenciar produtos'); }
+}
 $tabela = 'itens_grade';
 
 $id = $_POST['id'];
 
-$query = $pdo->query("SELECT * FROM $tabela where grade = '$id' order by id desc");
+$query = $pdo->prepare("SELECT i.* FROM itens_grade i JOIN grades g ON g.id=i.grade AND g.empresa=i.empresa AND g.produto=i.produto WHERE i.grade=? AND i.empresa=? ORDER BY i.id DESC");
+$query->execute([(int)$id,$empresa]);
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $total_reg = @count($res);
 if ($total_reg > 0) {
