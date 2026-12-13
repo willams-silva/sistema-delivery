@@ -1,7 +1,24 @@
-<?php 
-@session_start();
-$id_usuario = $_SESSION['id'];
-require_once("../../../conexao.php");
+<?php
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+require_once __DIR__ . '/../../../conexao.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit('Método não permitido'); }
+$empresa = (int) ($_SESSION['empresa'] ?? 0);
+$operador = (int) ($_SESSION['id'] ?? 0);
+if ($empresa < 1 || $operador < 1 || empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
+$stmt = $pdo->prepare("SELECT empresa, nivel FROM usuarios WHERE id = ? AND ativo = 'Sim' LIMIT 1");
+$stmt->execute([$operador]);
+$user = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$user || ((int)$user['empresa'] !== $empresa && !((int)$user['empresa'] === 0 && $user['nivel'] === 'Administrador'))) { http_response_code(403); exit('Operador não autorizado'); }
+if ($user['nivel'] !== 'Administrador') {
+    $stmt = $pdo->prepare("SELECT 1 FROM usuarios_permissoes up JOIN acessos a ON a.id = up.permissao WHERE up.usuario = ? AND a.empresa = ? AND a.chave = 'pdv' LIMIT 1");
+    $stmt->execute([$operador, $empresa]);
+    if (!$stmt->fetchColumn()) { http_response_code(403); exit('Sem permissão para acessar o PDV'); }
+}
+
+
+
+$id_usuario=$operador;
+$id_empresa=$empresa;
 $_SESSION['sessao_usuario'] = $id_usuario;
 $nova_sessao = $id_usuario;
 $sessao = $id_usuario;
@@ -10,7 +27,10 @@ $sessao = $id_usuario;
 $tem_variação = "";
 $id_ab_mesa = $_SESSION['id_ab_mesa'];
 
-$id = $_POST['id'];
+$id=filter_var($_POST['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+$q=$pdo->prepare("SELECT 1 FROM categorias WHERE id=? AND empresa=? AND ativo='Sim'");
+$q->execute([$id,$empresa]);
+if (!$id || !$q->fetchColumn()) exit('Categoria indisponível');
 
 
 // garantir variáveis auxiliares
@@ -24,7 +44,8 @@ $BASE_IMG_PROD = 'images/produtos/'; // ajuste se precisar caminho absoluto/rela
 
     <?php
     // VARIAÇÕES DA CATEGORIA
-    $query = $pdo->query("SELECT * FROM variacoes_cat WHERE categoria = '$id' ORDER BY id ASC");
+    $query=$pdo->prepare("SELECT vc.* FROM variacoes_cat vc JOIN categorias c ON c.id=vc.categoria WHERE vc.categoria=? AND c.empresa=? ORDER BY vc.id ASC");
+$query->execute([$id,$empresa]);
     $res = $query->fetchAll(PDO::FETCH_ASSOC);
     $total_reg = @count($res);
     if ($total_reg > 0) {
@@ -52,7 +73,8 @@ $BASE_IMG_PROD = 'images/produtos/'; // ajuste se precisar caminho absoluto/rela
 
     <?php
     // BORDAS DA CATEGORIA
-    $query = $pdo->query("SELECT * FROM bordas WHERE categoria = '$id' AND ativo = 'Sim' ORDER BY id ASC");
+    $query = $pdo->prepare("SELECT * FROM bordas WHERE categoria=? AND empresa=?  AND ativo = 'Sim' ORDER BY id ASC");
+$query->execute([$id,$empresa]);
     $res = $query->fetchAll(PDO::FETCH_ASSOC);
     $total_reg = @count($res);
     if ($total_reg > 0) {
@@ -84,7 +106,8 @@ $BASE_IMG_PROD = 'images/produtos/'; // ajuste se precisar caminho absoluto/rela
     <span class="titulo-itens-pizza"><span style="margin-left:20px">Escolha <span id="quant_sabores"> os </span> sabores</span></span>
     <?php
     // PRODUTOS DA CATEGORIA
-    $query = $pdo->query("SELECT * FROM produtos WHERE categoria = '$id' AND ativo = 'Sim'");
+    $query = $pdo->prepare("SELECT * FROM produtos WHERE categoria=? AND empresa=?  AND ativo = 'Sim'");
+$query->execute([$id,$empresa]);
     $res = $query->fetchAll(PDO::FETCH_ASSOC);
     $total_reg = @count($res);
     if ($total_reg > 0) {
@@ -135,7 +158,8 @@ $BASE_IMG_PROD = 'images/produtos/'; // ajuste se precisar caminho absoluto/rela
 
                             <span onclick="selectPizzas('<?php echo $id_produto ?>')" class="valor-item-maior">
                                 <?php
-                                $query2 = $pdo->query("SELECT * FROM variacoes WHERE produto = '$id_produto' AND ativo = 'Sim'");
+                                $query2 = $pdo->prepare("SELECT * FROM variacoes WHERE produto=? AND empresa=?  AND ativo = 'Sim'");
+$query2->execute([$id_produto,$empresa]);
                                 $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
                                 $total_reg2 = @count($res2);
                                 if ($total_reg2 > 0) {
@@ -169,7 +193,8 @@ $BASE_IMG_PROD = 'images/produtos/'; // ajuste se precisar caminho absoluto/rela
 
     <?php
     // ADICIONAIS DA CATEGORIA
-    $query = $pdo->query("SELECT * FROM adicionais_cat WHERE categoria = '$id' AND ativo = 'Sim'");
+    $query = $pdo->prepare("SELECT * FROM adicionais_cat WHERE categoria=? AND empresa=?  AND ativo = 'Sim'");
+$query->execute([$id,$empresa]);
     $res = $query->fetchAll(PDO::FETCH_ASSOC);
     $total_reg = @count($res);
     if ($total_reg > 0) { ?>
