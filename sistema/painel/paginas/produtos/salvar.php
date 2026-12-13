@@ -1,7 +1,19 @@
 <?php
 @session_start();
-$id_empresa = $_SESSION['empresa'];
 require_once("../../../conexao.php");
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit('Método não permitido'); }
+$operador = (int) ($_SESSION['id'] ?? 0);
+$id_empresa = (int) ($_SESSION['empresa'] ?? 0);
+if ($operador < 1 || $id_empresa < 1 || empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
+$auth = $pdo->prepare("SELECT empresa, nivel FROM usuarios WHERE id = ? AND ativo = 'Sim'");
+$auth->execute([$operador]);
+$user = $auth->fetch(PDO::FETCH_ASSOC);
+if (!$user || ((int)$user['empresa'] !== $id_empresa && !((int)$user['empresa'] === 0 && $user['nivel'] === 'Administrador'))) { http_response_code(403); exit('Operador não autorizado'); }
+if ($user['nivel'] !== 'Administrador') {
+    $auth = $pdo->prepare("SELECT 1 FROM usuarios_permissoes up JOIN acessos a ON a.id = up.permissao WHERE up.usuario = ? AND a.empresa = ? AND a.chave = 'produtos' LIMIT 1");
+    $auth->execute([$operador, $id_empresa]);
+    if (!$auth->fetchColumn()) { http_response_code(403); exit('Sem permissão para gerenciar produtos'); }
+}
 require_once("../../buscar_config.php");
 if($id_empresa == ""){
 	echo 'Sem Sessão da Empresa, refaça o Login!';
@@ -9,7 +21,14 @@ if($id_empresa == ""){
 }
 $tabela = 'produtos';
 
-$id = $_POST['id'];
+$id = $_POST['id'] ?? '';
+if ($id !== '') {
+    $id = filter_var($id, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
+    if (!$id) { http_response_code(400); exit('Produto inválido'); }
+    $own = $pdo->prepare("SELECT 1 FROM produtos WHERE id = ? AND empresa = ?");
+    $own->execute([$id, $id_empresa]);
+    if (!$own->fetchColumn()) { http_response_code(404); exit('Produto não encontrado'); }
+}
 $nome = $_POST['nome'];
 $valor_compra = isset($_POST['valor_compra']) && $_POST['valor_compra'] !== '' ? str_replace(',', '.', $_POST['valor_compra']) : 0;
 $valor_venda = isset($_POST['valor_venda']) && $_POST['valor_venda'] !== '' ? str_replace(',', '.', $_POST['valor_venda']) : 0;
@@ -85,13 +104,21 @@ if($categoria == 0 || $categoria == ""){
 $limite_mista_validacao = (int)($_POST['limite_proteinas_mista'] ?? 0);
 $stmt_cat_validacao = $pdo->prepare("SELECT nome FROM categorias WHERE id = ? AND empresa = ? LIMIT 1");
 $stmt_cat_validacao->execute([(int)$categoria, $id_empresa]);
-if (strtolower(trim((string)$stmt_cat_validacao->fetchColumn())) === 'tapiocas salgadas' && !in_array($limite_mista_validacao, [0, 2, 3], true)) {
+$cat_nome = $stmt_cat_validacao->fetchColumn();
+if ($cat_nome === false) { http_response_code(400); exit('Categoria inválida'); }
+if ((int)$unidade !== 0) {
+    $unit = $pdo->prepare("SELECT 1 FROM unidade_medida WHERE id = ? AND empresa = ?");
+    $unit->execute([(int)$unidade, $id_empresa]);
+    if (!$unit->fetchColumn()) { http_response_code(400); exit('Unidade inválida'); }
+}
+if (strtolower(trim((string)$cat_nome)) === 'tapiocas salgadas' && !in_array($limite_mista_validacao, [0, 2, 3], true)) {
     echo 'Selecione 2 ou 3 proteínas inclusas para a tapioca mista.';
     exit();
 }
 
 //validar nome
-$query = $pdo->query("SELECT * from $tabela where nome = '$nome' and empresa = '$id_empresa' ");
+$query = $pdo->prepare("SELECT * FROM produtos WHERE nome = ? AND empresa = ?");
+$query->execute([$nome, $id_empresa]);
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 if(@count($res) > 0 and $id != $res[0]['id']){
 	echo 'Produto já Cadastrado, escolha outro nome!!';
@@ -100,7 +127,8 @@ if(@count($res) > 0 and $id != $res[0]['id']){
 
 //validar codigo
 if($codigo != ""){
-	$query = $pdo->query("SELECT * from $tabela where codigo = '$codigo' and empresa = '$id_empresa' ");
+	$query = $pdo->prepare("SELECT * FROM produtos WHERE codigo = ? AND empresa = ?");
+    $query->execute([$codigo, $id_empresa]);
 	$res = $query->fetchAll(PDO::FETCH_ASSOC);
 	if(@count($res) > 0 and $id != $res[0]['id']){
 		echo 'Código já Cadastrado, escolha outro!!';
@@ -111,7 +139,8 @@ if($codigo != ""){
 
 
 //validar troca da foto
-$query = $pdo->query("SELECT * FROM $tabela where id = '$id'");
+$query = $pdo->prepare("SELECT * FROM produtos WHERE id = ? AND empresa = ?");
+$query->execute([(int)$id, $id_empresa]);
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $total_reg = @count($res);
 if($total_reg > 0){
@@ -172,11 +201,15 @@ if($val_promocional == ""){
 
 
 if($id == ""){
-	$query = $pdo->prepare("INSERT INTO $tabela SET nome = :nome, categoria = '$categoria', valor_compra = :valor_compra, valor_venda = :valor_venda, descricao = :descricao, foto = '$foto', nivel_estoque = '$nivel_estoque', tem_estoque = '$tem_estoque', ativo = 'Sim', url = '$url', promocao = '$promocao', combo = '$combo', preparado = '$preparado', delivery = '$delivery', val_promocional = :val_promocional, unidade = :unidade, empresa = '$id_empresa', codigo = :codigo ");
+	$query = $pdo->prepare("INSERT INTO $tabela SET nome = :nome, categoria = :categoria, valor_compra = :valor_compra, valor_venda = :valor_venda, descricao = :descricao, foto = :foto, nivel_estoque = :nivel_estoque, tem_estoque = :tem_estoque, ativo = 'Sim', url = :url, promocao = :promocao, combo = :combo, preparado = :preparado, delivery = :delivery, val_promocional = :val_promocional, unidade = :unidade, empresa = :id_empresa, codigo = :codigo ");
 }else{
-	$query = $pdo->prepare("UPDATE $tabela SET nome = :nome, categoria = '$categoria', valor_compra = :valor_compra, valor_venda = :valor_venda, descricao = :descricao, foto = '$foto', nivel_estoque = '$nivel_estoque', tem_estoque = '$tem_estoque', url = '$url', promocao = '$promocao', combo = '$combo', preparado = '$preparado', delivery = '$delivery', val_promocional = :val_promocional, unidade = :unidade, codigo = :codigo WHERE id = '$id' AND empresa = '$id_empresa'");
+	$query = $pdo->prepare("UPDATE $tabela SET nome = :nome, categoria = :categoria, valor_compra = :valor_compra, valor_venda = :valor_venda, descricao = :descricao, foto = :foto, nivel_estoque = :nivel_estoque, tem_estoque = :tem_estoque, url = :url, promocao = :promocao, combo = :combo, preparado = :preparado, delivery = :delivery, val_promocional = :val_promocional, unidade = :unidade, codigo = :codigo WHERE id = :id AND empresa = :id_empresa");
 }
 
+foreach (['categoria','foto','nivel_estoque','tem_estoque','url','promocao','combo','preparado','delivery','id_empresa'] as $campo) {
+    $query->bindValue(':'.$campo, $campo);
+}
+if ($id !== '') $query->bindValue(':id', $id, PDO::PARAM_INT);
 $query->bindValue(":nome", "$nome");
 $query->bindValue(":valor_venda", "$valor_venda");
 $query->bindValue(":valor_compra", "$valor_compra");
