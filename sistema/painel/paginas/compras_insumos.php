@@ -2,6 +2,10 @@
 if (($_SESSION['nivel']??'')!=='Administrador' || ($compras??'ocultar')==='ocultar'){echo 'Acesso restrito ao administrador.';return;}
 $empMP=(int)($_SESSION['empresa_admin']??0);$uidMP=(int)($_SESSION['id']??0);
 if(!$empMP||!$uidMP||$empMP!==(int)($_SESSION['empresa']??0)){echo 'Selecione o estabelecimento.';return;}
+if (empty($_SESSION['aut_token_SaL1P'])) { echo 'Sessão inválida.'; return; }
+$authMP=$pdo->prepare("SELECT 1 FROM usuarios WHERE id=? AND empresa=? AND ativo='Sim' AND nivel='Administrador'");
+$authMP->execute([$uidMP,$empMP]);
+if (!$authMP->fetchColumn()) { echo 'Operador não autorizado.'; return; }
 $escMP=static function($v){return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');};
 if(empty($_SESSION['mp_receber_token']))$_SESSION['mp_receber_token']=bin2hex(random_bytes(32));
 $msgMP='';$errMP=false;
