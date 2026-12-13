@@ -169,7 +169,7 @@ if (@$mensagem_auto == 'Sim' and strtotime($data_cobranca) != strtotime($data_at
 	<title><?php echo $nome_sistema ?></title>
 
 
-	<link rel="icon" href="img/icone.png" type="image/x-icon" />
+	<link rel="icon" href="/media-delivery.php?tipo=bora_comanda&amp;arquivo=icone.png" type="image/x-icon" />
 	<link href="assets/css/icons.css" rel="stylesheet">
 	<link id="style" href="assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<link href="assets/css/style.css" rel="stylesheet">
@@ -285,7 +285,7 @@ body#pagina .page,body#pagina .page-single{background:transparent!important}
 							<div class="main-card-signin d-md-flex">
 								<div class="wd-100p">
 									<div align="center" class="d-flex mb-4 justify-content-center"><a href="index.php"><img
-												src="img/logo.png?v=<?php echo is_file(__DIR__ . '/img/logo.png') ? filemtime(__DIR__ . '/img/logo.png') : time(); ?>" class="sign-favicon" alt="logo" width="50%"></a></div>
+												src="/media-delivery.php?tipo=bora_comanda&amp;arquivo=logo.png" class="sign-favicon" alt="logo" width="50%"></a></div>
 									<div class="">
 										<div class="main-signup-header">
 
