@@ -1,10 +1,25 @@
 <?php
-require_once("../../../conexao.php");
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+require_once __DIR__ . '/../../../conexao.php';
+$empresa = $id_empresa = (int) ($_SESSION['empresa'] ?? 0);
+$operador = (int) ($_SESSION['id'] ?? 0);
+if ($empresa < 1 || $operador < 1 || empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
+$auth = $pdo->prepare("SELECT empresa, nivel FROM usuarios WHERE id = ? AND ativo = 'Sim'");
+$auth->execute([$operador]);
+$user = $auth->fetch(PDO::FETCH_ASSOC);
+if (!$user || ((int)$user['empresa'] !== $empresa && !((int)$user['empresa'] === 0 && $user['nivel'] === 'Administrador'))) { http_response_code(403); exit('Operador não autorizado'); }
+if ($user['nivel'] !== 'Administrador') {
+    $auth = $pdo->prepare("SELECT 1 FROM usuarios_permissoes up JOIN acessos a ON a.id = up.permissao WHERE up.usuario = ? AND a.empresa = ? AND a.chave = 'produtos' LIMIT 1");
+    $auth->execute([$operador, $empresa]);
+    if (!$auth->fetchColumn()) { http_response_code(403); exit('Sem permissão'); }
+}
+
 $tabela = 'variacoes';
 
 $id = $_POST['id'];
 
-$query = $pdo->query("SELECT * FROM $tabela where produto = '$id' order by id desc");
+$query = $pdo->prepare("SELECT v.* FROM variacoes v JOIN produtos p ON p.id=v.produto AND p.empresa=v.empresa WHERE v.produto=? AND v.empresa=? ORDER BY v.id DESC");
+$query->execute([(int)$id,$empresa]);
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $total_reg = @count($res);
 if ($total_reg > 0) {
@@ -35,13 +50,15 @@ HTML;
 
 		$valorF = number_format($valor, 2, ',', '.');
 
-		$query2 = $pdo->query("SELECT * FROM produtos where id = '$produto' ORDER BY id asc");
+		$query2 = $pdo->prepare("SELECT * FROM produtos WHERE id=? AND empresa=?");
+    $query2->execute([$produto,$empresa]);
 	$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
 	$categoria_p = $res2[0]['categoria'];
 
-	$query2 = $pdo->query("SELECT * FROM variacoes_cat where categoria = '$categoria_p' and sigla = '$sigla' ORDER BY id asc");
+	$query2 = $pdo->prepare("SELECT vc.* FROM variacoes_cat vc JOIN categorias c ON c.id=vc.categoria WHERE vc.categoria=? AND vc.sigla=? AND c.empresa=? ORDER BY vc.id ASC");
+    $query2->execute([$categoria_p,$sigla,$empresa]);
 	$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
-	$id_variacoes_cat = $res2[0]['id'];
+	$id_variacoes_cat = $res2[0]['id'] ?? '';
 
 
 		if ($ativo == 'Sim') {
