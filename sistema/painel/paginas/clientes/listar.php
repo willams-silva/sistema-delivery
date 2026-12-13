@@ -1,5 +1,6 @@
 <?php
-@session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+if (empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
 $id_empresa = (int) ($_SESSION['empresa'] ?? 0);
 $id_operador = (int) ($_SESSION['id'] ?? 0);
 if ($id_empresa <= 0 || $id_operador <= 0) {
@@ -7,7 +8,7 @@ if ($id_empresa <= 0 || $id_operador <= 0) {
     exit('Sessão inválida');
 }
 require_once("../../../conexao.php");
-$operador = $pdo->prepare("SELECT nivel FROM usuarios WHERE id = :id AND empresa = :empresa LIMIT 1");
+$operador = $pdo->prepare("SELECT nivel FROM usuarios WHERE id = :id AND empresa = :empresa AND ativo = 'Sim' LIMIT 1");
 $operador->execute([':id' => $id_operador, ':empresa' => $id_empresa]);
 $nivel_operador = $operador->fetchColumn();
 if ($nivel_operador === false) {
