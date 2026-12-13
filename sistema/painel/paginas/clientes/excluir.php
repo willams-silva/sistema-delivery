@@ -1,18 +1,19 @@
 <?php
-@session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+if (empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
 require_once("../../../conexao.php");
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     http_response_code(405);
     exit('Método não permitido');
 }
-$id = (int) ($_POST['id'] ?? 0);
+$id = filter_var($_POST['id'] ?? null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
 $empresa = (int) ($_SESSION['empresa'] ?? 0);
 $operador_id = (int) ($_SESSION['id'] ?? 0);
 if ($id <= 0 || $empresa <= 0 || $operador_id <= 0) {
     http_response_code(403);
     exit('Sessão ou registro inválido');
 }
-$operador = $pdo->prepare("SELECT nivel FROM usuarios WHERE id = :id AND empresa = :empresa LIMIT 1");
+$operador = $pdo->prepare("SELECT nivel FROM usuarios WHERE id = :id AND empresa = :empresa AND ativo = 'Sim' LIMIT 1");
 $operador->execute([':id' => $operador_id, ':empresa' => $empresa]);
 $nivel = $operador->fetchColumn();
 if ($nivel === false) {
