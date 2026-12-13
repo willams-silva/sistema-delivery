@@ -14,7 +14,7 @@ if ($id_usu != "") {
 	$query->execute();
 	$res = $query->fetchAll(PDO::FETCH_ASSOC);
 	$linhas = @count($res);
-	if ($linhas > 0) {
+	if ($linhas > 0 && $res[0]['ativo'] === 'Sim') {
 
 		$_SESSION['nome'] = $res[0]['nome'];
 		$_SESSION['id'] = $res[0]['id'];
@@ -92,6 +92,7 @@ if ($linhas > 0) {
 	if ($res[0]['ativo'] != 'Sim') {
 		$_SESSION['msg'] = 'Seu Acesso foi desativado!';
 		echo '<script>window.location="index.php"</script>';
+		exit();
 	}
 
 	$_SESSION['nome'] = $res[0]['nome'];
@@ -106,8 +107,8 @@ if ($linhas > 0) {
 	$empresa = $res[0]['empresa'];
 
 	if ($salvar == 'Sim') {
-		echo "<script>localStorage.setItem('email_usu', '$usuario')</script>";
-		echo "<script>localStorage.setItem('senha_usu', '$senha')</script>";
+		echo "<script>localStorage.setItem('email_usu', " . json_encode($usuario, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ")</script>";
+		echo "<script>localStorage.removeItem('senha_usu')</script>";
 		echo "<script>localStorage.setItem('id_usu', '$id')</script>";
 	} else {
 		echo "<script>localStorage.setItem('email_usu', '')</script>";
