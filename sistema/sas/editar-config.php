@@ -136,41 +136,17 @@ if (!empty($_FILES['foto-painel']['name'])) {
     }
 }
 
-//foto fundo login
-$nome_img = date('d-m-Y H:i:s') . '-' . @$_FILES['fundo_login']['name'];
-$nome_img = preg_replace('/[ :]+/', '-', $nome_img);
-$caminho = '../img/'.$nome_img;
-$imagem_temp = @$_FILES['fundo_login']['tmp_name']; 
-
-if(@$_FILES['fundo_login']['name'] != ""){
-	$ext = pathinfo(@$_FILES['fundo_login']['name'], PATHINFO_EXTENSION);   
-	if($ext == 'jpg' || $ext == 'JPG' || $ext == 'png' || $ext == 'PNG'|| $ext == 'gif' || $ext == 'GIF' || $ext == 'webp' || $ext == 'WEBP'){			
-		move_uploaded_file($imagem_temp, $caminho);
-		$fundo_login = $nome_img;
-
-		$query = $pdo->query("SELECT * FROM config where empresa = 0");
-		$res = $query->fetchAll(PDO::FETCH_ASSOC);
-		$fundo_login_antigo = @$res[0]['fundo_login'];
-
-		if($fundo_login_antigo != "sem-foto.png"){
-			@unlink('../img/'.$fundo_login_antigo);
-		} 
-
-	}else{
-		echo 'Extensão de Imagem não permitida!';
-		exit();
-	}
+// Fundo do login em armazenamento persistente.
+if (!empty($_FILES['fundo_login']['name'])) {
+    $upload = $_FILES['fundo_login'];
+    $info = @getimagesize($upload['tmp_name'] ?? '');
+    $exts = ['image/jpeg'=>'jpg','image/png'=>'png','image/gif'=>'gif','image/webp'=>'webp'];
+    $ext = $exts[$info['mime'] ?? ''] ?? null;
+    if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !$ext || !is_uploaded_file($upload['tmp_name'])) { exit('Imagem de fundo inválida.'); }
+    $nome_img = 'fundo-login-' . bin2hex(random_bytes(8)) . '.' . $ext;
+    if (!move_uploaded_file($upload['tmp_name'], $branding_dir . '/' . $nome_img)) { exit('Não foi possível salvar o fundo do login.'); }
+    $fundo_login = $nome_img;
 }
-
-
-
-
-
-
-
-
-
-
 
 $query = $pdo->prepare("UPDATE $tabela SET nome = :nome, email = :email, telefone = :telefone, endereco = :endereco, instagram = :instagram, multa_atraso = :multa_atraso, juros_atraso = :juros_atraso, marca_dagua = :marca_dagua, marca_dagua = :marca_dagua, assinatura_recibo = :assinatura_recibo, impressao_automatica = :impressao_automatica, cnpj = :cnpj_sistema, entrar_automatico = :entrar_automatico, mostrar_preloader = :mostrar_preloader, ocultar_mobile = :ocultar_mobile, api_whatsapp = '$api_whatsapp', token_whatsapp = :token_whatsapp, instancia_whatsapp = :instancia_whatsapp, alterar_acessos = :alterar_acessos, dados_pagamento = :dados_pagamento, abertura_caixa = :abertura_caixa, access_token = :access_token, public_key = :public_key, limitar_recursos = :limitar_recursos, fundo_login = '$fundo_login', api_pagamento = :api_pagamento,  chave_api_asaas = :chave_api_asaas, alterar_api_whatsapp = :alterar_api_whatsapp, pagina_entrada = :pagina_entrada, multi_empresas = :multi_empresas, meta_descricao = :meta_descricao where empresa = 0");
 
