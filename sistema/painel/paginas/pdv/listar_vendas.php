@@ -1,7 +1,23 @@
 <?php
-@session_start();
-$id_empresa = $_SESSION['empresa'];
-require_once("../../../conexao.php");
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+require_once __DIR__ . '/../../../conexao.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit('Método não permitido'); }
+$empresa = (int) ($_SESSION['empresa'] ?? 0);
+$operador = (int) ($_SESSION['id'] ?? 0);
+if ($empresa < 1 || $operador < 1 || empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
+$stmt = $pdo->prepare("SELECT empresa, nivel FROM usuarios WHERE id = ? AND ativo = 'Sim' LIMIT 1");
+$stmt->execute([$operador]);
+$user = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$user || ((int)$user['empresa'] !== $empresa && !((int)$user['empresa'] === 0 && $user['nivel'] === 'Administrador'))) { http_response_code(403); exit('Operador não autorizado'); }
+if ($user['nivel'] !== 'Administrador') {
+    $stmt = $pdo->prepare("SELECT 1 FROM usuarios_permissoes up JOIN acessos a ON a.id = up.permissao WHERE up.usuario = ? AND a.empresa = ? AND a.chave = 'pdv' LIMIT 1");
+    $stmt->execute([$operador, $empresa]);
+    if (!$stmt->fetchColumn()) { http_response_code(403); exit('Sem permissão para acessar o PDV'); }
+}
+
+
+
+$id_empresa=$empresa;
 require_once("../../buscar_config.php");
 $tabela = 'carrinho';
 
@@ -31,7 +47,8 @@ $total_trocoF = 0;
 $total_v = 0;
 
 //buscar o total da venda
-$query = $pdo->query("SELECT * from $tabela where sessao = '$id_usuario' and pedido = '0' and (mesa = '$id_ab_mesa' OR ( '$id_ab_mesa' = '' AND (mesa = '0' OR mesa IS NULL))) and empresa = '$id_empresa' order by id asc");
+$query=$pdo->prepare("SELECT * FROM carrinho WHERE sessao=? AND pedido=0 AND (mesa=? OR (?='' AND (mesa='0' OR mesa IS NULL))) AND empresa=? ORDER BY id ASC");
+$query->execute([$id_usuario,$id_ab_mesa,$id_ab_mesa,$empresa]);
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
 if($linhas > 0){
@@ -55,7 +72,8 @@ if($tipo_desconto == '%'){
 $total_final = $total_final + $frete;
 
 
-$query = $pdo->query("SELECT * from $tabela where sessao = '$id_usuario' and pedido = '0' and (mesa = '$id_ab_mesa' OR ( '$id_ab_mesa' = '' AND (mesa = '0' OR mesa IS NULL))) and empresa = '$id_empresa' order by id asc");
+$query=$pdo->prepare("SELECT * FROM carrinho WHERE sessao=? AND pedido=0 AND (mesa=? OR (?='' AND (mesa='0' OR mesa IS NULL))) AND empresa=? ORDER BY id ASC");
+$query->execute([$id_usuario,$id_ab_mesa,$id_ab_mesa,$empresa]);
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 $linhas = @count($res);
 echo '<div class="pdv-comanda-lista">';
@@ -90,7 +108,8 @@ if($linhas > 0){
 	}
 	
 
-	$query2 = $pdo->query("SELECT * from produtos where id = '$produto'");
+	$query2 = $pdo->prepare("SELECT * FROM produtos WHERE id=? AND empresa=? ");
+$query2->execute([$produto,$empresa]);
 	$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
     if(@count($res2) > 0){
         $nome_produto = $res2[0]['nome'];
@@ -157,11 +176,13 @@ if($linhas > 0){
 
 
 
-    $query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id' and tabela = 'Variação' order by id asc limit 1");
+    $query2 = $pdo->prepare("SELECT * FROM temp WHERE carrinho=? AND empresa=?  and tabela = 'Variação' order by id asc limit 1");
+$query2->execute([$id,$empresa]);
         $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
         $id_do_item = @$res2[0]['id_item'];
 
-        $query2 = $pdo->query("SELECT * FROM itens_grade where id = '$id_do_item'");
+        $query2 = $pdo->prepare("SELECT * FROM itens_grade WHERE id=? AND empresa=? ");
+$query2->execute([$id_do_item,$empresa]);
         $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
         if(@$res2[0]['texto'] != ""){
             $sigla_grade = '<small> ('.@$res2[0]['texto'].')</small>';
@@ -171,7 +192,8 @@ if($linhas > 0){
 
 
         $ocultar_temp = 'ocultar';
-        $query2 = $pdo->query("SELECT * FROM temp where carrinho = '$id' order by id asc limit 1");
+        $query2 = $pdo->prepare("SELECT * FROM temp WHERE carrinho=? AND empresa=?  order by id asc limit 1");
+$query2->execute([$id,$empresa]);
         $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
         if(@count($res2) > 0){
             $ocultar_temp = '';
