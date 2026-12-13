@@ -1,10 +1,26 @@
-<?php 
-$tabela = 'receber';
-require_once("../../../conexao.php");
+<?php
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+require_once __DIR__ . '/../../../conexao.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit('Método não permitido'); }
+$empresa = (int) ($_SESSION['empresa'] ?? 0);
+$operador = (int) ($_SESSION['id'] ?? 0);
+if ($empresa < 1 || $operador < 1 || empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
+$stmt = $pdo->prepare("SELECT empresa, nivel FROM usuarios WHERE id = ? AND ativo = 'Sim' LIMIT 1");
+$stmt->execute([$operador]);
+$user = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$user || ((int)$user['empresa'] !== $empresa && !((int)$user['empresa'] === 0 && $user['nivel'] === 'Administrador'))) { http_response_code(403); exit('Operador não autorizado'); }
+if ($user['nivel'] !== 'Administrador') {
+    $stmt = $pdo->prepare("SELECT 1 FROM usuarios_permissoes up JOIN acessos a ON a.id = up.permissao WHERE up.usuario = ? AND a.empresa = ? AND a.chave = 'receber' LIMIT 1");
+    $stmt->execute([$operador, $empresa]);
+    if (!$stmt->fetchColumn()) { http_response_code(403); exit('Sem permissão para acessar o módulo financeiro'); }
+}
 
 
-$id = $_POST['id'];
 
+
+$tabela='receber';
+$id=filter_var($_POST['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+if (!$id) {http_response_code(400);exit('Conta inválida.');}
 echo <<<HTML
 <table id="example_res" class="table table-striped table-hover table-bordered text-nowrap border-bottom dt-responsive my-4">
 <thead>
@@ -18,7 +34,8 @@ echo <<<HTML
 HTML;
 
 
-$query = $pdo->query("SELECT * from receber where id_ref = '$id' and residuo = 'Sim' order by id desc ");
+$query=$pdo->prepare("SELECT * FROM receber WHERE id_ref=? AND empresa=? AND residuo='Sim' ORDER BY id DESC");
+$query->execute([$id,$empresa]);
 $res = $query->fetchAll(PDO::FETCH_ASSOC);
 for($i=0; $i < @count($res); $i++){
 	foreach ($res[$i] as $key => $value){} 
@@ -27,9 +44,10 @@ for($i=0; $i < @count($res); $i++){
 		$data = $res[$i]['data_pgto'];
 		$usuario = $res[$i]['usuario_pgto'];
 
-		$query2 = $pdo->query("SELECT * from usuarios where id = '$usuario'");
+		$query2=$pdo->prepare("SELECT nome FROM usuarios WHERE id=? AND empresa=?");
+$query2->execute([$usuario,$empresa]);
 		$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
-		$nome_usuario = $res2[0]['nome'];
+		$nome_usuario = htmlspecialchars($res2[0]['nome'] ?? 'Operador', ENT_QUOTES, 'UTF-8');
 
 		$data = implode('/', array_reverse(@explode('-', $data)));
 
