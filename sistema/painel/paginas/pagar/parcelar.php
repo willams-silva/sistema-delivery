@@ -1,123 +1,84 @@
 <?php
-@session_start();
-$id_empresa = $_SESSION['empresa'];
-require_once("../../../conexao.php");
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+require_once __DIR__ . '/../../../conexao.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit('Método não permitido'); }
+$empresa = (int) ($_SESSION['empresa'] ?? 0);
+$operador = (int) ($_SESSION['id'] ?? 0);
+if ($empresa < 1 || $operador < 1 || empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
+$stmt = $pdo->prepare("SELECT empresa, nivel FROM usuarios WHERE id = ? AND ativo = 'Sim' LIMIT 1");
+$stmt->execute([$operador]);
+$user = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$user || ((int)$user['empresa'] !== $empresa && !((int)$user['empresa'] === 0 && $user['nivel'] === 'Administrador'))) { http_response_code(403); exit('Operador não autorizado'); }
+if ($user['nivel'] !== 'Administrador') {
+    $stmt = $pdo->prepare("SELECT 1 FROM usuarios_permissoes up JOIN acessos a ON a.id = up.permissao WHERE up.usuario = ? AND a.empresa = ? AND a.chave = 'pagar' LIMIT 1");
+    $stmt->execute([$operador, $empresa]);
+    if (!$stmt->fetchColumn()) { http_response_code(403); exit('Sem permissão para acessar o módulo financeiro'); }
+}
+
+
+
+
+$id_empresa=$empresa;
+$id_usuario=$operador;
 require_once("../../buscar_config.php");
-if($id_empresa == ""){
-	echo 'Sem Sessão da Empresa, refaça o Login!';
-	exit();
-}
-$tabela = 'pagar';
-
-$id_usuario = $_SESSION['id'];
-
-$id = $_POST['id-parcelar'];
-$nome = $_POST['nome-parcelar'];
-$dias_frequencia = $_POST['frequencia'];
-$qtd_parcelas = $_POST['qtd-parcelar'];
-
-if (($_SERVER['REQUEST_METHOD'] ?? '')!=='POST' || (int)$id_usuario<1 || !ctype_digit((string)$id) || (int)$id<1) { http_response_code(400); exit('Dados inválidos.'); }
+$tabela='pagar';
+$id=filter_var($_POST['id-parcelar']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+$qtd_parcelas=filter_var($_POST['qtd-parcelar']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>2,'max_range'=>360]]);
+$dias_frequencia=filter_var($_POST['frequencia']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>365]]);
+if (!$id || !$qtd_parcelas || !$dias_frequencia) {http_response_code(400);exit('Dados de parcelamento inválidos.');}
+$parcelas=[];
 try {
- $v=$pdo->prepare("SELECT recebimento FROM compras_recebimentos_financeiro WHERE pagar_id=? AND empresa=?"); $v->execute([(int)$id,(int)$id_empresa]);
- if ($v->fetchColumn()) { http_response_code(409); exit('Conta vinculada a compra não pode ser parcelada.'); }
- $query=$pdo->prepare("SELECT * FROM pagar WHERE id=? AND empresa=? AND pago='Não'"); $query->execute([(int)$id,(int)$id_empresa]);
-} catch(Throwable $e) { http_response_code(500); exit('Não foi possível verificar a conta.'); }
-$res = $query->fetchAll(PDO::FETCH_ASSOC);
-
-if (!$res) { http_response_code(404); exit('Conta indisponível.'); }
-$descricao = $res[0]['descricao'];
-$fornecedor = $res[0]['fornecedor'];
-$funcionario = $res[0]['funcionario'];
-$valor = $res[0]['valor'];
-$data_lanc = $res[0]['data_lanc'];
-$data_venc = $res[0]['vencimento'];
-$data_pgto = $res[0]['data_pgto'];
-$usuario_lanc = $res[0]['usuario_lanc'];
-$usuario_pgto = $res[0]['usuario_pgto'];
-$frequencia = $res[0]['frequencia'];
-$saida = $res[0]['forma_pgto'];
-$arquivo = $res[0]['arquivo'];
-$pago = $res[0]['pago'];
-$referencia = $res[0]['referencia'];
-$id_ref = $res[0]['id_ref'];
-$hash = $res[0]['hash'];
-
-$referencia_agendamento = 'pagar';
-if ($hash != "") {
-	require("../../apis/cancelar_agendamento.php");
+ $pdo->beginTransaction();
+ $q=$pdo->prepare("SELECT * FROM pagar WHERE id=? AND empresa=? AND pago='Não' FOR UPDATE");
+ $q->execute([$id,$empresa]);
+ $conta=$q->fetch(PDO::FETCH_ASSOC);
+ if (!$conta) throw new RuntimeException('Conta indisponível.');
+ if ((int)($conta['venda_id']??0)>0 || ($conta['residuo']??'')==='Sim') throw new RuntimeException('Conta vinculada exige tratamento individual.');
+ $q=$pdo->prepare("SELECT id FROM pagar WHERE id_ref=? AND empresa=? LIMIT 1");
+ $q->execute([$id,$empresa]);
+ if ($q->fetchColumn()) throw new RuntimeException('Conta com dependências.');
+ $q=$pdo->prepare("SELECT recebimento FROM compras_recebimentos_financeiro WHERE pagar_id=? AND empresa=?");
+ $q->execute([$id,$empresa]);
+ if ($q->fetchColumn()) throw new RuntimeException('Conta vinculada a compra.');
+ $centavos=(int)round((float)$conta['valor']*100);
+ if ($centavos<$qtd_parcelas) throw new RuntimeException('Valor insuficiente para parcelar.');
+ $base=intdiv($centavos,$qtd_parcelas);
+ $resto=$centavos%$qtd_parcelas;
+ $venc=new DateTimeImmutable($conta['vencimento']);
+ $ins=$pdo->prepare("INSERT INTO pagar (descricao,fornecedor,funcionario,valor,usuario_lanc,vencimento,frequencia,forma_pgto,arquivo,referencia,id_ref,subtotal,empresa,data_lanc,pago) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,CURDATE(),'Não')");
+ for ($i=1;$i<=$qtd_parcelas;$i++) {
+   $novo_valor=number_format(($base+($i===$qtd_parcelas?$resto:0))/100,2,'.','');
+   $meses=[30=>1,31=>1,90=>3,180=>6,360=>12,365=>12];
+   $n=$i-1;
+   if (isset($meses[$dias_frequencia])) {
+     $mes=$venc->modify('first day of this month')->modify('+'.($n*$meses[$dias_frequencia]).' months');
+     $novo_vencimento=$mes->setDate((int)$mes->format('Y'),(int)$mes->format('m'),min((int)$venc->format('d'),(int)$mes->format('t')))->format('Y-m-d');
+   } else $novo_vencimento=$venc->modify('+'.($n*$dias_frequencia).' days')->format('Y-m-d');
+   $ins->execute([$conta['descricao'].' - Parcela '.$i,(int)($conta['fornecedor']??0),(int)($conta['funcionario']??0),$novo_valor,$operador,$novo_vencimento,$conta['frequencia'],$conta['forma_pgto'],$conta['arquivo'],$conta['referencia'],(int)($conta['id_ref']??0),$novo_valor,$empresa]);
+   $parcelas[]=['id'=>$pdo->lastInsertId(),'valor'=>$novo_valor,'vencimento'=>$novo_vencimento];
+ }
+ $del=$pdo->prepare("DELETE FROM pagar WHERE id=? AND empresa=? AND pago='Não'");
+ $del->execute([$id,$empresa]);
+ if ($del->rowCount()!==1) throw new RuntimeException('Conta original não removida.');
+ $pdo->commit();
+} catch(Throwable $e) {
+ if ($pdo->inTransaction()) $pdo->rollBack();
+ http_response_code(409);exit('Não foi possível parcelar a conta.');
 }
-
-if($id_ref == ""){
-	$id_ref = 0;
-}
-
-if($fornecedor == ""){
-	$fornecedor = 0;
-}
-
-
-if($funcionario == ""){
-	$funcionario = 0;
-}
-
-if($usuario_pgto == ""){
-	$usuario_pgto = 0;
-}
-
-
-for($i=1; $i <= $qtd_parcelas; $i++){
-
-	$nova_descricao = $descricao . ' - Parcela '.$i;
-	$novo_valor = $valor / $qtd_parcelas;
-	$dias_parcela = $i - 1;
-	$dias_parcela_2 = ($i - 1) * $dias_frequencia;
-
-	if($i == 1){
-		$novo_vencimento = $data_venc;
-	}else{
-
-		if($dias_frequencia == 30 || $dias_frequencia == 31){
-			
-			$novo_vencimento = date('Y/m/d', strtotime("+$dias_parcela month",strtotime($data_venc)));
-
-		}else if($dias_frequencia == 90){ 
-			$dias_parcela = $dias_parcela * 3;
-			$novo_vencimento = date('Y/m/d', strtotime("+$dias_parcela month",strtotime($data_venc)));
-
-		}else if($dias_frequencia == 180){ 
-
-			$dias_parcela = $dias_parcela * 6;
-			$novo_vencimento = date('Y/m/d', strtotime("+$dias_parcela month",strtotime($data_venc)));
-
-		}else if($dias_frequencia == 360 || $dias_frequencia == 365){ 
-
-			$dias_parcela = $dias_parcela * 12;
-			$novo_vencimento = date('Y/m/d', strtotime("+$dias_parcela month",strtotime($data_venc)));
-
-		}else{
-			
-			$novo_vencimento = date('Y/m/d', strtotime("+$dias_parcela_2 days",strtotime($data_venc)));
-		}
-		
-	}
-
-				
-		$novo_valor = number_format($novo_valor, 2, ',', '.');
-		$novo_valor = str_replace('.', '', $novo_valor);
-		$novo_valor = str_replace(',', '.', $novo_valor);
-		$resto_conta = $valor - $novo_valor * $qtd_parcelas;
-		$resto_conta = number_format($resto_conta, 2);
-		
-		if($i == $qtd_parcelas){
-			$novo_valor = $novo_valor + $resto_conta;
-		}
-
-
-	$pdo->query("INSERT INTO $tabela set descricao = '$nova_descricao', fornecedor = '$fornecedor', funcionario = '$funcionario', valor = '$novo_valor', usuario_lanc = '$id_usuario', data_lanc = curDate(), vencimento = '$novo_vencimento', frequencia = '$frequencia', forma_pgto = '$saida', arquivo = '$arquivo', pago = 'Não', referencia = '$referencia', id_ref = '$id_ref', subtotal = '$novo_valor', empresa = '$id_empresa' ");
-		$id_ult_registro = $pdo->lastInsertId();
-
-
-	if ($api_whatsapp != 'Não' and $telefone_sistema != '') {
+$descricao=$conta['descricao'];
+$hash=$conta['hash']??'';
+$referencia_agendamento='pagar';
+try {
+ if ($hash!=='') require("../../apis/cancelar_agendamento.php");
+ 
+ foreach ($parcelas as $parcela) {
+ $id_ult_registro=$parcela['id'];
+ $novo_valor=$parcela['valor'];
+ $novo_vencimento=$parcela['vencimento'];
+ $valorF=number_format((float)$novo_valor,2,',','.');
+ $novo_vencimentoF=implode('/',array_reverse(explode('-',$novo_vencimento)));
+ $hash='';
+if ($api_whatsapp != 'Não' and $telefone_sistema != '') {
 
 		$novo_valorF = @number_format($novo_valor, 2, ',', '.');
 
@@ -133,12 +94,10 @@ for($i=1; $i <= $qtd_parcelas; $i++){
 		$data_agd = $novo_vencimento . ' 09:00:00';
 		require('../../apis/agendar.php');
 
-		$pdo->query("UPDATE $tabela SET hash = '$hash' where id = '$id_ult_registro'");
-	}
-
-}
-
-$pdo->query("DELETE from $tabela where id = '$id' AND empresa = '$id_empresa'");
-
+		
+ $q=$pdo->prepare("UPDATE pagar SET hash=? WHERE id=? AND empresa=?");
+ $q->execute([$hash,$id_ult_registro,$empresa]);
+ }
+ }
+} catch(Throwable $e) { error_log('Falha no agendamento após parcelamento financeiro.'); }
 echo 'Parcelado com Sucesso';
-
