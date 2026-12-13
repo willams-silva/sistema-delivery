@@ -1,6 +1,28 @@
 <?php
-require_once("../../../conexao.php");
-$id = $_POST['id'];
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+require_once __DIR__ . '/../../../conexao.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit('Método não permitido'); }
+$empresa = (int) ($_SESSION['empresa'] ?? 0);
+$operador = (int) ($_SESSION['id'] ?? 0);
+if ($empresa < 1 || $operador < 1 || empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
+$stmt = $pdo->prepare("SELECT empresa, nivel FROM usuarios WHERE id = ? AND ativo = 'Sim' LIMIT 1");
+$stmt->execute([$operador]);
+$user = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$user || ((int)$user['empresa'] !== $empresa && !((int)$user['empresa'] === 0 && $user['nivel'] === 'Administrador'))) { http_response_code(403); exit('Operador não autorizado'); }
+if ($user['nivel'] !== 'Administrador') {
+    $stmt = $pdo->prepare("SELECT 1 FROM usuarios_permissoes up JOIN acessos a ON a.id = up.permissao WHERE up.usuario = ? AND a.empresa = ? AND a.chave = 'pedidos' LIMIT 1");
+    $stmt->execute([$operador, $empresa]);
+    if (!$stmt->fetchColumn()) { http_response_code(403); exit('Sem permissão para gerenciar produtos'); }
+}
+
+$id_empresa=$empresa;
+require_once("../../buscar_config.php");
+$id=filter_var($_POST['id'] ?? null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+if (!$id) exit('Pedido inválido');
+$query=$pdo->prepare("SELECT * FROM vendas WHERE id=? AND empresa=?");
+$query->execute([$id,$empresa]);
+$res=$query->fetchAll(PDO::FETCH_ASSOC);
+if (!$res) { http_response_code(404); exit('Pedido não localizado'); }
 ?>
 
 <style type="text/css">
@@ -65,8 +87,7 @@ $id = $_POST['id'];
 
 <?php
 //BUSCAR AS INFORMAÇÕES DO PEDIDO
-$query = $pdo->query("SELECT * from vendas where id = '$id' ");
-$res = $query->fetchAll(PDO::FETCH_ASSOC);
+
 
 $id = $res[0]['id'];
 $cliente = $res[0]['cliente'];
@@ -100,7 +121,8 @@ $valor_dos_itensF = number_format($valor_dos_itens, 2, ',', '.');
 
 $hora_pedido = date('H:i', strtotime("+$previsao_entrega minutes", strtotime($hora)));
 
-$query2 = $pdo->query("SELECT * FROM clientes where id = '$cliente'");
+$query2 = $pdo->prepare("SELECT * FROM clientes WHERE id=? AND empresa=? ");
+$query2->execute([$cliente,$empresa]);
 $res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
 $nome_cliente = @$res2[0]['nome'];
 $telefone_cliente = @$res2[0]['telefone'];
@@ -120,7 +142,8 @@ if ($entrega == 'Consumir Local') {
 }
 
 $nome_produto2 = '';
-$res = $pdo->query("SELECT * from carrinho where pedido = '$id' order by id asc");
+$res = $pdo->prepare("SELECT * FROM carrinho WHERE pedido=? AND empresa=?  order by id asc");
+$res->execute([$id,$empresa]);
 $dados = $res->fetchAll(PDO::FETCH_ASSOC);
 $linhas = count($dados);
 
@@ -141,7 +164,8 @@ for ($i = 0; $i < count($dados); $i++) {
 	$categoria = $dados[$i]['categoria'];
 
 
-	$query2 = $pdo->query("SELECT * FROM variacoes where id = '$variacao'");
+	$query2 = $pdo->prepare("SELECT * FROM variacoes WHERE id=? AND empresa=? ");
+$query2->execute([$variacao,$empresa]);
 	$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
 	if (@count(@$res2) > 0) {
 		$sigla_variacao = '(' . $res2[0]['sigla'] . ')';
@@ -154,7 +178,8 @@ for ($i = 0; $i < count($dados); $i++) {
 	$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
 	$id_do_item = @$res2[0]['id_item'];
 
-	$query2 = $pdo->query("SELECT * FROM itens_grade where id = '$id_do_item'");
+	$query2 = $pdo->prepare("SELECT * FROM itens_grade WHERE id=? AND empresa=? ");
+$query2->execute([$id_do_item,$empresa]);
 	$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
 	if (@$res2[0]['texto'] != "") {
 		$sigla_grade = @$res2[0]['texto'];
@@ -162,7 +187,8 @@ for ($i = 0; $i < count($dados); $i++) {
 		$sigla_grade = '';
 	}
 
-	$query2 = $pdo->query("SELECT * FROM produtos where id = '$id_produto'");
+	$query2 = $pdo->prepare("SELECT * FROM produtos WHERE id=? AND empresa=? ");
+$query2->execute([$id_produto,$empresa]);
 	$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
 	if (@count(@$res2) > 0) {
 			$nome_produto = $res2[0]['nome'];
@@ -218,7 +244,8 @@ for ($i = 0; $i < count($dados); $i++) {
 
 
 
-	$query8 = $pdo->query("SELECT * FROM bordas where id = '$borda'");
+	$query8 = $pdo->prepare("SELECT * FROM bordas WHERE id=? AND empresa=? ");
+$query8->execute([$borda,$empresa]);
 	$res8 = $query8->fetchAll(PDO::FETCH_ASSOC);
 	$total_reg8 = @count($res8);
 	if ($total_reg8 > 0) {
@@ -275,7 +302,8 @@ HTML;
 			$id_item = $res2[$i2]['id_item'];
 			$quantidade_temp = $res2[$i2]['quantidade'];
 
-			$query3 = $pdo->query("SELECT * FROM $tabela_ad where id = '$id_item'");
+			$query3 = $pdo->prepare("SELECT * FROM $tabela_ad WHERE id=? AND empresa=? ");
+$query3->execute([$id_item,$empresa]);
 			$res3 = $query3->fetchAll(PDO::FETCH_ASSOC);
 			$total_reg3 = @count($res3);
 			$nome_adc = $res3[0]['nome'];
@@ -314,7 +342,8 @@ HTML;
 			$id_temp = $res2[$i2]['id'];
 			$id_item = $res2[$i2]['id_item'];
 
-			$query3 = $pdo->query("SELECT * FROM guarnicoes where id = '$id_item'");
+			$query3 = $pdo->prepare("SELECT * FROM guarnicoes WHERE id=? AND empresa=? ");
+$query3->execute([$id_item,$empresa]);
 			$res3 = $query3->fetchAll(PDO::FETCH_ASSOC);
 			$total_reg3 = @count($res3);
 			$nome_adc = $res3[0]['nome'];
@@ -350,7 +379,8 @@ HTML;
 			$id_temp = $res2[$i2]['id'];
 			$id_item = $res2[$i2]['id_item'];
 
-			$query3 = $pdo->query("SELECT * FROM ingredientes where id = '$id_item'");
+			$query3 = $pdo->prepare("SELECT * FROM ingredientes WHERE id=? AND empresa=? ");
+$query3->execute([$id_item,$empresa]);
 			$res3 = $query3->fetchAll(PDO::FETCH_ASSOC);
 			$total_reg3 = @count($res3);
 			$nome_adc = $res3[0]['nome'];
@@ -369,7 +399,8 @@ HTML;
 
 
 	//percorrer as grades do produto
-	$query20 = $pdo->query("SELECT * FROM grades where produto = '$id_produto' and tipo_item != 'Variação'");
+	$query20 = $pdo->prepare("SELECT * FROM grades WHERE produto=? AND empresa=? and tipo_item != 'Variação'");
+$query20->execute([$id_produto,$empresa]);
 	$res20 = $query20->fetchAll(PDO::FETCH_ASSOC);
 	$total_reg20 = @count($res20);
 	if ($total_reg20 > 0) {
@@ -404,7 +435,8 @@ HTML;
 
 
 
-					$query3 = $pdo->query("SELECT * FROM itens_grade where id = '$id_item'");
+					$query3 = $pdo->prepare("SELECT * FROM itens_grade WHERE id=? AND empresa=? ");
+$query3->execute([$id_item,$empresa]);
 					$res3 = $query3->fetchAll(PDO::FETCH_ASSOC);
 					$total_reg3 = @count($res3);
 					$nome_item = $res3[0]['texto'];
