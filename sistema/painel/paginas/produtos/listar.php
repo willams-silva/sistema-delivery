@@ -1,7 +1,18 @@
 <?php
 @session_start();
-$id_empresa = $_SESSION['empresa'];
+$id_empresa = (int) ($_SESSION['empresa'] ?? 0);
 require_once("../../../conexao.php");
+$operador = (int) ($_SESSION['id'] ?? 0);
+if ($operador < 1 || $id_empresa < 1 || empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
+$auth = $pdo->prepare("SELECT empresa, nivel FROM usuarios WHERE id = ? AND ativo = 'Sim'");
+$auth->execute([$operador]);
+$user = $auth->fetch(PDO::FETCH_ASSOC);
+if (!$user || ((int)$user['empresa'] !== $id_empresa && !((int)$user['empresa'] === 0 && $user['nivel'] === 'Administrador'))) { http_response_code(403); exit('Operador não autorizado'); }
+if ($user['nivel'] !== 'Administrador') {
+    $auth = $pdo->prepare("SELECT 1 FROM usuarios_permissoes up JOIN acessos a ON a.id = up.permissao WHERE up.usuario = ? AND a.empresa = ? AND a.chave = 'produtos' LIMIT 1");
+    $auth->execute([$operador, $id_empresa]);
+    if (!$auth->fetchColumn()) { http_response_code(403); exit('Sem permissão para gerenciar produtos'); }
+}
 require_once("../../buscar_config.php");
 $tabela = 'produtos';
 $bc_weight_map = [];
@@ -26,9 +37,11 @@ $categoria = @$_POST['p1'];
 
 
 if ($categoria != "") {
-	$query = $pdo->query("SELECT * from $tabela where categoria = '$categoria' and empresa = '$id_empresa' order by id desc");
+	$query = $pdo->prepare("SELECT * FROM produtos WHERE categoria = ? AND empresa = ? ORDER BY id DESC");
+    $query->execute([$categoria, $id_empresa]);
 } else {
-	$query = $pdo->query("SELECT * from $tabela where empresa = '$id_empresa' order by id desc");
+	$query = $pdo->prepare("SELECT * FROM produtos WHERE empresa = ? ORDER BY id DESC");
+    $query->execute([$id_empresa]);
 }
 
 
@@ -101,7 +114,8 @@ HTML;
 		}
 
 
-		$query2 = $pdo->query("SELECT * FROM categorias where id = '$categoria'");
+		$query2 = $pdo->prepare("SELECT * FROM categorias WHERE id = ? AND empresa = ?");
+        $query2->execute([$categoria, $id_empresa]);
 		$res2 = $query2->fetchAll(PDO::FETCH_ASSOC);
 		$total_reg2 = @count($res2);
 		if ($total_reg2 > 0) {
