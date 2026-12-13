@@ -1,22 +1,41 @@
-<?php 
-$tabela = 'receber';
-require_once("../../../conexao.php");
-
-@session_start();
-$id_usuario = $_SESSION['id'];
-
-//verificar caixa aberto
-$query1 = $pdo->query("SELECT * from caixas where operador = '$id_usuario' and data_fechamento is null order by id desc limit 1");
-$res1 = $query1->fetchAll(PDO::FETCH_ASSOC);
-if(@count($res1) > 0){
-	$id_caixa = @$res1[0]['id'];
-}else{
-	$id_caixa = 0;
+<?php
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+require_once __DIR__ . '/../../../conexao.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); exit('Método não permitido'); }
+$empresa = (int) ($_SESSION['empresa'] ?? 0);
+$operador = (int) ($_SESSION['id'] ?? 0);
+if ($empresa < 1 || $operador < 1 || empty($_SESSION['aut_token_SaL1P'])) { http_response_code(403); exit('Sessão inválida'); }
+$stmt = $pdo->prepare("SELECT empresa, nivel FROM usuarios WHERE id = ? AND ativo = 'Sim' LIMIT 1");
+$stmt->execute([$operador]);
+$user = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$user || ((int)$user['empresa'] !== $empresa && !((int)$user['empresa'] === 0 && $user['nivel'] === 'Administrador'))) { http_response_code(403); exit('Operador não autorizado'); }
+if ($user['nivel'] !== 'Administrador') {
+    $stmt = $pdo->prepare("SELECT 1 FROM usuarios_permissoes up JOIN acessos a ON a.id = up.permissao WHERE up.usuario = ? AND a.empresa = ? AND a.chave = 'receber' LIMIT 1");
+    $stmt->execute([$operador, $empresa]);
+    if (!$stmt->fetchColumn()) { http_response_code(403); exit('Sem permissão para acessar o módulo financeiro'); }
 }
-//  , caixa = '$id_caixa'
 
-$id = $_POST['novo_id'];
 
-$pdo->query("UPDATE $tabela SET data_pgto = curDate(), usuario_pgto = '$id_usuario', pago = 'Sim', caixa = '$id_caixa', hora = curTime() where id = '$id' and pago != 'Sim'");
 
-?>
+
+$id=filter_var($_POST['novo_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+if (!$id) {http_response_code(400);exit('Conta inválida.');}
+try {
+ $pdo->beginTransaction();
+ $q=$pdo->prepare("SELECT id FROM receber WHERE id=? AND empresa=? AND pago='Não' FOR UPDATE");
+ $q->execute([$id,$empresa]);
+ if (!$q->fetchColumn()) throw new RuntimeException('Conta indisponível.');
+ $q=$pdo->prepare("SELECT id FROM caixas WHERE operador=? AND empresa=? AND data_fechamento IS NULL ORDER BY id DESC LIMIT 1 FOR UPDATE");
+ $q->execute([$operador,$empresa]);
+ $caixa=$q->fetchColumn();
+ if (!$caixa) throw new RuntimeException('Abra um caixa antes da baixa.');
+ $q=$pdo->prepare("UPDATE receber SET data_pgto=CURDATE(),usuario_pgto=?,pago='Sim',caixa=?,hora=CURTIME() WHERE id=? AND empresa=? AND pago='Não'");
+ $q->execute([$operador,$caixa,$id,$empresa]);
+ if ($q->rowCount()!==1) throw new RuntimeException('Baixa não confirmada.');
+ $pdo->commit();
+ echo 'Baixado com Sucesso';
+} catch(Throwable $e) {
+ if ($pdo->inTransaction()) $pdo->rollBack();
+ http_response_code(409);
+ echo 'Não foi possível baixar a conta em massa.';
+}
