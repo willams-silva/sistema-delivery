@@ -1,6 +1,10 @@
 <?php 
 $tabela = 'config';
 require_once("../conexao.php");
+require_once __DIR__ . '/verificar.php';
+$branding_dir = dirname(__DIR__, 3) . '/upload_delivery/bora_comanda';
+if (!is_dir($branding_dir) && !@mkdir($branding_dir, 0755, true)) { exit('Não foi possível criar a pasta de identidade visual.'); }
+
 
 if($modo_teste == 'Sim'){
 	echo 'Em modo de teste esse recurso fica desabilitado!';
@@ -44,7 +48,7 @@ $juros_atraso = str_replace(',', '.', $juros_atraso);
 $juros_atraso = str_replace('%', '', $juros_atraso);
 
 //foto logo
-$caminho = '../img/logo.png';
+$caminho = $branding_dir . '/logo.png';
 $imagem_temp = @$_FILES['foto-logo']['tmp_name']; 
 
 if (!empty($_FILES['foto-logo']['name'])) {
@@ -62,11 +66,11 @@ if (!empty($_FILES['foto-logo']['name'])) {
         exit();
     }
     if (!is_dir(dirname($caminho)) || !is_writable(dirname($caminho))) {
-        echo 'A pasta sistema/img não permite gravação. Verifique as permissões na Hostinger.';
+        echo 'A pasta upload_delivery/bora_comanda não permite gravação. Verifique as permissões na Hostinger.';
         exit();
     }
     if (!move_uploaded_file($imagem_temp, $caminho)) {
-        echo 'Não foi possível salvar a logo em sistema/img/logo.png. Verifique as permissões.';
+        echo 'Não foi possível salvar a logo em upload_delivery/bora_comanda/logo.png. Verifique as permissões.';
         exit();
     }
     clearstatcache(true, $caminho);
@@ -81,7 +85,7 @@ if (!empty($_FILES['foto-logo-rel']['name'])) {
     }
     $info = @getimagesize($upload['tmp_name']);
     $mime = $info['mime'] ?? '';
-    $destino = '../img/logo.jpg';
+    $destino = $branding_dir . '/logo.jpg';
     if ($mime === 'image/jpeg') {
         $ok = @move_uploaded_file($upload['tmp_name'], $destino);
     } elseif ($mime === 'image/png') {
@@ -102,7 +106,7 @@ if (!empty($_FILES['foto-logo-rel']['name'])) {
 if (!empty($_FILES['foto-icone']['name'])) {
     $upload = $_FILES['foto-icone'];
     $info = @getimagesize($upload['tmp_name'] ?? '');
-    if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || ($info['mime'] ?? '') !== 'image/png' || !@move_uploaded_file($upload['tmp_name'], '../img/icone.png')) {
+    if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || ($info['mime'] ?? '') !== 'image/png' || !@move_uploaded_file($upload['tmp_name'], $branding_dir . '/icone.png')) {
         echo 'Não foi possível salvar o ícone. Envie um PNG válido e verifique as permissões.'; exit();
     }
 }
@@ -127,7 +131,7 @@ if(@$_FILES['assinatura_rel']['name'] != ""){
 if (!empty($_FILES['foto-painel']['name'])) {
     $upload = $_FILES['foto-painel'];
     $info = @getimagesize($upload['tmp_name'] ?? '');
-    if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || ($info['mime'] ?? '') !== 'image/png' || !@move_uploaded_file($upload['tmp_name'], '../img/foto-painel.png')) {
+    if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || ($info['mime'] ?? '') !== 'image/png' || !@move_uploaded_file($upload['tmp_name'], $branding_dir . '/foto-painel.png')) {
         echo 'Não foi possível salvar a logo do painel. Envie um PNG válido e verifique as permissões.'; exit();
     }
 }
