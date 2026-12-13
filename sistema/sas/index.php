@@ -1609,7 +1609,7 @@ html body.app .main-footer::before,html body.app .main-footer::after{background:
 						</div>
 						<div class="col-md-2">
 							<div id="divImg">
-								<img src="../img/<?php echo $fundo_login ?>" width="80px" id="target-fundo">
+								<img src="/media-delivery.php?tipo=bora_comanda&amp;arquivo=<?php echo rawurlencode(basename((string)$fundo_login)); ?>" width="80px" id="target-fundo">
 								<a title="Excluir Imagem" href="#" onclick="excluirImg('Fundo')"><i class="fa fa-close text-danger"></i></a>
 							</div>
 						</div>
